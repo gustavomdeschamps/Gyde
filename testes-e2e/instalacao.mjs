@@ -21,6 +21,16 @@ const INSTALADOR = path.join(RAIZ, 'dist-desktop', `Gyde-Setup-${versao}.exe`);
 const INSTALADOR_ANTIGO = path.join(RAIZ, 'dist-desktop', 'teste-antigo', `Gyde-Setup-${ANTIGA}.exe`);
 const ps = (comando) => spawnSync('powershell', ['-NoProfile', '-Command', comando], { encoding: 'utf8' }).stdout.trim();
 const npx = (args) => spawnSync(`npx ${args.join(' ')}`, { cwd: RAIZ, stdio: 'inherit', shell: true });
+const registroDesinstalar = () => ps(`Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*' -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -eq 'Gyde' } | ForEach-Object { $_.DisplayVersion + '|' + $_.InstallLocation }`);
+
+// O instalador do Gyde desinstala qualquer outro Gyde deste usuário do Windows antes de instalar (uninstallOldVersion,
+// em app-builder-lib/templates/nsis/include/installUtil.nsh), mesmo com /D em outra pasta: este teste removeria o Gyde
+// de verdade da pessoa. Então não roda se já houver um instalado.
+const jaInstalado = registroDesinstalar();
+if (jaInstalado) {
+  console.log(`PARADO  há um Gyde ${jaInstalado.split('|')[0]} instalado neste usuário do Windows; o instalador de teste o desinstalaria. Rode em outro usuário do Windows ou numa máquina de teste.`);
+  process.exit(1);
+}
 
 // ---------- instaladores ----------
 if (!existsSync(INSTALADOR)) { console.log('gerando o instalador atual...'); npx(['electron-builder', '--win', '--publish', 'never']); }
@@ -42,7 +52,6 @@ const ATALHO_AREA = path.join(process.env.USERPROFILE, 'Desktop', 'Gyde.lnk');
 // desinstala com o mesmo nome, o que sobrescreveria e apagaria esses atalhos)
 const atalhosDaPessoa = Object.fromEntries([ATALHO_MENU, ATALHO_AREA].filter((f) => existsSync(f)).map((f) => [f, readFileSync(f)]));
 const alvoDoAtalho = (lnk) => ps(`(New-Object -ComObject WScript.Shell).CreateShortcut('${lnk}').TargetPath`);
-const registroDesinstalar = () => ps(`Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*' -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -eq 'Gyde' } | ForEach-Object { $_.DisplayVersion + '|' + $_.InstallLocation }`);
 
 function instalar(instalador) {
   const r = spawnSync(instalador, ['/S', `/D=${PASTA}`], { stdio: 'ignore' });
