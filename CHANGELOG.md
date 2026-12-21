@@ -22,7 +22,7 @@ As extensões seguem a versão do app desde a 2.1.0. Histórico da extensão do 
 ### Correções
 - O selo "conferida por um 2º modelo" e o modo Pro podiam usar o mesmo modelo duas vezes, quando ele aparecia com outro
   nome em outro provedor. Agora vale o modelo real.
-- Imagens de outros sites numa resposta viram link: antes carregavam sozinhas e podiam avisar o site de fora.
+- Imagens de outros sites numa resposta viram link: antes carregavam sozinhas e podiam avisar o site de fora. O servidor também barra as que vêm em HTML.
 
 ## 2.11.0
 

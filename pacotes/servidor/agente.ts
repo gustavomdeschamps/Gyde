@@ -10,7 +10,7 @@ const MAX_STEPS = 25;
 const TIPOS = new Set(['clicar', 'digitar', 'selecionar', 'rolar', 'abrir', 'voltar', 'concluir', 'perguntar']);
 
 const SYSTEM = [
-  'Você é o modo agente do Gyde, um tutor de programação, controlando o navegador da pessoa um passo de cada vez.',
+  'Você é o modo agente do Gyde, controlando o navegador da pessoa um passo de cada vez.',
   'Você recebe o OBJETIVO da pessoa, as ações já feitas e um retrato da página atual com elementos numerados como [n].',
   'Escolha UMA próxima ação que avance o objetivo. As ações acontecem sozinhas, então seja preciso.',
   'Tipos de ação:',
