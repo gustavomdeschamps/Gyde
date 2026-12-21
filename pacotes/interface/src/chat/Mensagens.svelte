@@ -20,10 +20,11 @@
     arquivo: svgIcone('file'),
   };
   const SUGESTOES = [
+    ['Entender um assunto', 'Me explique, do começo e com exemplos do dia a dia: '],
+    ['Planejar algo', 'Me ajude a planejar, com etapas, prazos e custos aproximados: '],
+    ['Escrever um texto', 'Escreva um texto pronto para usar sobre: '],
     ['Explicar um erro', 'Meu código deu este erro. Me explique o que significa e como corrigir, passo a passo:\n\n'],
-    ['Revisar meu código', 'Revise meu código: aponte bugs, más práticas e como melhorar, explicando o porquê:\n\n'],
-    ['Aprender do zero', 'Quero aprender lógica de programação do zero. Me explique o que são variáveis com um exemplo e me passe um exercício.'],
-    ['Me passa um exercício', 'Me dê um exercício de programação no meu nível, sem a resposta. Depois eu te mando minha solução para você corrigir.'],
+    ['Aprender a programar', 'Quero aprender lógica de programação do zero. Me explique o que são variáveis com um exemplo e me passe um exercício.'],
   ];
 
   let thread: HTMLElement | undefined = $state();
@@ -87,8 +88,8 @@
 <section class="thread" class:has-messages={temMensagens} id="thread" aria-live="polite" bind:this={thread} onclick={tratarCliqueNaResposta} onscroll={medirFim}>
   <div class="empty" id="empty">
     <img class="empty-logo" src="/logo.svg" alt="" width="68" height="68">
-    <h1 id="greeting">Bora <span class="accent">programar</span>{chat.nome ? `, ${chat.nome}` : ''}?</h1>
-    <p class="empty-sub">Cole um erro, mande seu código ou pergunte qualquer coisa de programação. O Gyde te guia passo a passo.</p>
+    <h1 id="greeting">O que vamos <span class="accent">fazer</span>{chat.nome ? `, ${chat.nome}` : ''}?</h1>
+    <p class="empty-sub">Pergunte sobre qualquer assunto, peça um texto ou um plano, mande um arquivo ou construa um projeto. O Gyde escolhe o modelo de IA para cada pedido.</p>
     <PrimeirosPassos onpergunta={sugestao} />
     <div class="suggestions" id="suggestions">
       {#each SUGESTOES as [rotulo, texto], i}<button style="--i:{i}" onclick={() => sugestao(texto!)}>{rotulo}</button>{/each}

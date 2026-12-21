@@ -4,7 +4,7 @@
   "version": "2.10.0",
   "private": true,
   "license": "MIT",
-  "description": "Gyde, a IA que ensina programação para iniciantes, com os modelos grátis do FreeLLMAPI.",
+  "description": "Gyde, IA em português para pesquisar, aprender, escrever e construir, com modelos grátis.",
   "author": "Gustavo Moreira Deschamps",
   "type": "module",
   "main": "pacotes/desktop/main.ts",

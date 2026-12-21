@@ -16,9 +16,9 @@ try {
   await nav.entrar(servidor.base, conta);
   await nav.ir(`${servidor.base}/?r=1#/`, 2500);
 
-  ok('saudação com o primeiro nome', await esperar(`document.querySelector('#greeting')?.textContent === 'Bora programar, Clara?'`));
-  ok('quatro sugestões e botão Enviar desligado', await avaliar(`document.querySelectorAll('#suggestions button').length === 4 && document.querySelector('#sendBtn').disabled`));
-  await avaliar(`document.querySelectorAll('#suggestions button')[2].click()`);
+  ok('saudação com o primeiro nome', await esperar(`document.querySelector('#greeting')?.textContent === 'O que vamos fazer, Clara?'`));
+  ok('cinco sugestões e botão Enviar desligado', await avaliar(`document.querySelectorAll('#suggestions button').length === 5 && document.querySelector('#sendBtn').disabled`));
+  await avaliar(`document.querySelectorAll('#suggestions button')[4].click()`);
   ok('sugestão preenche o campo e liga o Enviar', await esperar(`/lógica de programação/.test(document.querySelector('#input').value) && !document.querySelector('#sendBtn').disabled`, 2000));
   ok('seletor de modelo só com as opções do Gyde', await avaliar(`document.querySelector('#model').value === 'gyde-1' && [...document.querySelectorAll('#model option')].every((o) => /^gyde-/.test(o.value)) && document.querySelectorAll('#model option').length >= 2`), String(await avaliar(`[...document.querySelectorAll('#model option')].map((o) => o.value).join(',')`)));
 

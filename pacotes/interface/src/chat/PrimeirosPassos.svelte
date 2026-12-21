@@ -10,7 +10,7 @@
 
   let { onpergunta }: { onpergunta: (texto: string) => void } = $props();
   const CHAVE = 'gyde-primeiros-passos';
-  const EXEMPLO = 'Me explica o que é uma variável, com um exemplo curto em Python.';
+  const EXEMPLO = 'Me explique por que o céu é azul, com um exemplo simples.';
 
   let fechado = $state(true);
   let carregado = $state(false);

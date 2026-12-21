@@ -57,7 +57,7 @@ const SEM_CHAVES = { FREELLMAPI_KEY: '', NVIDIA_API_KEY: '', GROQ_API_KEY: '', G
       ok('com uma pasta conectada, o passo da Forja fica marcado', await esperar(`[...document.querySelectorAll('.primeiros-passos li')][2]?.classList.contains('feito')`, 5000), await avaliar(`document.querySelector('.primeiros-passos')?.textContent ?? 'sem cartão'`));
     }
     await avaliar(`[...document.querySelectorAll('.primeiros-passos button')].find((b) => /Usar um exemplo/.test(b.textContent)).click()`);
-    ok('o exemplo vai para o campo (a pessoa confere e envia)', await esperar(`/variável/.test(document.querySelector('#input').value)`, 3000));
+    ok('o exemplo vai para o campo (a pessoa confere e envia)', await esperar(`/céu é azul/.test(document.querySelector('#input').value)`, 3000));
     await avaliar(`document.querySelector('#input').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))`);
     ok('a primeira pergunta conclui os passos e o cartão some', await esperar(`document.querySelector('.msg.assistant .md') !== null`, 15_000) && await (async () => { await nav.ir(`${servidor.base}/?r=4#/`, 2500); return avaliar(`document.querySelector('.primeiros-passos') === null`); })());
     await avaliar(`document.querySelector('#openSettings').click()`);

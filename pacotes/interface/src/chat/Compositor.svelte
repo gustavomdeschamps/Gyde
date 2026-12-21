@@ -12,7 +12,7 @@
     zip: svgIcone('file-archive'),
     fechar: svgIcone('x'),
   };
-  const PADRAO = 'Pergunte ao Gyde ou cole seu código';
+  const PADRAO = 'Pergunte qualquer coisa ao Gyde';
 
   let campo: HTMLTextAreaElement | undefined = $state();
   let entradaArquivos: HTMLInputElement | undefined = $state();
@@ -139,7 +139,7 @@
       accept="image/*,.pdf,.txt,.md,.csv,.json,.js,.ts,.jsx,.tsx,.py,.java,.c,.cpp,.cs,.html,.css,.sql,.xml,.yml,.yaml,.log"
       onchange={(e) => { const el = e.currentTarget; adicionarArquivos([...(el.files ?? [])]); el.value = ''; }}>
     <textarea id="input" rows="1" autocomplete="off" bind:this={campo} bind:value={chat.texto}
-      placeholder={chat.modoImagem ? 'Descreva a imagem (ex.: um diagrama de um loop for em Python)' : PADRAO}
+      placeholder={chat.modoImagem ? 'Descreva a imagem (ex.: um farol numa praia ao entardecer)' : PADRAO}
       oninput={aoDigitar} onkeydown={tecla} onpaste={colar} onblur={() => setTimeout(() => (slashFechado = true), 120)} onfocus={() => (slashFechado = false)}></textarea>
     {#if temDitado}
       <button type="button" class="icon-btn mic" class:listening={ouvindo} id="micBtn" aria-label={ouvindo ? 'Parar de ouvir' : 'Falar'} title={'Falar (diga "enviar" no fim para mandar)'} onclick={microfone}>
