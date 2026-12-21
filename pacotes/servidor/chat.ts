@@ -9,7 +9,7 @@ import { redigir } from './seguranca.ts';
 import { classificar, SOFTWARE } from './ia/classificar.ts';
 import { selecionarHistorico, tamanhoDe, type Anexo } from './ia/contexto.ts';
 import { PROMPT_RESUMO, sistemaDoChat } from './ia/prompts.ts';
-import { pedePesquisa, SEM_PESQUISA, textoDasFontes, type Achado, type Pesquisa } from './ia/pesquisa.ts';
+import { pedePesquisa, PESQUISA_DESLIGADA, SEM_PESQUISA, textoDasFontes, type Achado, type Pesquisa } from './ia/pesquisa.ts';
 import { conferirFontes, type PesquisaDaResposta } from './ia/conferir-fontes.ts';
 import { limparResposta } from './ia/filtro.ts';
 import { conferirResposta } from './ia/conferir-resposta.ts';
@@ -316,10 +316,13 @@ export function setupChat(app: Express, db: Db, { router, uso, imagens, asyncRou
         const extras = [...extrasDoSistema(req.user, activeSkills, selecao.nota, programacao), ...(agente ? [textoDoAgente(agente)] : [])];
         let achado: Achado | null = null;
         if (ultima.content.trim() && !comImagem && (querPesquisa || (!programacao && pedePesquisa(ultima.content)))) {
-          send({ type: 'status', text: 'Pesquisando na internet…' });
-          achado = await pesquisa.pesquisar(ultima.content, controller.signal, history.slice(0, -1).filter((m) => m.role === 'user').slice(-2).map((m) => m.content));
-          extras.push(achado ? textoDasFontes(achado, ultima.content) : SEM_PESQUISA);
-          send({ type: 'status', text: achado ? `Lendo ${achado.fontes.length === 1 ? 'uma página' : `${achado.fontes.length} páginas`}…` : 'A pesquisa não funcionou agora. Respondendo sem ela…' });
+          if (!pesquisa.permitida()) extras.push(PESQUISA_DESLIGADA);
+          else {
+            send({ type: 'status', text: 'Pesquisando na internet…' });
+            achado = await pesquisa.pesquisar(ultima.content, controller.signal, history.slice(0, -1).filter((m) => m.role === 'user').slice(-2).map((m) => m.content));
+            extras.push(achado ? textoDasFontes(achado, ultima.content) : SEM_PESQUISA);
+            send({ type: 'status', text: achado ? `Lendo ${achado.fontes.length === 1 ? 'uma página' : `${achado.fontes.length} páginas`}…` : 'A pesquisa não funcionou agora. Respondendo sem ela…' });
+          }
         }
         const mensagens: MensagemIA[] = [{ role: 'system', content: sistemaDoChat({ tarefa: classificacao.tarefa, extras }) }, ...selecao.mensagens];
         const prefs = preferenciasIA(req.user.id);

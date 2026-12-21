@@ -253,6 +253,7 @@ export function criarProvedores({ routerUrl, routerKey: chaveInicial, ollamaUrl,
   return {
     router, resumo, ativo, tokensDe,
     cota: () => (ultimo.limite?.renovaEm && new Date(ultimo.limite.renovaEm).getTime() < Date.now() ? null : ultimo.limite),
+    modo: (): ModoIA => cfg.modo,
     definirModo(m: unknown): ModoIA { if (ehModo(m)) { cfg.modo = m; saude.em = 0; } return cfg.modo; },
     definirChave(chave: string) { routerKey = chave; saude.em = 0; },
     temChave: () => Boolean(routerKey),

@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gyde: o tutor de programação que ensina</title>
-  <meta name="description" content="Tutor de programação com IA, em português, grátis e no seu computador: explica o erro antes de corrigir, mostra a memória do programa e tem um agente que trabalha no seu projeto.">
+  <title>Gyde: a IA grátis que mostra as fontes</title>
+  <meta name="description" content="IA em português, grátis e no seu computador: pesquisa na internet, mostra o que a fonte confirma ou não, ensina programação e tem um agente que trabalha no seu projeto.">
   <link rel="icon" href="imagens/logo.svg">
   <!-- prévia ao compartilhar o link (a mesma imagem de divulgação do repositório: a Cidade do código do próprio Gyde) -->
-  <meta property="og:title" content="Gyde: o tutor de programação que ensina">
-  <meta property="og:description" content="Tutor de programação com IA, em português, grátis e no seu computador.">
+  <meta property="og:title" content="Gyde: a IA grátis que mostra as fontes">
+  <meta property="og:description" content="IA em português, grátis e no seu computador, para perguntar, pesquisar e construir.">
   <meta property="og:image" content="https://raw.githubusercontent.com/gustavomdeschamps/Gyde/main/docs/imagens/divulgacao.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <style>
@@ -95,8 +95,8 @@
 
   <main>
     <div class="abertura"><div class="largura">
-      <h1>O tutor de programação que <em>ensina</em> em vez de só entregar a resposta.</h1>
-      <p>Em português, de graça e no seu computador. Ele explica o erro antes de corrigir, se adapta ao seu nível e tem um agente que trabalha no seu projeto, liga o projeto ao vivo e mostra tudo o que mudou.</p>
+      <h1>A IA grátis que <em>mostra de onde tirou</em> cada resposta.</h1>
+      <p>Em português, de graça e no seu computador. Pesquisa na internet e diz o que a fonte confirma e o que não confirma, explica o erro antes de corrigir e tem um agente que trabalha no seu projeto, liga o projeto ao vivo e mostra tudo o que mudou.</p>
       <div class="acoes">
         <a class="botao principal" href="https://github.com/gustavomdeschamps/Gyde/releases/latest">Baixar para Windows</a>
         <a class="botao secundario" href="#instalar">Ver como instalar</a>
@@ -107,8 +107,14 @@
 
     <section id="funcoes"><div class="largura">
       <span class="rotulo">O que ele faz</span>
-      <h2>Feito para quem está aprendendo</h2>
+      <h2>Para perguntar, pesquisar e construir</h2>
       <p class="intro">Cada tela abaixo é uma captura do Gyde de verdade.</p>
+
+      <article class="funcao">
+        <div class="texto"><h3>Pesquisa com as fontes conferidas</h3>
+          <p>O Gyde lê páginas da internet e, embaixo da resposta, mostra afirmação por afirmação: a fonte confirma, não confirma ou ficou sem fonte, com o trecho da página. Quem julga é um modelo diferente do que escreveu. A conferência é feita por IA e também pode errar: para algo importante, abra a fonte.</p></div>
+        <figure><img src="imagens/pesquisa.jpg" alt="Resposta com números que levam às páginas e o quadro das afirmações conferidas" loading="lazy"></figure>
+      </article>
 
       <article class="funcao">
         <div class="texto"><h3>Respostas diretas, com o código conferido</h3>
@@ -173,8 +179,8 @@
       <span class="rotulo">Dúvidas</span>
       <h2>Perguntas frequentes</h2>
       <div class="duvidas">
-        <details><summary>É grátis mesmo?</summary><p>Sim. O Gyde é grátis e usa os planos grátis dos serviços de IA (NVIDIA, Google e, se quiser, Groq), com chaves que você mesmo cria. Grátis não quer dizer ilimitado: quando um modelo chega ao limite, o Gyde troca de modelo sozinho.</p></details>
-        <details><summary>Meus dados vão para algum lugar?</summary><p>A conta, as conversas e os votos ficam no seu computador. As mensagens vão só para o serviço de IA que responde. Nada é enviado para um site do Gyde.</p></details>
+        <details><summary>É grátis mesmo?</summary><p>Sim. O Gyde é grátis e usa os planos grátis dos serviços de IA (NVIDIA, Google e, se quiser, Groq e OpenRouter), com chaves que você mesmo cria. Grátis não quer dizer ilimitado: quando um modelo chega ao limite, o Gyde troca de modelo sozinho.</p></details>
+        <details><summary>Meus dados vão para algum lugar?</summary><p>A conta, as conversas e os votos ficam no seu computador. As mensagens vão só para o serviço de IA que responde; numa pesquisa, a pergunta vai para o Groq ou para a Wikipédia. Nada é enviado para um site do Gyde.</p></details>
         <details><summary>Precisa de internet?</summary><p>Para os modelos online, sim. Sem internet, dá para usar um modelo que roda no seu computador pelo Ollama (mais simples e mais lento).</p></details>
         <details><summary>Como sei se o código da resposta está certo?</summary><p>A linha "Código conferido" diz se o Gyde rodou o código e se deu erro. Ela prova que roda, não que faz o que você quer: teste com os seus dados. Na Forja, "Verificado" diz se um teste ou build passou depois da última mudança.</p></details>
         <details><summary>O Windows disse que "protegeu o computador"</summary><p>O instalador não tem assinatura digital paga, então o SmartScreen avisa. Clique em <b>Mais informações</b> e em <b>Executar assim mesmo</b>.</p></details>
@@ -184,6 +190,7 @@
       <h3 class="limites-titulo">Limites que é bom saber</h3>
       <ul class="limites">
         <li>Os modelos grátis mudam de um dia para o outro; as medições do Gyde usam amostras pequenas e servem para comparar versões, não como garantia.</li>
+        <li>A pesquisa na internet usa a chave grátis do Groq, que tem limite por dia; sem ela, o Gyde pesquisa só na Wikipédia.</li>
         <li>A conferência automática roda só JavaScript, isolado (sem arquivos, rede nem outros programas); Python não é conferido sozinho.</li>
         <li>O desempenho da Cidade foi medido com o 3D por software, não numa placa de vídeo integrada de verdade.</li>
         <li>As extensões do VS Code e do Chrome precisam do app do Gyde aberto no mesmo computador.</li>

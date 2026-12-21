@@ -251,7 +251,7 @@
         <section class="config-painel" role="tabpanel" data-painel="dados">
           <div class="config-texto">
             <p><b>Onde ficam seus dados.</b> Conversas, progresso, memória{#if pessoal}, registro de uso e conversas da Forja{:else} e registro de uso{/if} ficam {#if !pessoal}no servidor deste Gyde{:else}no banco deste computador ({#if desktop}<code>%APPDATA%\Gyde\dados</code>{:else}pasta <code>data</code> do Gyde{/if}){/if}. Cada conta só vê os próprios dados.</p>
-            <p><b>O que sai {#if pessoal}do computador{:else}do servidor{/if}.</b> No modo online, o texto das mensagens{#if pessoal}, os anexos e os trechos de arquivos que a Forja lê{:else} e os anexos{/if} vão para o FreeLLMAPI, que repassa a um serviço de IA (Groq, Google, Mistral e outros, conforme as chaves configuradas nele). No modo offline nada sai: o modelo roda no Ollama, aqui mesmo.</p>
+            <p><b>O que sai {#if pessoal}do computador{:else}do servidor{/if}.</b> No modo online, o texto das mensagens{#if pessoal}, os anexos e os trechos de arquivos que a Forja lê{:else} e os anexos{/if} vão para o serviço de IA que responde (NVIDIA, Google, Groq, OpenRouter ou o FreeLLMAPI, conforme as chaves conectadas). Numa pesquisa na internet, a pergunta vai para o Groq ou, sem ele, para a Wikipédia. No modo offline nada sai: o modelo roda no Ollama, aqui mesmo.</p>
             <p><b>O que nunca vai para a IA.</b> Arquivos <code>.env</code>, chaves SSH, certificados e outros arquivos de senhas são bloqueados. Chaves e tokens encontrados em textos são trocados por <code>[segredo removido]</code>.</p>
           </div>
           {#if pessoal}

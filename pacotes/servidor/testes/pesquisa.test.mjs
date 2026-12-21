@@ -83,3 +83,10 @@ test('confirma só com o voto de um modelo diferente de quem escreveu', async ()
     assert.deepEqual(s.afirmacoes, [], 'sem segundo modelo ninguém ganha selo');
   }
 });
+
+test('no modo "Só offline" nenhuma pesquisa sai do computador', async () => {
+  let pedidos = 0;
+  const p = criarPesquisa({ buscar: async () => { pedidos += 1; return new Response('{}'); }, permitida: () => false });
+  assert.equal(await p.pesquisar('última versão do Node', new AbortController().signal), null);
+  assert.equal(pedidos, 0);
+});

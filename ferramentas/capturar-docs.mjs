@@ -11,7 +11,7 @@ const arg = (nome, padrao) => { const i = process.argv.indexOf(`--${nome}`); ret
 const TELAS = arg('telas', 'skills,forja,cidade').split(',');
 const SAIDA = path.join(RAIZ, 'docs/imagens');
 const PROJETOS = 'C:/Projetos';
-const chaves = Object.fromEntries(readFileSync(path.join(RAIZ, '.env'), 'utf8').split(/\r?\n/)
+const chaves = Object.fromEntries(readFileSync(arg('env', path.join(RAIZ, '.env')), 'utf8').split(/\r?\n/)
   .filter((l) => /^(NVIDIA_API_KEY|GROQ_API_KEY|GEMINI_API_KEY)=/.test(l)).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).trim()]));
 
 const servidor = await subirServidor({ env: { ...chaves, FREELLMAPI_URL: 'http://127.0.0.1:9' } });
@@ -76,6 +76,23 @@ try {
         await tema(nav, t);
         await nav.esperar(`document.querySelector('.msg.assistant .md') !== null`, 15_000);
         await foto(nav, t === 'light' ? 'respostas.jpg' : 'respostas-escuro.jpg');
+      } finally { await nav.fechar(); }
+    }
+  }
+  if (TELAS.includes('pesquisa')) {
+    // pesquisa de verdade (Groq + segundo modelo): a captura mostra as fontes e o quadro da conferência
+    const conv = await (await api.pedir('POST', '/api/conversations', {})).json();
+    await (await api.pedir('POST', `/api/conversations/${conv.id}/messages`, { mode: 'new', content: 'Quantos habitantes Curitiba tem no Censo 2022 e como isso se compara com 2010?', attachments: [], model: 'gyde-1', kind: 'chat', pesquisar: true })).text();
+    for (const t of ['light', 'dark']) {
+      const nav = await abrirNavegador({ largura: 1440, altura: 900 });
+      try {
+        await nav.entrar(servidor.base, conta);
+        await tema(nav, t);
+        await nav.ir(`${servidor.base}/?r=${Math.random()}#/c/${conv.id}`, 2500);
+        await tema(nav, t);
+        if (!await nav.esperar(`document.querySelector('.conferencia') !== null`, 15_000)) throw new Error('A resposta veio sem conferência: rode de novo.');
+        await nav.avaliar(`document.querySelector('.conferencia').open = true; document.querySelector('.fontes').scrollIntoView({ block: 'end' }); 1`);
+        await foto(nav, t === 'light' ? 'pesquisa.jpg' : 'pesquisa-escuro.jpg');
       } finally { await nav.fechar(); }
     }
   }

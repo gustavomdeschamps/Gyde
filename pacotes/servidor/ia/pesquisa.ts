@@ -67,7 +67,8 @@ export function fontesDoGroq(j: RespostaGroq): Fonte[] {
     .map(([url, texto], i) => ({ id: i + 1, titulo: (titulos.get(url) ?? new URL(url).hostname).slice(0, 160), url, texto }));
 }
 
-export function criarPesquisa({ buscar = fetch }: { buscar?: typeof fetch } = {}) {
+/** permitida: no modo "Só offline" nada pode sair do computador, então não há pesquisa. */
+export function criarPesquisa({ buscar = fetch, permitida = () => true }: { buscar?: typeof fetch; permitida?: () => boolean } = {}) {
   const groq = PROVEDORES_GRATIS.find((p) => p.id === 'groq')!;
   const wikipedia = () => process.env.GYDE_URL_WIKIPEDIA || 'https://pt.wikipedia.org';
 
@@ -113,6 +114,7 @@ export function criarPesquisa({ buscar = fetch }: { buscar?: typeof fetch } = {}
 
   /** null: não deu para pesquisar (sem internet, sem limite ou nada encontrado). anteriores: perguntas antes desta, para "e em 2025?". */
   async function pesquisar(pergunta: string, signal: AbortSignal, anteriores: string[] = []): Promise<Achado | null> {
+    if (!permitida()) return null;
     const pedido = redigir(pergunta).slice(0, 1500);
     const contexto = anteriores.length ? `Assunto da conversa até aqui: ${redigir(anteriores.join(' / ')).slice(0, 500)}\n\nPedido: ${pedido}` : pedido;
     const internet = await peloGroq(contexto, signal);
@@ -120,7 +122,7 @@ export function criarPesquisa({ buscar = fetch }: { buscar?: typeof fetch } = {}
     const enciclopedia = await pelaWikipedia(pedido, signal);
     return enciclopedia.length ? { onde: 'wikipedia', fontes: enciclopedia } : null;
   }
-  return { pesquisar };
+  return { pesquisar, permitida };
 }
 export type Pesquisa = ReturnType<typeof criarPesquisa>;
 
@@ -136,4 +138,5 @@ export function textoDasFontes(a: Achado, pergunta: string): string {
     '', paginas,
   ].join('\n');
 }
+export const PESQUISA_DESLIGADA = 'A pessoa quer informação da internet, mas o Gyde está no modo "Só offline", em que nada sai do computador. Diga isso na primeira frase, responda com o que você sabe e avise o que pode ter mudado. Não invente fontes.';
 export const SEM_PESQUISA = 'A pessoa quer informação da internet, mas a pesquisa não funcionou agora. Diga isso na primeira frase, responda com o que você sabe e avise o que pode ter mudado. Não invente fontes.';

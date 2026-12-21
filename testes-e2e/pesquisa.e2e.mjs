@@ -66,6 +66,11 @@ try {
 
   await nav.enviar('Emulation.setDeviceMetricsOverride', { width: 375, height: 740, deviceScaleFactor: 1, mobile: true });
   ok('no celular nada passa da largura', await esperar('document.documentElement.scrollWidth <= 375', 2000));
+  foraDoAr = false;
+  const antes = buscas.length;
+  await api.pedir('POST', '/api/uso/modo', { modo: 'offline' });
+  await perguntar('pesquise na internet sobre o RIO-AZUL de novo');
+  ok('no modo "Só offline" a pergunta não sai do computador', await esperar(`document.querySelectorAll('.msg.user').length === 5 && ${parada}`, 15000) && buscas.length === antes);
   ok('sem erro de JavaScript', nav.erros.length === 0, nav.erros.slice(0, 3).join(' | '));
   ok('sem resposta fora do contrato', !servidor.foraDoContrato(), servidor.foraDoContrato() ?? '');
 } finally { await nav.fechar(); await servidor.parar(); await ia.fechar(); busca.closeAllConnections(); busca.close(); }

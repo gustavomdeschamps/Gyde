@@ -3,6 +3,26 @@
 As extensões seguem a versão do app desde a 2.1.0. Histórico da extensão do VS Code:
 [pacotes/extensao-vscode/CHANGELOG.md](pacotes/extensao-vscode/CHANGELOG.md).
 
+## 2.12.0
+
+### Para qualquer assunto
+- O Gyde não é mais só de programação: reconhece e responde pedidos de estudo, escrita, planejamento, saúde, dinheiro,
+  viagem e outros, com instruções próprias. O agente que constrói projetos continua igual.
+
+### Pesquisa com as fontes conferidas
+- Botão **Pesquisar** (ou "pesquise na internet..."). A resposta traz números que abrem a página usada.
+- Embaixo dela, afirmação por afirmação: a fonte confirma, não confirma ou ficou sem fonte, com o trecho da página. O
+  trecho precisa existir na página, e quem julga é um modelo diferente do que escreveu. A conferência também pode errar.
+- Usa a chave grátis do Groq; sem ela, pesquisa na Wikipédia. No modo "Só offline" não há pesquisa.
+
+### Mais modelos
+- **OpenRouter** em Conectar IA, opcional. Só os modelos grátis dele são usados.
+
+### Correções
+- O selo "conferida por um 2º modelo" e o modo Pro podiam usar o mesmo modelo duas vezes, quando ele aparecia com outro
+  nome em outro provedor. Agora vale o modelo real.
+- Imagens de outros sites numa resposta viram link: antes carregavam sozinhas e podiam avisar o site de fora.
+
 ## 2.11.0
 
 ### Segurança (atualize)

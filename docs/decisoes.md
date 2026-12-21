@@ -132,3 +132,15 @@ Cada decisão importante, com o motivo. As mais recentes ficam no fim.
     - Svelte fica em 5.57.x: a 5.63 marca como antiga a sintaxe que a interface usa inteira (70 avisos). Trocar tudo é
       uma tarefa própria;
     - `plist` e `tar` do electron-builder: as versões corrigidas mudaram de formato e quebram a ferramenta. Não vão no app.
+27. **2.12.0: qualquer assunto e fontes conferidas (dezembro de 2026).**
+    - A reclamação que mais apareceu nas buscas sobre IA foi resposta errada dita com segurança. A função nova ataca isso:
+      mostrar o que a fonte confirma. Só os resumos das buscas foram lidos, então nenhum número de pesquisa entra no README;
+    - juntar modelos: as medições anteriores não mostraram ganho na média, por isso um modelo continua sendo o padrão. O
+      segundo modelo entra onde faz diferença clara: conferir o que outro escreveu;
+    - projetos estudados: Vane (MIT), gpt-researcher e morphic (Apache-2.0) para o caminho buscar, ler e citar;
+      llm-council (sem licença) só como ideia de um modelo julgar o outro. Nenhum código foi copiado;
+    - provedores conferidos nas páginas oficiais em 21/12/2026. Entrou: OpenRouter (50 pedidos grátis por dia). Ficaram de
+      fora: Cerebras (não tem plano grátis permanente), Cohere (chave de teste, 1.000 chamadas por mês), SambaNova (20
+      pedidos por dia, só para avaliação), Z.AI (a página de preços não promete um plano grátis fixo) e Cloudflare
+      Workers AI (exige também o número da conta no endereço);
+    - várias contas no mesmo provedor para somar limites não são uma opção: vale um provedor diferente, com uma chave cada.

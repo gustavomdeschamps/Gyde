@@ -151,7 +151,7 @@ const memoria = setupMemoria(app, db, { router, ...preferencias }); // memória 
 const { gravarNoEnv } = setupConfiguracao(app, { arquivoEnv: ENV_FILE, routerUrl: ROUTER_URL, provedores, imagens, db, pastaDados: DATA_DIR, asyncRoute }); // chaves e cópia de segurança
 setupConexoes(app, { conexoes, gravarNoEnv, asyncRoute, aoMudar: () => provedores.definirChave(process.env.FREELLMAPI_KEY ?? '') }); // Conectar IA
 const { preferenciasIA } = setupIA(app, { preferencias, catalogo, desempenho, avisoExtras: extras.erro, asyncRoute }); // modo de resposta e modelos ligados
-setupChat(app, db, { router, uso, imagens, asyncRoute, preferencias, skills, memoria, orquestrador, preferenciasIA, pesquisa: criarPesquisa() }); // conversas e mensagens
+setupChat(app, db, { router, uso, imagens, asyncRoute, preferencias, skills, memoria, orquestrador, preferenciasIA, pesquisa: criarPesquisa({ permitida: () => provedores.modo() !== 'offline' }) }); // conversas e mensagens
 setupVotos(app, db, { router, orquestrador, asyncRoute }); // polegar e "Comparar respostas" (só neste computador)
 setupApontar(app, { router, asyncRoute, uso }); // "Mostrar o erro" num print (modelo com visão)
 setupAgente(app, { router, asyncRoute }); // agente do navegador da extensão do Chrome

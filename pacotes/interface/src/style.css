@@ -262,6 +262,7 @@ a.cita:hover { background: var(--accent); color: var(--accent-ink); }
 .fontes-titulo { font-weight: 600; }
 .fontes-lista { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
 .fontes-lista li { overflow-wrap: anywhere; }
+.fontes-lista a:not(.cita) { color: var(--accent-text); text-underline-offset: 3px; }
 .fontes-lista .cita { margin-right: 6px; }
 .fontes small, .fontes-nota { color: var(--text-soft); font-size: 12.5px; }
 .fontes > .fontes-nota { margin-top: 10px; }
