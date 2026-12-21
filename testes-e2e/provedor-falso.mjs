@@ -37,6 +37,15 @@ function forja(mensagens) {
     ];
     return roteiro[Math.min(passo, roteiro.length - 1)];
   }
+  // DIFF-LINHAS: lê algumas vezes (dá tempo de rolar a tela), muda parte de um trecho e responde com código para copiar
+  if (/DIFF-LINHAS/.test(tarefa)) {
+    const roteiro = [
+      ...Array.from({ length: 4 }, () => ({ pensamento: 'Leio com calma.', acoes: [{ ferramenta: 'ler', args: { caminho: 'soma.js' } }, { ferramenta: 'listar', args: { caminho: '.' } }] })),
+      { pensamento: 'Corrijo.', acoes: [{ ferramenta: 'editar', args: { caminho: './soma.js', procurar: 'function soma(a, b) {\n  return a - b;\n}', substituir: 'function soma(a, b) {\n  // devolve o total\n  return a + b;\n}' } }, { ferramenta: 'executar', args: { comando: 'npm test' } }] },
+      { pensamento: 'Pronto.', resposta: '**O que fiz**\nCorrigi a soma.\n\n**Como usar**\n\n```js\nconst dobro = [1, 2, 3].map((n) => soma(n, n));\nconsole.log(dobro.join(", "));\n```' },
+    ];
+    return roteiro[Math.min(passo, roteiro.length - 1)];
+  }
   // PREGUICA: pedido de correção que o modelo tenta encerrar sem agir; depois da cobrança, lê, corrige e testa
   if (/PREGUICA/.test(tarefa)) {
     const roteiro = [
@@ -148,6 +157,7 @@ export async function provedorFalso() {
     if (/Você é a Forja/.test(textoDe(mensagens[0]?.content))) {
       // CIDADE-AO-VIVO anda devagar, para dar tempo de a Cidade abrir e mostrar cada passo
       if (/CIDADE-AO-VIVO/.test(mensagens.map((m) => textoDe(m.content)).join(' '))) await new Promise((r) => setTimeout(r, 2500));
+      if (/DIFF-LINHAS/.test(mensagens.map((m) => textoDe(m.content)).join(' '))) await new Promise((r) => setTimeout(r, 700));
       return json(200, { model: MODELO, usage, choices: [{ message: { role: 'assistant', content: ((r) => (typeof r === 'string' ? r : JSON.stringify(r)))(forja(mensagens)) } }] });
     }
     const pergunta = textoDe(mensagens.filter((m) => m.role === 'user').at(-1)?.content).trim();

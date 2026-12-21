@@ -5,6 +5,8 @@
 .ag-sugestoes { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
 .ag-sugestoes button { border: 1px solid var(--border); background: var(--surface); padding: 8px 14px; border-radius: 99px; font-size: 13.5px; color: var(--text-soft); transition: border-color var(--t2) var(--ease), color var(--t2) var(--ease); }
 .ag-sugestoes button:hover { border-color: var(--accent); color: var(--text); }
+.ag-dica { margin-top: 18px; font-size: 13px; color: var(--text-faint); }
+.ag-dica kbd { font: 600 12px var(--mono); padding: 1px 6px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 6px; background: var(--surface); color: var(--text-soft); }
 .ag-passo { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 8px 12px; animation: rise var(--t2) var(--ease); transition: border-color var(--t2) var(--ease); }
 .ag-passo.rodando { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); }
 .ag-passo.falhou { border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); }
@@ -23,8 +25,10 @@
 .ag-saida, .ag-diff { margin: 6px 0 0; max-height: 280px; overflow: auto; padding: 10px 12px; border-radius: 10px; background: var(--code-bg); font: 12.5px/1.5 var(--mono); white-space: pre-wrap; word-break: break-word; }
 .ag-passo > .ag-diff { margin-left: 36px; }
 .ag-diff span { display: block; }
-.ag-diff .menos { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
-.ag-diff .mais { background: color-mix(in srgb, var(--success) 14%, transparent); color: var(--success); }
+.ag-diff .menos { background: color-mix(in srgb, var(--danger) 14%, transparent); color: color-mix(in srgb, var(--danger) 75%, var(--text)); }
+.ag-diff .mais { background: color-mix(in srgb, var(--success) 14%, transparent); color: color-mix(in srgb, var(--success) 75%, var(--text)); }
+.ag-diff .igual { color: var(--text-soft); }
+.ag-diff .nota { margin-top: 6px; font-family: var(--font); color: var(--text-faint); }
 .ag-pensando { color: var(--text-faint); font-size: 13px; display: flex; align-items: center; gap: 4px; padding-left: 4px; }
 .ag-pensando i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: ag-onda 1s ease-in-out infinite; }
 .ag-pensando i:nth-child(2) { animation-delay: .15s; }
@@ -58,7 +62,7 @@
 .forja-turno.sem-atividade .forja-seta, .forja-turno.sem-atividade .forja-atividade { display: none; }
 .forja-atividade { display: grid; grid-template-rows: 1fr; transition: grid-template-rows var(--t3) var(--ease), opacity var(--t2) var(--ease); }
 .forja-turno.fechado .forja-atividade { grid-template-rows: 0fr; opacity: 0; }
-.forja-passos { overflow: hidden; display: grid; gap: 8px; padding: 8px 0 4px 13px; margin-left: 13px; border-left: 2px solid color-mix(in srgb, var(--accent) 25%, var(--border)); }
+.forja-passos { overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 8px 0 4px 13px; margin-left: 13px; border-left: 2px solid color-mix(in srgb, var(--accent) 25%, var(--border)); }
 .forja-turno.fechado .forja-passos { padding-top: 0; padding-bottom: 0; }
 .forja-resposta { margin-top: 10px; }
 .forja-resposta:empty { display: none; }
@@ -66,8 +70,8 @@
 @media (max-width: 700px) { .forja-chips { display: none; } .forja-tecs { display: none; } .forja-proj-txt small { display: none; } }
 @media (prefers-reduced-motion: reduce) { .ag-passo, .forja-turno, .ag-vazio,  .forja-turno.trabalhando .forja-status b { animation: none; } }
 
-/* Na Forja o topo vazio some no computador (no celular fica, porque tem o botão do menu) */
-@media (min-width: 901px) { .main[data-page="agente"] .topbar { display: none; } }
+/* Na Forja e nas Skills o topo vazio some no computador (no celular fica, porque tem o botão do menu) */
+@media (min-width: 901px) { .main:is([data-page="agente"], [data-page="skills"]) .topbar { display: none; } }
 
 /* Forja: anexos, confirmação de risco, resumo das mudanças e arquivos do projeto */
 .forja-anexos { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 4px; }
@@ -107,6 +111,16 @@
 .forja-mud { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; }
 .forja-mud b { width: 72px; color: var(--text-soft); font-weight: 600; }
 .forja-mud code { font-size: 12px; padding: 1px 8px; border-radius: 99px; background: var(--surface); border: 1px solid var(--border); }
+.forja-ver { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 0 4px 0 0; border: 0; border-radius: 99px; background: none; color: var(--text-faint); cursor: pointer; }
+.forja-ver:hover { background: var(--hover); color: var(--text); }
+.forja-ver > svg { width: 14px; height: 14px; transition: transform var(--t2) var(--ease); }
+.forja-ver[aria-expanded="true"] > svg { transform: rotate(180deg); }
+.forja-conta { display: inline-flex; gap: 5px; font: 600 12px var(--mono); }
+.forja-conta i { font-style: normal; }
+.forja-conta .mais { color: color-mix(in srgb, var(--success) 75%, var(--text)); }
+.forja-conta .menos { color: color-mix(in srgb, var(--danger) 75%, var(--text)); }
+.forja-vendo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.forja-vendo .ag-diff { margin: 0; border: 1px solid var(--border); }
 .forja-mud.criados code { border-color: color-mix(in srgb, var(--success) 40%, var(--border)); }
 .forja-mud.apagados code { border-color: color-mix(in srgb, var(--danger) 40%, var(--border)); text-decoration: line-through; }
 .forja-mud.comandos code.ok { color: var(--success); }
@@ -135,7 +149,8 @@
 .forja-proj-ic svg, .forja-proj-seta svg { width: 18px; height: 18px; }
 .forja-proj-txt { display: grid; min-width: 0; }
 .forja-proj-txt b { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.forja-proj-txt small { font: 12px var(--mono); color: var(--text-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.on + .forja-proj-txt small { font-family: var(--mono); } /* só o caminho da pasta; aviso é texto normal */
+.forja-proj-txt small { font-size: 12px; color: var(--text-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .forja-proj-seta { color: var(--text-faint); flex: none; }
 .forja-menu { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; width: min(420px, calc(100vw - 32px)); padding: 6px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-lg); animation: rise var(--t2) var(--ease); }
 .forja-menu > button, .forja-menu > a { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 10px; background: none; color: var(--text); text-align: left; }
@@ -145,9 +160,12 @@
 .forja-menu small { font-size: 12px; color: var(--text-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .forja-menu-rot { margin: 8px 10px 2px; font-size: 11.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-faint); }
 .forja-tecs { display: flex; gap: 6px; flex: none; }
+.com-previa .forja-tecs { display: none; } /* com o Ao vivo do lado, o espaço é do nome do projeto */
 .forja-tecs span { padding: 3px 9px; border-radius: 99px; background: var(--bg-soft); color: var(--text-soft); font-size: 12px; }
 .forja-acoes { display: flex; align-items: center; gap: 4px; flex: none; }
 .forja-acoes .btn svg { width: 15px; height: 15px; margin-right: 4px; vertical-align: -2px; }
+/* no celular os botões ficam só com o ícone (o nome continua para o leitor de tela), para o nome do projeto caber */
+@media (max-width: 700px) { .forja-acoes .btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .forja-acoes .btn svg { margin-right: 0; } }
 .forja-aviso.erro { background: var(--danger-soft); color: var(--danger); }
 .forja-desfeito { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0; padding: 10px 14px; border: 1px dashed var(--border-strong); border-radius: 12px; color: var(--text-soft); font-size: 13.5px; }
 .forja-desfeito svg { width: 17px; height: 17px; flex: none; margin-top: 2px; color: var(--accent-text); }
@@ -157,7 +175,7 @@
 .ag-vazio p { max-width: 560px; margin-inline: auto; }
 .forja-recentes { max-width: 520px; margin: 28px auto 0; text-align: left; display: grid; gap: 6px; }
 .forja-recentes > p { margin: 0 0 4px; font-size: 13px; color: var(--text-faint); }
-.forja-recentes a { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); transition: border-color var(--t2) var(--ease); }
+.forja-recentes a { text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); transition: border-color var(--t2) var(--ease); }
 .forja-recentes a:hover, .forja-recentes a:focus-visible { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); outline: none; }
 .forja-recentes svg { width: 18px; height: 18px; color: var(--accent-text); flex: none; }
 .forja-recentes span { flex: 1; min-width: 0; display: grid; }
@@ -212,10 +230,10 @@
 /* escala de calor: frio (cinza-azulado) até quente (vermelho), igual à da cidade 3D */
 .cidade-calor { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 8px; vertical-align: 1px;
   background: color-mix(in oklab, #dc2626 calc(var(--calor, 0) * 100%), #94a3b8); }
-.cidade-botoes { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cidade-botoes { display: flex; align-items: center; gap: 8px; flex: none; }
 .cidade-modo { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--bg-soft); border: 1px solid var(--border); }
 .cidade-modo button { appearance: none; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--text-soft); padding: 5px 12px; border-radius: 7px; cursor: pointer; }
-.cidade-modo button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+.cidade-modo button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--border-strong); }
 .cidade-modo button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .cidade-palco { position: relative; margin-top: 14px; height: min(66vh, 600px); min-height: 320px; border-radius: 16px; overflow: hidden; isolation: isolate;
   background: radial-gradient(120% 90% at 50% 100%, #2a1b5c 0%, #0d0a2a 55%, #04040f 100%); border: 1px solid #2a2560;
@@ -391,7 +409,7 @@
 .forja-menu-campo li.ativo { background: var(--bg-soft); }
 
 /* Saúde do projeto (aba Cidade) */
-.saude { margin: 0 16px 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.saude { margin: 10px 0; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
 .saude summary { padding: 10px 12px; cursor: pointer; font-size: 14px; }
 .saude summary small { margin-left: 6px; color: var(--text-soft); }
 .saude-corpo { padding: 0 12px 12px; display: grid; gap: 10px; font-size: 13.5px; }

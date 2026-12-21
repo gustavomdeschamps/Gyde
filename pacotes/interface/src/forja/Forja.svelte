@@ -96,6 +96,10 @@
   onDestroy(() => clearInterval(relogio));
 
   async function descer() { await tick(); if (rolagem) rolagem.scrollTop = rolagem.scrollHeight; }
+  // quem subiu para ler um passo não é puxado de volta a cada novidade: aparece o botão "Ir para o fim"
+  let longeDoFim = $state(false);
+  const distanciaDoFim = () => (rolagem ? rolagem.scrollHeight - rolagem.scrollTop - rolagem.clientHeight : 0);
+  const medirFim = () => { longeDoFim = distanciaDoFim() > 160; };
 
   async function carregar() {
     erro = ''; itens = [];
@@ -223,10 +227,11 @@
           const linha = buf.slice(0, i); buf = buf.slice(i + 2);
           if (!linha.startsWith('data: ')) continue;
           const ev = JSON.parse(linha.slice(6)) as Evento;
+          const acompanhar = distanciaDoFim() < 160 || ev.tipo === 'tarefa' || ev.tipo === 'confirmar'; // a confirmação espera a pessoa: sempre aparece
           if (ev.tipo === 'fim') { if (sessao) sessao.podeDesfazer = Boolean(ev.podeDesfazer); } else aplicar(itens, ev, true);
           if (ev.tipo === 'resultado' && ev.ok && MUDA_ARQUIVO.has(String(ev.nome))) recarregarPrevia();
           { const sinal = sinalDoEvento(ev); if (sinal) avisarCidade(sinal); } // a Cidade (se aberta) acende o prédio
-          descer();
+          if (acompanhar) descer(); else tick().then(medirFim);
         }
       }
     } catch (e) {
@@ -236,7 +241,7 @@
       else toast(msg);
     }
     fecharPendentes(itens, Date.now());
-    controle = null; trabalhando = false; ontrabalho(false); campo?.focus(); descer();
+    controle = null; trabalhando = false; ontrabalho(false); campo?.focus({ preventScroll: true });
   }
 
   const sugestoes = $derived(sessao ? ['Explique como este projeto funciona', 'Analise o projeto e corrija os erros que encontrar',
@@ -244,7 +249,12 @@
     'Explique o que você pretende mudar antes de começar a melhorar o visual'] : []);
 </script>
 
-<svelte:window onclick={(e) => { if (!(e.target as Element).closest?.('.forja-proj')) menuAberto = false; }} />
+<svelte:window onclick={(e) => { if (!(e.target as Element).closest?.('.forja-proj')) menuAberto = false; }}
+  onkeydown={(e) => { // Esc para a tarefa, como no chat (menu aberto ou diálogo têm a vez)
+    if (e.key !== 'Escape' || e.defaultPrevented) return;
+    if (menuAberto) menuAberto = false;
+    else if (controle && vista === 'conversa' && !document.querySelector('dialog[open]')) { e.preventDefault(); controle.abort(); }
+  }} />
 
 <div class="forja-area" class:com-previa={aoVivoAberto}>
 <div class="forja-chat">
@@ -271,8 +281,8 @@
     {/if}
     {#if sessao}
       <span class="forja-acoes">
-        <button type="button" class="btn small ghost" class:ativo={aoVivoAberto} aria-pressed={aoVivoAberto} title="Liga o projeto (site, servidor ou programa) e mostra ao lado; pede permissão antes de rodar qualquer comando" onclick={alternarPrevia}>{@html ic.aovivo}Ao vivo</button>
-        {#if sessao.podeDesfazer}<button type="button" class="btn small ghost" title="Volta os arquivos ao que eram antes da última tarefa da Forja" onclick={() => desfazer()}>{@html ic.desfazer}Desfazer</button>{/if}
+        <button type="button" class="btn small ghost" class:ativo={aoVivoAberto} aria-pressed={aoVivoAberto} title="Liga o projeto (site, servidor ou programa) e mostra ao lado; pede permissão antes de rodar qualquer comando" onclick={alternarPrevia}>{@html ic.aovivo}<span>Ao vivo</span></button>
+        {#if sessao.podeDesfazer}<button type="button" class="btn small ghost" title="Volta os arquivos ao que eram antes da última tarefa da Forja" onclick={() => desfazer()}>{@html ic.desfazer}<span>Desfazer</span></button>{/if}
         <button type="button" class="icon-btn" title="Arquivos que a Forja pode ver" aria-label="Arquivos do projeto" aria-expanded={arvore.aberta} onclick={alternarArvore}>{@html ic.arquivos}</button>
         <button type="button" class="icon-btn" title="Apagar esta conversa (os arquivos do projeto ficam)" aria-label="Apagar esta conversa" onclick={apagarConversa}>{@html ic.lixo}</button>
       </span>
@@ -311,7 +321,7 @@
   {#if vista === 'cidade' && id && sessao?.pastaEstado.ok}
   <div class="forja-rolagem" id="painelForja" role="tabpanel" aria-labelledby="abaCidade"><Cidade {id} segundoPlano={aoVivoAberto} onpedirForja={pedirConserto} /></div>
   {:else}
-  <div class="forja-rolagem" bind:this={rolagem} id="painelForja" role={sessao ? 'tabpanel' : undefined} aria-labelledby={sessao ? 'abaConversa' : undefined}><div class="messages">
+  <div class="forja-rolagem" bind:this={rolagem} onscroll={medirFim} id="painelForja" role={sessao ? 'tabpanel' : undefined} aria-labelledby={sessao ? 'abaConversa' : undefined}><div class="messages">
     {#if !id}
       <div class="ag-vazio"><span class="forja-marca grande">{@html ic.forja}</span>
         <h2>Forja: o Gyde trabalhando no seu projeto</h2>
@@ -328,6 +338,7 @@
         <h2>Projeto conectado: {nomeDaPasta(sessao.pasta)}</h2>
         <p>{#if sessao.projeto}{sessao.projeto.arquivos} arquivos{#if sessao.projeto.tecnologias.length}{' · '}{sessao.projeto.tecnologias.join(', ')}{/if}{#if sessao.projeto.testes}{' · testes: '}<code>{sessao.projeto.testes}</code>{:else}{' · nenhum comando de testes encontrado'}{/if}.{/if} O que a Forja deve fazer?</p>
         <div class="ag-sugestoes">{#each sugestoes as s}<button type="button" onclick={() => { texto = s; enviarTarefa(); }}>{s}</button>{/each}</div>
+        <p class="ag-dica">No campo abaixo, <kbd>@</kbd> cita um arquivo e <kbd>/</kbd> mostra os comandos.</p>
       </div>
     {/if}
     {#each itens as it (it.chave)}
@@ -340,7 +351,7 @@
         <div class="forja-desfeito" role="status">{@html ic.pasta}<span><b>Pasta reconectada</b> {it.para}</span></div>
       {/if}
     {/each}
-  </div></div>
+  </div>{#if itens.length && longeDoFim}<button type="button" class="ir-fim" onclick={descer} aria-label="Ir para o fim da conversa">{@html ic.baixo}</button>{/if}</div>
 
   <form class="composer forja-composer" class:dragging={arrastando} onsubmit={(e) => { e.preventDefault(); enviarTarefa(); }}
     ondragover={(e) => { if (!id) return; e.preventDefault(); arrastando = true; }}
@@ -370,12 +381,12 @@
           onchange={(e) => { const el = e.currentTarget as HTMLInputElement; anexar([...(el.files ?? [])]); el.value = ''; }}>
       {/if}
       <textarea rows="1" bind:this={campo} bind:value={texto} aria-label="Mensagem para a Forja"
-        placeholder={id ? 'Peça algo para este projeto. @ cita um arquivo, / mostra os comandos' : 'Diga o que fazer. Ao enviar, você escolhe a pasta do projeto.'}
+        placeholder={id ? 'Peça algo para este projeto' : 'Diga o que a Forja deve fazer'}
         oninput={() => { ajustarAltura(); lerCursor(); }} onclick={lerCursor} onkeyup={(e) => { if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) lerCursor(); }}
         role="combobox" aria-autocomplete="list" aria-expanded={Boolean(menuCampo)} aria-controls="forjaMenuCampo" aria-activedescendant={menuCampo ? `forjaMenuItem${ativo}` : undefined}
         onkeydown={teclaNoCampo}
         onpaste={(e) => { const fs = [...(e.clipboardData?.files ?? [])]; if (fs.length && id) { e.preventDefault(); anexar(fs); } }}></textarea>
-      <button type="submit" class="send" class:streaming={trabalhando} aria-label={trabalhando ? 'Parar' : 'Enviar'}>{@html ic.enviar}</button>
+      <button type="submit" class="send" class:streaming={trabalhando} disabled={!trabalhando && !texto.trim() && !anexos.length} title={trabalhando ? 'Parar (Esc)' : 'Enviar (Enter)'} aria-label={trabalhando ? 'Parar' : 'Enviar'}>{@html ic.enviar}</button>
     </div>
   </form>
   {/if}
