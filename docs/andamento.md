@@ -10,5 +10,8 @@ Atualizado a cada etapa. Se a sessão parar, "continue" retoma daqui.
   .vsix e .zip, gerados da main depois do merge. Tutorial animado, site e README com perguntas e limitações, GitHub
   Pages ligado, revisão crítica com as 12 correções, limpeza e relatório (relatorio-da-sessao.md).
 
+- 2.11.0: correções de segurança e de perda de dados, e melhorias da interface (veja o CHANGELOG).
+
 ## Situação
-Todas as fases da sessão longa estão publicadas.
+Todas as fases da sessão longa estão publicadas. Em andamento: 2.12.0 (perguntas de qualquer assunto e pesquisa na
+internet com as fontes conferidas).
