@@ -182,7 +182,7 @@ app.use((err: ErroGyde, req: Request, res: Response, _next: NextFunction) => {
   if (status >= 500) registrarErro(err, `${req.method} ${req.path}`); // 502/503 são do provedor de IA: entram no relatório, não no console
   if (status >= 500 && status !== 502 && status !== 503) console.error(err);
   if (res.headersSent) return res.end();
-  res.status(status).json({ error: err.message || 'Erro interno.' });
+  res.status(status).json({ error: status === 413 ? 'Os anexos somam mais de 30 MB. Mande menos arquivos de cada vez.' : err.message || 'Erro interno.' });
 });
 
 // PORT=0: o sistema escolhe uma porta livre na hora (os testes usam isso, sem corrida entre "achar porta" e "escutar");

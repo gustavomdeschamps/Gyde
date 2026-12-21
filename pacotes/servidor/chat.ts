@@ -59,7 +59,7 @@ export function setupChat(app: Express, db: Db, { router, uso, imagens, asyncRou
                            ORDER BY pinned DESC, updated_at DESC LIMIT 500`),
     searchConvs: consulta<Omit<Conversa, 'user_id' | 'created_at'>>(db, `SELECT DISTINCT c.id, c.title, c.model, c.pinned, c.updated_at FROM conversations c
                              LEFT JOIN messages m ON m.conversation_id = c.id
-                             WHERE c.user_id = ? AND (c.title LIKE ? OR m.content LIKE ?)
+                             WHERE c.user_id = ? AND (c.title LIKE ? ESCAPE '\\' OR m.content LIKE ? ESCAPE '\\')
                              ORDER BY c.pinned DESC, c.updated_at DESC LIMIT 200`),
     getConv: consulta<Conversa>(db, 'SELECT * FROM conversations WHERE id = ? AND user_id = ?'),
     insertConv: db.prepare('INSERT INTO conversations (id, user_id, title, model, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)'),
@@ -154,7 +154,8 @@ export function setupChat(app: Express, db: Db, { router, uso, imagens, asyncRou
 
   app.get('/api/conversations', (req, res) => {
     const term = String(req.query.q || '').trim();
-    const rows = term ? q.searchConvs.all(req.user.id, `%${term}%`, `%${term}%`) : q.listConvs.all(req.user.id);
+    const padrao = `%${term.replace(/[\\%_]/g, '\\$&')}%`; // % e _ procurados como texto
+    const rows = term ? q.searchConvs.all(req.user.id, padrao, padrao) : q.listConvs.all(req.user.id);
     responder(res, C.ListaConversas, { conversations: rows });
   });
 
@@ -182,12 +183,14 @@ export function setupChat(app: Express, db: Db, { router, uso, imagens, asyncRou
   });
 
   app.delete('/api/conversations/:id', (req, res) => {
+    if (q.getConv.get(req.params.id, req.user.id)) respondendo.get(req.params.id)?.abort(); // não gasta cota com quem não existe mais
     q.deleteConv.run(req.params.id, req.user.id);
     res.status(204).end();
   });
 
   // Apagar TODAS as conversas do chat desta conta (a tela pede confirmação antes).
   app.delete('/api/conversations', (req, res) => {
+    for (const [id, c] of respondendo) if (q.getConv.get(id, req.user.id)) c.abort();
     const { changes } = db.prepare('DELETE FROM conversations WHERE user_id = ?').run(req.user.id);
     res.json({ apagadas: changes });
   });
@@ -222,6 +225,10 @@ export function setupChat(app: Express, db: Db, { router, uso, imagens, asyncRou
   app.post('/api/conversations/:id/messages', asyncRoute(async (req, res) => {
     const conv = q.getConv.get(String(req.params.id), req.user.id);
     if (!conv) return res.status(404).json({ error: 'Conversa não encontrada.' });
+
+    // uma resposta por vez em cada conversa (duas abas); a que acabou de ser parada tem um instante para gravar
+    for (let i = 0; i < 30 && respondendo.get(conv.id)?.signal.aborted; i++) await new Promise((r) => setTimeout(r, 100));
+    if (respondendo.has(conv.id)) return res.status(409).json({ error: 'O Gyde ainda está respondendo nesta conversa (talvez em outra aba). Espere terminar ou pare a resposta.' });
 
     const { content = '', model, mode = 'new', messageId } = (req.body || {}) as { content?: unknown; model?: string; mode?: string; messageId?: string };
     const attachments = limparAnexos(req.body?.attachments);
@@ -334,6 +341,7 @@ export function setupChat(app: Express, db: Db, { router, uso, imagens, asyncRou
     }
     registro.fim(controller.signal.aborted ? 'cancelado' : answer ? 'ok' : uso.resultadoDe(failure), failure?.message);
     if (respondendo.get(conv.id) === controller) respondendo.delete(conv.id);
+    if (!q.getConv.get(conv.id, req.user.id)) return void res.end(); // a conversa foi excluída durante a resposta
 
     if (answer) {
       const assistant = { id: randomUUID(), role: 'assistant', content: answer, attachments: [], model: servedModel, created_at: now() };

@@ -22,7 +22,7 @@ export function paraApi(m: MensagemHistorico): MensagemIA {
   for (const f of m.attachments.filter((a) => a.kind === 'file')) {
     if (ARQUIVO_SECRETO.test(f.name || '')) { text += `\n\n--- Arquivo anexado: ${f.name} (não enviado: é um arquivo de senhas ou chaves) ---`; continue; }
     const conteudo = f.text ?? '';
-    text += `\n\n--- Arquivo anexado: ${f.name} ---\n${redigir(conteudo.slice(0, MAX_ANEXO))}`;
+    text += `\n\n--- Arquivo anexado: ${f.name} ---\n${redigir(conteudo.slice(0, MAX_ANEXO), f.name)}`;
     if (conteudo.length > MAX_ANEXO) text += '\n[arquivo cortado por ser muito grande]';
   }
   if (images.length === 0) return { role: 'user', content: text };
@@ -36,7 +36,7 @@ function leve(m: MensagemHistorico): MensagemIA {
     if (a.kind === 'image') { text += `\n[a pessoa enviou a imagem ${a.name} nesta mensagem]`; continue; }
     if (ARQUIVO_SECRETO.test(a.name || '')) { text += `\n[arquivo ${a.name} não enviado: senhas ou chaves]`; continue; }
     const c = a.text ?? '';
-    text += `\n\n--- Arquivo anexado: ${a.name} ---\n${redigir(c.slice(0, MAX_ANEXO_ANTIGO))}${c.length > MAX_ANEXO_ANTIGO ? '\n[anexo antigo cortado]' : ''}`;
+    text += `\n\n--- Arquivo anexado: ${a.name} ---\n${redigir(c.slice(0, MAX_ANEXO_ANTIGO), a.name)}${c.length > MAX_ANEXO_ANTIGO ? '\n[anexo antigo cortado]' : ''}`;
   }
   return { role: m.role, content: text };
 }
