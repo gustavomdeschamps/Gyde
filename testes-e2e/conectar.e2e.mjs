@@ -7,7 +7,7 @@ import { provedorFalso } from './provedor-falso.mjs';
 
 const { ok, fim } = placar();
 const ia = await provedorFalso();
-const servidor = await subirServidor({ env: { FREELLMAPI_KEY: '', GYDE_URL_NVIDIA: `${ia.url}/v1`, GYDE_URL_GOOGLE: `${ia.url}/v1`, GYDE_URL_GROQ: `${ia.url}/v1` } });
+const servidor = await subirServidor({ env: { FREELLMAPI_KEY: '', GYDE_URL_NVIDIA: `${ia.url}/v1`, GYDE_URL_GOOGLE: `${ia.url}/v1`, GYDE_URL_GROQ: `${ia.url}/v1`, GYDE_URL_OPENROUTER: `${ia.url}/v1` } });
 const api = clienteApi(servidor.base);
 const conta = await api.criarConta({ nome: 'Lia' });
 const nav = await abrirNavegador();
@@ -25,7 +25,8 @@ try {
   const tela = await avaliar(`(() => { const p = document.querySelector('[data-painel="conectar"]'); return { texto: p.innerText, iniciais: [...p.querySelectorAll('.conectar-grade')][0]?.querySelectorAll('.conexao').length, opcionais: [...p.querySelectorAll('.conectar-grade')][1]?.innerText }; })()`);
   ok('explica o que é uma chave em linguagem simples', /parecido com uma senha/.test(tela.texto));
   ok('"Escolha uma chave para começar" com dois cartões: NVIDIA e Google', /Escolha uma chave para começar/.test(tela.texto) && tela.iniciais === 2 && /NVIDIA/.test(tela.texto) && /Google AI Studio/.test(tela.texto));
-  ok('Groq é opcional e só "deixa o chat mais rápido e serve de reserva"', /Groq/.test(tela.opcionais) && /Deixa o chat mais rápido e serve de reserva\./.test(tela.opcionais) && !/Forja/.test(tela.opcionais));
+  ok('Groq é opcional, e a tela diz que é ele quem pesquisa', /Groq/.test(tela.opcionais) && /serve de reserva e é quem faz a pesquisa na internet\./.test(tela.opcionais) && !/Forja/.test(tela.opcionais));
+  ok('OpenRouter é opcional, com o limite grátis e o aviso de privacidade', /OpenRouter/.test(tela.opcionais) && /50 pedidos grátis por dia/.test(tela.opcionais) && /não mande dados pessoais/.test(tela.opcionais));
   ok('aviso de 18 anos', /18 anos ou mais/.test(tela.texto));
   ok('aviso de privacidade do Google', /pessoas podem ler essas conversas/.test(tela.texto));
   ok('aviso de que o teste da NVIDIA pode mudar', /teste grátis da NVIDIA.*pode encerrar/s.test(tela.texto));

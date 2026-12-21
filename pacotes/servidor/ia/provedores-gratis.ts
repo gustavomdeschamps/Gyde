@@ -10,6 +10,7 @@ export interface ProvedorGratis {
   descricao: string;
   avisos: string[];
   naoAceita?: string[];
+  soModelos?: RegExp; // provedor que também vende modelos: só estes entram na fila e no teste da chave
 }
 
 export const AVISO_IDADE = 'A chave precisa ser criada por alguém com 18 anos ou mais, como um responsável ou professor. É o que as regras dessas empresas exigem.';
@@ -30,8 +31,15 @@ export const PROVEDORES_GRATIS: ProvedorGratis[] = [
   {
     id: 'groq', nome: 'Groq', artigo: 'o Groq', de: 'do Groq', url: 'https://api.groq.com/openai/v1', chaveEnv: 'GROQ_API_KEY',
     linkChave: 'https://console.groq.com/keys', formatoChave: /^gsk_[A-Za-z0-9]{20,}$/, prefixo: 'gsk_', naTela: true, papel: 'opcional',
-    descricao: 'Deixa o chat mais rápido e serve de reserva.',
+    descricao: 'Deixa o chat mais rápido, serve de reserva e é quem faz a pesquisa na internet.',
     avisos: [],
+  },
+  { // limites, idade e privacidade conferidos em openrouter.ai/docs (faq, provider-logging) e /terms em 21/12/2026
+    id: 'openrouter', nome: 'OpenRouter', artigo: 'o OpenRouter', de: 'do OpenRouter', url: 'https://openrouter.ai/api/v1', chaveEnv: 'OPENROUTER_API_KEY',
+    linkChave: 'https://openrouter.ai/settings/keys', formatoChave: /^sk-or-v1-[A-Za-z0-9]{32,}$/, prefixo: 'sk-or-v1-', naTela: true, papel: 'opcional',
+    descricao: 'Mais uma reserva para quando os outros chegam ao limite. O Gyde usa só os modelos grátis dele.',
+    avisos: ['Sem comprar créditos, são 50 pedidos grátis por dia. Alguns modelos grátis só respondem se você permitir, na conta do OpenRouter, que a empresa do modelo treine com o que você envia: não mande dados pessoais.'],
+    soModelos: /^[a-z0-9-]+\/(?!.*(toolcall|-\d(\.\d)?b)).+:free$/, // sem os que só chamam ferramentas e os muito pequenos
   },
   {
     id: 'mistral', nome: 'Mistral', artigo: 'o Mistral', de: 'do Mistral', url: 'https://api.mistral.ai/v1', chaveEnv: 'MISTRAL_API_KEY',
