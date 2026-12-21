@@ -76,6 +76,7 @@
   function modoImagem() {
     if (!chat.imagensAtivas) { toast('Imagens ainda não ligadas: configure em Configurações > IA e modelos'); return; }
     chat.modoImagem = !chat.modoImagem;
+    if (chat.modoImagem) chat.modoPesquisa = false;
     campo?.focus();
   }
   function microfone() {
@@ -131,6 +132,10 @@
       {@html svgIcone('image')}
       <span>Imagem</span>
     </button>
+    <button type="button" class="mode-btn" id="pesquisaBtn" aria-pressed={chat.modoPesquisa} aria-label="Pesquisar na internet" title="Pesquisar na internet e conferir as fontes com um segundo modelo" onclick={() => { chat.modoPesquisa = !chat.modoPesquisa; if (chat.modoPesquisa) chat.modoImagem = false; campo?.focus(); }}>
+      {@html svgIcone('globe')}
+      <span>Pesquisar</span>
+    </button>
     <input type="file" id="folderInput" webkitdirectory hidden bind:this={entradaPasta}
       onchange={(e) => { const el = e.currentTarget; if (el.files) adicionarPasta(el.files); el.value = ''; }}>
     <input type="file" id="zipInput" accept=".zip,application/zip" hidden bind:this={entradaZip}
@@ -139,7 +144,7 @@
       accept="image/*,.pdf,.txt,.md,.csv,.json,.js,.ts,.jsx,.tsx,.py,.java,.c,.cpp,.cs,.html,.css,.sql,.xml,.yml,.yaml,.log"
       onchange={(e) => { const el = e.currentTarget; adicionarArquivos([...(el.files ?? [])]); el.value = ''; }}>
     <textarea id="input" rows="1" autocomplete="off" bind:this={campo} bind:value={chat.texto}
-      placeholder={chat.modoImagem ? 'Descreva a imagem (ex.: um farol numa praia ao entardecer)' : PADRAO}
+      placeholder={chat.modoImagem ? 'Descreva a imagem (ex.: um farol numa praia ao entardecer)' : chat.modoPesquisa ? 'O que você quer pesquisar?' : PADRAO}
       oninput={aoDigitar} onkeydown={tecla} onpaste={colar} onblur={() => setTimeout(() => (slashFechado = true), 120)} onfocus={() => (slashFechado = false)}></textarea>
     {#if temDitado}
       <button type="button" class="icon-btn mic" class:listening={ouvindo} id="micBtn" aria-label={ouvindo ? 'Parar de ouvir' : 'Falar'} title={'Falar (diga "enviar" no fim para mandar)'} onclick={microfone}>

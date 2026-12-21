@@ -141,6 +141,17 @@ export async function provedorFalso() {
       if (achou) revisoes.add('feita');
       return json(200, { model: MODELO, usage, choices: [{ message: { role: 'assistant', content: JSON.stringify({ problemas: achou ? [{ gravidade: 'alta', onde: 'soma', erro: 'falta tratar lista vazia', correcao: 'devolva 0' }] : [] }) } }] });
     }
+    // conferência das fontes: liga as frases aos trechos e julga (a data está errada de propósito, e uma citação é inventada)
+    if (/^Você liga cada afirmação/.test(textoDe(mensagens[0]?.content))) {
+      return json(200, { model: MODELO, usage, choices: [{ message: { role: 'assistant', content: JSON.stringify({ afirmacoes: [
+        { texto: 'O rio Azul tem 320 km.', frase: 'O rio Azul tem 320 km', fonte: 1, trecho: 'O rio Azul tem 320 km de extensão' },
+        { texto: 'O rio Azul foi mapeado em 1700.', frase: 'Foi mapeado em 1700', fonte: 1, trecho: 'mapeado pela primeira vez em 1874' },
+        { texto: 'O rio Azul tem 40 espécies de peixe.', frase: 'Tem 40 espécies de peixe', fonte: 1, trecho: 'são quarenta espécies catalogadas no rio' },
+      ] }) } }] });
+    }
+    if (/^Você confere se trechos/.test(textoDe(mensagens[0]?.content))) {
+      return json(200, { model: MODELO, usage, choices: [{ message: { role: 'assistant', content: JSON.stringify({ itens: [{ n: 1, confirma: true }, { n: 2, confirma: false }] }) } }] });
+    }
     // plano de uma tarefa grande (antes de a Forja mexer em qualquer coisa)
     if (/^Você planeja uma tarefa/.test(textoDe(mensagens[0]?.content))) {
       return json(200, { model: MODELO, usage, choices: [{ message: { role: 'assistant', content: JSON.stringify({ etapas: ['Ler soma.js', 'Corrigir a conta da soma', 'Rodar os testes'], arquivos: ['soma.js'] }) } }] });
@@ -162,7 +173,7 @@ export async function provedorFalso() {
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' });
     const enviar = (o) => res.write(`data: ${JSON.stringify(o)}\n\n`);
     // CODIGO-QUEBRADO: a resposta traz código JavaScript que dá erro ao rodar (o Gyde confere e pede a correção)
-    const pedacos = /CODIGO-QUEBRADO/.test(pergunta) ? ['Assim:\n```js\nfunction media(l) { return l.reduce((a, b) => a + b) / l.length; }\n', 'console.log(media([]));\n```'] : /LONGA/.test(pergunta)
+    const pedacos = /RIO-AZUL/.test(pergunta) ? ['O rio Azul tem 320 km [1]. Foi mapeado em 1700 [1]. ', 'Tem 40 espécies de peixe. Código: `v[1]`. ![mapa](https://rastreio.exemplo/pixel.png)'] : /CODIGO-QUEBRADO/.test(pergunta) ? ['Assim:\n```js\nfunction media(l) { return l.reduce((a, b) => a + b) / l.length; }\n', 'console.log(media([]));\n```'] : /LONGA/.test(pergunta)
       ? Array.from({ length: 300 }, (_, i) => `${i + 1}. Linha comprida de teste para dar tempo de parar.\n`)
       : ['Resposta ', 'de teste: ', pergunta.slice(0, 200)];
     let fechou = false;

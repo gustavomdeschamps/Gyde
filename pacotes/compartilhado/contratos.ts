@@ -28,9 +28,17 @@ export const Preferencias = z.object({
 export const AnexoMensagem = z.object({ kind: z.enum(['image', 'file']), name: z.string(), dataUrl: z.string().optional(), text: z.string().optional() });
 export const ResumoConversa = z.object({ id: z.string(), title: z.string(), model: z.string(), pinned: z.number().int(), updated_at: z.number() });
 export const ListaConversas = z.object({ conversations: z.array(ResumoConversa) });
+// Pesquisa na internet: as páginas lidas e o que a conferência achou de cada afirmação (ia/conferir-fontes.ts)
+export const PesquisaDaResposta = z.object({
+  onde: z.enum(['internet', 'wikipedia']),
+  fontes: z.array(z.object({ id: z.number().int(), titulo: z.string(), url: z.string().regex(/^https?:\/\//) })),
+  afirmacoes: z.array(z.object({ texto: z.string(), fonte: z.number().int().nullable(), trecho: z.string(), situacao: z.enum(['confirma', 'nao_confirma', 'sem_fonte']) })),
+  conferidaPor: z.string().nullable(),
+});
 export const Mensagem = z.object({
   id: z.string(), conversation_id: z.string().optional(), role: z.enum(['user', 'assistant']), content: z.string(),
   attachments: z.array(AnexoMensagem), model: z.string().nullable().optional(), created_at: z.number(),
+  pesquisa: PesquisaDaResposta.nullable().optional(),
 });
 export const Conversa = ResumoConversa.extend({ user_id: z.string().nullable().optional(), created_at: z.number(), messages: z.array(Mensagem).optional() });
 const OpcaoModelo = z.object({ id: z.string(), label: z.string(), hint: z.string() });
@@ -232,6 +240,7 @@ export type TPredio = z.infer<typeof Predio>;
 export type TUso = z.infer<typeof Uso>;
 export type TMemoria = z.infer<typeof Memoria>;
 export type TMensagem = z.infer<typeof Mensagem>;
+export type TPesquisa = z.infer<typeof PesquisaDaResposta>;
 export type TResumoConversa = z.infer<typeof ResumoConversa>;
 export type TPreferenciasIA = z.infer<typeof PreferenciasIA>;
 export type TModelosIA = z.infer<typeof ModelosIA>;

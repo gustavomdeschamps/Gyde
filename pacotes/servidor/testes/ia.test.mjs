@@ -9,7 +9,7 @@ import path from 'node:path';
 import { migrar } from '../banco.ts';
 import { criarProvedores } from '../provedores.ts';
 import { classificar } from '../ia/classificar.ts';
-import { criarCatalogo } from '../ia/catalogo.ts';
+import { criarCatalogo, mesmoModeloReal } from '../ia/catalogo.ts';
 import { criarDesempenho } from '../ia/desempenho.ts';
 import { criarOrquestrador, decidirEstrategia, lerRevisao } from '../ia/orquestrador.ts';
 import { selecionarHistorico, tamanhoDe, LIMITE_HISTORICO } from '../ia/contexto.ts';
@@ -149,6 +149,13 @@ test('decisão: pedido simples nunca usa vários modelos; colaboração só quan
   assert.equal(d(CLASSE('visao', { importante: true }), { modo: 'capricho' }), 'direta');
   assert.equal(d(CLASSE('codigo', { importante: true }), { cotaRestante: 3 }), 'direta', 'sem cota no minuto não começa o que não vai terminar');
   assert.equal(d(CLASSE('codigo', { importante: true }), { cotaRestante: 50 }), 'revisada');
+});
+
+test('mesmo modelo com outro nome não vale como segunda opinião', () => {
+  assert.ok(mesmoModeloReal('nvidia:poolside/laguna-xs-2.1', 'poolside/laguna-xs-2.1'));
+  assert.ok(mesmoModeloReal('groq/qwen/qwen3.8-27b', 'groq:qwen/qwen3.8-27b'));
+  assert.ok(!mesmoModeloReal('groq:openai/gpt-oss-120b', 'groq:openai/gpt-oss-20b'));
+  assert.ok(!mesmoModeloReal(null, null));
 });
 
 // ---------- escolha de modelos ----------

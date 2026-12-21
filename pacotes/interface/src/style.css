@@ -251,6 +251,26 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .msg-error { display: flex; align-items: flex-start; gap: 10px; color: var(--danger); background: var(--danger-soft); border: 1px solid color-mix(in srgb, var(--danger) 25%, transparent); padding: 10px 14px; border-radius: 12px; font-size: 14px; animation: shake 420ms var(--ease); }
 .msg-error button { margin-left: auto; flex: none; border: 1px solid currentColor; background: none; color: inherit; border-radius: 8px; padding: 3px 10px; font-size: 13px; }
 
+/* ---------- Fontes da pesquisa ---------- */
+.cita { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 6px; background: var(--accent-soft); color: var(--accent-text); font-size: 11.5px; font-weight: 700; line-height: 1; text-decoration: none; vertical-align: 2px; }
+a.cita:hover { background: var(--accent); color: var(--accent-ink); }
+.fontes { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-soft); font-size: 13.5px; }
+.fontes p { margin: 0; }
+.fontes-titulo { font-weight: 600; }
+.fontes-lista { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.fontes-lista li { overflow-wrap: anywhere; }
+.fontes-lista .cita { margin-right: 6px; }
+.fontes small, .fontes-nota { color: var(--text-soft); font-size: 12.5px; }
+.fontes > .fontes-nota { margin-top: 10px; }
+.conferencia { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+.conferencia summary { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; }
+.conferencia svg { width: 16px; height: 16px; flex: none; }
+.conferencia ul { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 12px; }
+.conferencia .selo { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--text-soft); }
+.conferencia .confirma .selo { color: var(--accent-text); }
+.conferencia .nao_confirma .selo { color: var(--danger); }
+.conferencia blockquote { margin: 4px 0 0; padding-left: 10px; border-left: 2px solid var(--border); color: var(--text-soft); overflow-wrap: anywhere; }
+
 /* ---------- Caixa de mensagem ---------- */
 .composer { position: relative; width: min(780px, calc(100% - 32px)); margin: 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: 26px; box-shadow: var(--shadow); padding: 8px; transition: border-color var(--t2) var(--ease), box-shadow var(--t2) var(--ease); }
 .composer:focus-within { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); box-shadow: var(--shadow), 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent); }

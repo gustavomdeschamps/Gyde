@@ -31,9 +31,23 @@ renderer.code = ({ text, lang }) => {
 };
 renderer.link = ({ href, title, text }) =>
   `<a href="${escaparHtml(href || '')}" target="_blank" rel="noopener noreferrer"${title ? ` title="${escaparHtml(title)}"` : ''}>${text}</a>`;
+// Imagem de fora carrega sozinha e conta para o site quem está lendo (e uma página pesquisada poderia pedir isso ao modelo):
+// só aparecem as imagens do próprio Gyde; as outras viram link.
+renderer.image = ({ href, title, text }) => {
+  const src = href || '';
+  if (/^(\/(?!\/)|data:image\/)/.test(src)) return `<img src="${escaparHtml(src)}" alt="${escaparHtml(text)}"${title ? ` title="${escaparHtml(title)}"` : ''}>`;
+  return /^https?:\/\//i.test(src) ? `<a href="${escaparHtml(src)}" target="_blank" rel="noopener noreferrer">${escaparHtml(text || 'imagem')}</a>` : escaparHtml(text);
+};
 marked.use({ renderer });
 
-export function renderMarkdown(texto: string): string {
+/** fontes: as páginas da pesquisa; o [1] do texto vira link para a página 1 (nunca um endereço escrito pelo modelo). */
+export function renderMarkdown(texto: string, fontes: { id: number; titulo: string; url: string }[] = []): string {
+  if (fontes.length) {
+    texto = texto.split(/(```[\s\S]*?(?:```|$)|`[^`\n]*`)/).map((p, i) => (i % 2 ? p : p.replace(/\[(\d{1,2})\](?![(:])/g, (tudo, n: string) => {
+      const f = fontes.find((x) => x.id === Number(n));
+      return f ? `<a class="cita" href="${escaparHtml(f.url)}" title="${escaparHtml(f.titulo)}" target="_blank" rel="noopener noreferrer">${n}</a>` : tudo;
+    }))).join('');
+  }
   return DOMPurify.sanitize(marked.parse(texto, { async: false }), { ADD_ATTR: ['target'] });
 }
 

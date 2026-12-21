@@ -31,8 +31,10 @@ export function lerMedicoes(arquivo = path.join(import.meta.dirname, 'medicoes.j
   try { return JSON.parse(readFileSync(arquivo, 'utf8')) as Medicoes; } catch { return { em: null, modelos: {} }; }
 }
 
-// provedor real por trás do nome: "groq/qwen/qwen3.8-27b" -> "groq/qwen/qwen3.8-27b" (nomes de slot não dizem quem responde)
-export const mesmoModeloReal = (a: string | null | undefined, b: string | null | undefined) => Boolean(a && b && a === b);
+// O mesmo modelo chega com nomes diferentes conforme o caminho: "nvidia:poolside/laguna-xs-2.1" (o pedido), "poolside/laguna-xs-2.1"
+// (o que o provedor informa), "groq/qwen/qwen3.8-27b" (FreeLLMAPI). Vale o nome do modelo, sem provedor nem dono.
+const nomeReal = (id: string) => id.toLowerCase().replace(/:free$/, '').replace(/^[a-z][a-z-]*:/, '').split('/').at(-1)!;
+export const mesmoModeloReal = (a: string | null | undefined, b: string | null | undefined): boolean => Boolean(a && b && nomeReal(a) === nomeReal(b));
 
 // extras e apenas aceitam função: a tela Conectar IA liga e desliga provedores sem reiniciar o Gyde.
 // aoAtualizar: buscar a lista de modelos ao vivo dos provedores diretos antes de montar a fila.
@@ -113,7 +115,7 @@ export function criarCatalogo({ router, desempenho, medicoes = lerMedicoes(), ex
 
   // Ordem de modelos para uma tarefa. Termina sempre em 'auto', que funciona com qualquer conjunto de chaves.
   function cadeia(categorias: string[], { modo = 'equilibrado', tamanho = 0, precisaVisao = false, excluir = [], desligados = [], max = 5, reserva = [], agora }: OpcoesCadeia = {}): string[] {
-    const fora = new Set([...excluir, ...desligados]);
+    const fora = { has: (id: string) => desligados.includes(id) || excluir.some((x) => mesmoModeloReal(x, id)) }; // o mesmo modelo por outro provedor também sai
     const cabe = (id: string) => {
       const c = contextoDe(id);
       return c == null || tamanho / POR_TOKEN < c * 0.9;

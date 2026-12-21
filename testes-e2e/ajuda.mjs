@@ -33,7 +33,7 @@ export async function subirServidor({ env = {}, pasta } = {}) {
       // PORT=0: o sistema escolhe a porta na hora; a linha "Gyde rodando em ..." diz qual (sem corrida com outro processo)
       ...process.env, DATA_DIR: dados, PORT: '0', GYDE_CONTRATOS: 'estrito', GYDE_DESKTOP: '1',
       GYDE_ENV_FILE: path.join(dados, '.env'), // nunca lê o .env de verdade
-      FREELLMAPI_URL: 'http://127.0.0.1:9', OLLAMA_URL: 'http://127.0.0.1:9', ...env,
+      FREELLMAPI_URL: 'http://127.0.0.1:9', OLLAMA_URL: 'http://127.0.0.1:9', GYDE_URL_WIKIPEDIA: 'http://127.0.0.1:9', ...env,
     },
     stdio: ['ignore', 'pipe', 'pipe'],
   });

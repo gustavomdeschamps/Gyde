@@ -8,6 +8,7 @@
   import { copiarTexto } from '../util.ts';
   import { falar, temVoz } from '../voz.ts';
   import Apontar from './Apontar.svelte';
+  import Fontes from './Fontes.svelte';
   import PrimeirosPassos from './PrimeirosPassos.svelte';
   // "Mostrar o erro" num print enviado
   let apontando = $state<{ imagem: string; nome: string; pergunta: string } | null>(null);
@@ -113,7 +114,8 @@
           {/if}
         {:else}
           {@render quemAjudou(chat.metaSkills[m.id] ?? [], chat.metaAgente[m.id] ?? null, chat.metaSugestao[m.id] ?? null)}
-          <div class="md">{@html renderMarkdown(m.content)}</div>
+          <div class="md">{@html renderMarkdown(m.content, m.pesquisa?.fontes)}</div>
+          {#if m.pesquisa}<Fontes pesquisa={m.pesquisa} />{/if}
           <div class="msg-actions">
             <button title="Copiar" onclick={(e) => copiarTexto(m.content, e.currentTarget)}>{@html icone.copiar}</button>
             {#if temVoz}<button title="Ouvir resposta" onclick={(e) => falar(m.content, e.currentTarget)}>{@html icone.falar}</button>{/if}

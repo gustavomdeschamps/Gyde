@@ -208,4 +208,11 @@ export const MIGRACOES: Migracao[] = [
                CREATE INDEX idx_comparacoes ON comparacoes(user_id, em);`);
     },
   },
+  {
+    versao: 6,
+    nome: 'fontes da pesquisa e a conferência de cada resposta',
+    aplicar(db) {
+      db.exec('ALTER TABLE messages ADD COLUMN pesquisa TEXT;');
+    },
+  },
 ];

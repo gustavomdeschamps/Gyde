@@ -231,7 +231,7 @@ export function criarOrquestrador({ router, provedores, catalogo, desempenho }: 
 
   async function comparada(plano: Plano, mensagens: MensagemIA[], ex: Execucao, conta: { chamadas: number; modelos: string[] }) {
     ex.aoStatus?.('Consultando dois modelos…');
-    const segundo = [...plano.principal.slice(1), ...plano.apoio].filter((m) => m !== plano.principal[0] && m !== 'auto');
+    const segundo = [...plano.principal.slice(1), ...plano.apoio].filter((m) => !mesmoModeloReal(m, plano.principal[0]) && m !== 'auto');
     const [a, b] = await Promise.allSettled([
       chamarInterno(plano.principal.slice(0, 1).concat(plano.principal.at(-1) === 'auto' ? ['auto'] : []), mensagens, ex, conta, { prazo: PRAZO_RASCUNHO }),
       chamarInterno(segundo.slice(0, 2), mensagens, ex, conta, { prazo: PRAZO_RASCUNHO }),
@@ -322,6 +322,13 @@ export function criarOrquestrador({ router, provedores, catalogo, desempenho }: 
     return revisar(plano, [{ role: 'user', content: tarefa }], mudancas, modeloAutor, { mensagens: [], signal, registro, aoEscrever: () => {} }, { chamadas: 0, modelos: [] });
   }
 
-  return { planejar, executar, revisarTrabalho };
+  // Fila para conferir as fontes: quem não escreveu a resposta vai na frente; quem escreveu fica no fim (só liga os trechos)
+  async function cadeiaDeConferencia({ autor, desligados, tamanho }: { autor: string | null; desligados: string[]; tamanho: number }): Promise<string[]> {
+    if (await provedores.ativo() === 'offline') return [];
+    await catalogo.atualizar();
+    return catalogo.cadeia(['revisao', 'instrucoes'], { desligados, tamanho, max: 4, reserva: CADEIAS['gyde-1'] ?? [], ...(autor ? { excluir: [autor] } : {}) }).filter((m) => m !== 'auto');
+  }
+
+  return { planejar, executar, revisarTrabalho, cadeiaDeConferencia };
 }
 export type Orquestrador = ReturnType<typeof criarOrquestrador>;
