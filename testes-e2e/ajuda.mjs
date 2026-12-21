@@ -93,9 +93,14 @@ export async function abrirNavegador({ largura = 1280, altura = 860, movel = fal
   const perfil = mkdtempSync(path.join(tmpdir(), 'gyde-e2e-nav-'));
   const porta = await portaLivre();
   const proc = spawn(caminhoNavegador(), ['--headless=new', `--remote-debugging-port=${porta}`, `--user-data-dir=${perfil}`, '--no-first-run', '--no-default-browser-check', ...(webgl ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--disable-gpu']), ...(process.platform === 'linux' ? ['--no-sandbox'] : []), 'about:blank'], { stdio: 'ignore' });
-  let alvos;
-  for (let i = 0; i < 80 && !alvos; i++) { try { alvos = await (await fetch(`http://127.0.0.1:${porta}/json`)).json(); } catch { await espera(250); } }
-  const ws = new WebSocket(alvos.find((x) => x.type === 'page').webSocketDebuggerUrl);
+  // máquina carregada (CI) pode levar bem mais que o normal; a saída de `proc` não conta: no Windows o Edge pode passar a outro processo
+  let pagina;
+  for (const inicio = Date.now(); !pagina && Date.now() - inicio < 60_000;) {
+    try { pagina = (await (await fetch(`http://127.0.0.1:${porta}/json`)).json()).find((x) => x.type === 'page'); } catch { /* ainda abrindo */ }
+    if (!pagina) await espera(250);
+  }
+  if (!pagina) { proc.kill(); throw new Error(`O navegador de teste não abriu em 60 s.`); }
+  const ws = new WebSocket(pagina.webSocketDebuggerUrl);
   await new Promise((r) => ws.addEventListener('open', r));
   let id = 0; const pendentes = new Map(); const erros = []; const dialogos = [];
   const enviar = (method, params = {}) => new Promise((r) => { const i = ++id; pendentes.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });

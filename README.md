@@ -37,7 +37,7 @@
 ## Por que o Gyde existe
 
 Uma IA responde com a mesma segurança quando acerta e quando erra, e quem pergunta não tem como saber. Numa pesquisa, o
-**Gyde** mostra as páginas que leu e diz, nas afirmações principais, se **a fonte confirma**, **não confirma** ou se ficou
+**Gyde** mostra as páginas que leu e diz, frase por frase, se **a fonte confirma**, **diz outra coisa**, **não basta** ou se ficou
 **sem fonte**.
 
 Ele nasceu para quem está aprendendo a programar, e isso continua: em vez de só entregar o código pronto, ele **mostra onde está o erro, explica o porquê e só depois corrige**,
@@ -54,13 +54,14 @@ Clique em **Pesquisar** (ou escreva "pesquise na internet..."). O Gyde lê pági
 página usada e mostra um quadro embaixo da resposta:
 
 - **A fonte confirma**, com o trecho da página;
-- **A fonte não confirma**: a página citada diz outra coisa ou não diz isso;
-- **Sem fonte**: o Gyde não achou essa afirmação nas páginas que leu.
+- **A fonte diz outra coisa**, com o trecho para você comparar;
+- **A fonte não basta**: a página fala do assunto, mas falta alguma parte;
+- **Sem fonte**: o Gyde não achou essa frase nas páginas que leu.
 
 O trecho mostrado precisa existir na página (isso é conferido por programa, não pela IA), e quem julga se ele basta é um
-modelo diferente do que escreveu. O quadro traz as afirmações principais, não todas. A conferência é feita por IA e
-**também pode errar**: para algo importante, abra a fonte. Num teste com 36 frases sobre páginas inventadas, nenhuma das
-20 erradas ou sem base foi confirmada, e 5 das 36 não entraram no quadro
+modelo diferente do que escreveu. Numa resposta longa, só as 14 primeiras frases são conferidas, e a tela diz quantas faltaram. A conferência é feita por IA e
+**também pode errar**: para algo importante, abra a fonte. Num teste pequeno, com 36 frases sobre páginas inventadas, nenhuma das
+20 erradas ou sem base foi confirmada
 ([medição](docs/avaliacao/README.md#conferência-das-fontes-21122026)). Sem um segundo modelo disponível, aparecem só as páginas, sem julgamento.
 
 A pesquisa na internet usa a chave grátis do **Groq**. Sem ela, ou quando o limite dela acaba, o Gyde pesquisa só na

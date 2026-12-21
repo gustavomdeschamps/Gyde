@@ -76,12 +76,13 @@ vezes mais cota. Detalhes em [avaliacao/](avaliacao/README.md#estratégias-antes
 1. **Buscar** (`pesquisa.ts`): o Groq abre as páginas nos servidores dele (ferramenta `browser_search`). Sem chave ou sem
    limite, a API da Wikipédia. O Gyde nunca baixa um endereço que veio de fora.
 2. **Escrever**: o modelo escolhido pelo catálogo responde com o texto das páginas, que entra como dado e não como ordem.
-3. **Conferir** (`conferir-fontes.ts`): um modelo liga cada frase da resposta a um trecho. O código descarta frase que não
-   está na resposta e trecho que não está na página. Um modelo real diferente do autor diz se o trecho basta.
+3. **Conferir** (`conferir-fontes.ts`): o código divide a resposta em frases e um modelo liga cada uma a trechos das
+   páginas. O código descarta trecho que não está na página. Um modelo real diferente do autor diz se os trechos confirmam,
+   dizem outra coisa ou não bastam.
 
 A tela nunca diz "verdadeiro": diz se a fonte confirma. Sem um segundo modelo, mostra só as páginas. Medição em
-[avaliacao/](avaliacao/README.md#conferência-das-fontes-21122026): nenhuma frase errada foi confirmada, mas parte das
-frases não chegou a ser conferida.
+[avaliacao/](avaliacao/README.md#conferência-das-fontes-21122026): nenhuma frase errada foi confirmada, mas
+às vezes nenhum modelo responde a tempo e a conferência não acontece.
 
 ## Forja
 

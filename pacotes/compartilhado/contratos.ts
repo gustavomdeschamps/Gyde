@@ -28,12 +28,13 @@ export const Preferencias = z.object({
 export const AnexoMensagem = z.object({ kind: z.enum(['image', 'file']), name: z.string(), dataUrl: z.string().optional(), text: z.string().optional() });
 export const ResumoConversa = z.object({ id: z.string(), title: z.string(), model: z.string(), pinned: z.number().int(), updated_at: z.number() });
 export const ListaConversas = z.object({ conversations: z.array(ResumoConversa) });
-// Pesquisa na internet: as páginas lidas e o que a conferência achou de cada afirmação (ia/conferir-fontes.ts)
+// Pesquisa na internet: as páginas lidas e o que a conferência achou de cada frase (ia/conferir-fontes.ts)
 export const PesquisaDaResposta = z.object({
   onde: z.enum(['internet', 'wikipedia']),
   fontes: z.array(z.object({ id: z.number().int(), titulo: z.string(), url: z.string().regex(/^https?:\/\//) })),
-  afirmacoes: z.array(z.object({ texto: z.string(), fonte: z.number().int().nullable(), trecho: z.string(), situacao: z.enum(['confirma', 'nao_confirma', 'sem_fonte']) })),
+  afirmacoes: z.array(z.object({ texto: z.string(), trechos: z.array(z.object({ fonte: z.number().int(), texto: z.string() })), situacao: z.enum(['confirma', 'contradiz', 'nao_basta', 'sem_fonte']) })),
   conferidaPor: z.string().nullable(),
+  faltaram: z.number().int(), // frases do fim de uma resposta longa, que não entraram na conferência
 });
 export const Mensagem = z.object({
   id: z.string(), conversation_id: z.string().optional(), role: z.enum(['user', 'assistant']), content: z.string(),

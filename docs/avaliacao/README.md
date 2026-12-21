@@ -9,19 +9,28 @@ foram feitos. Como a inteligência funciona: [inteligencia.md](../inteligencia.m
 
 ## Conferência das fontes (21/12/2026)
 
-Seis páginas inventadas, 36 frases, uma rodada com os modelos grátis da NVIDIA e do Groq
+Seis páginas inventadas, 36 frases, uma rodada de cada tipo só com os modelos grátis da NVIDIA
 (`ferramentas/avaliar-conferencia.mjs`, dados em [conferencia-2026-12-21.json](conferencia-2026-12-21.json)).
 
-| Frase | Total | Confirma | Não confirma | Sem fonte | Não listada |
-|---|---|---|---|---|---|
-| Certa | 16 | 14 | 0 | 0 | 2 |
-| Errada (número, data, nome ou sentido trocado) | 14 | 0 | 12 | 0 | 2 |
-| Que a página não traz | 6 | 0 | 0 | 5 | 1 |
+Páginas curtas:
 
-Nenhuma das 20 frases erradas ou sem base ganhou "a fonte confirma". Mas 5 das 36 não apareceram no quadro (10 na
-rodada anterior às correções da revisão): ele mostra
-as afirmações principais (no máximo 8), não todas. Amostra pequena, com páginas curtas e claras; páginas longas de verdade
-são mais difíceis.
+| Frase | Total | Confirma | Diz outra coisa | Não basta | Sem fonte | Sem conferência |
+|---|---|---|---|---|---|---|
+| Certa | 16 | 13 | 0 | 0 | 0 | 3 |
+| Errada (número, data, nome ou sentido trocado) | 14 | 0 | 10 | 0 | 2 | 2 |
+| Que a página não traz | 6 | 0 | 0 | 0 | 5 | 1 |
+
+Páginas longas (`--longas`: o texto certo no meio de outros assuntos):
+
+| Frase | Total | Confirma | Diz outra coisa | Não basta | Sem fonte | Sem conferência |
+|---|---|---|---|---|---|---|
+| Certa | 16 | 14 | 0 | 0 | 0 | 2 |
+| Errada (número, data, nome ou sentido trocado) | 14 | 0 | 11 | 0 | 0 | 3 |
+| Que a página não traz | 6 | 0 | 0 | 0 | 5 | 1 |
+
+Nenhuma das 20 frases erradas ou sem base ganhou "a fonte confirma", e nenhuma certa foi negada. Em cada rodada, uma das
+seis páginas ficou sem conferência porque um modelo não respondeu a tempo; nesse caso a tela avisa que não deu para
+conferir. Amostra pequena, com frases simples: páginas de verdade são mais difíceis.
 
 ## Desempenho (18/11/2026)
 

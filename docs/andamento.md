@@ -14,5 +14,5 @@ Atualizado a cada etapa. Se a sessão parar, "continue" retoma daqui.
 - 2.12.0: qualquer assunto, pesquisa com as fontes conferidas e OpenRouter opcional.
 
 ## Situação
-Todas as fases da sessão longa estão publicadas. Próximo passo: medir a conferência das fontes com páginas longas de
-verdade e tentar que todas as afirmações entrem no quadro.
+Todas as fases da sessão longa estão publicadas. Próximo passo: medir a conferência das fontes com páginas de
+verdade e deixá-la mais rápida.

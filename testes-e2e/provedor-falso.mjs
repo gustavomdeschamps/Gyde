@@ -151,15 +151,14 @@ export async function provedorFalso() {
       return json(200, { model: MODELO, usage, choices: [{ message: { role: 'assistant', content: JSON.stringify({ problemas: achou ? [{ gravidade: 'alta', onde: 'soma', erro: 'falta tratar lista vazia', correcao: 'devolva 0' }] : [] }) } }] });
     }
     // conferência das fontes: liga as frases aos trechos e julga (a data está errada de propósito, e uma citação é inventada)
-    if (/^Você liga cada afirmação/.test(textoDe(mensagens[0]?.content))) {
-      return json(200, { model: MODELO, usage, choices: [{ message: { role: 'assistant', content: JSON.stringify({ afirmacoes: [
-        { texto: 'O rio Azul tem 320 km.', frase: 'O rio Azul tem 320 km', fonte: 1, trecho: 'O rio Azul tem 320 km de extensão' },
-        { texto: 'O rio Azul foi mapeado em 1700.', frase: 'Foi mapeado em 1700', fonte: 1, trecho: 'mapeado pela primeira vez em 1874' },
-        { texto: 'O rio Azul tem 40 espécies de peixe.', frase: 'Tem 40 espécies de peixe', fonte: 1, trecho: 'são quarenta espécies catalogadas no rio' },
-      ] }) } }] });
+    if (/^Você liga cada frase/.test(textoDe(mensagens[0]?.content))) {
+      const TRECHOS = [[/320 km/, 'O rio Azul tem 320 km de extensão'], [/1700/, 'mapeado pela primeira vez em 1874'], [/40 espécies/, 'são quarenta espécies catalogadas no rio']];
+      const frases = [...textoDe(mensagens.at(-1).content).split('FRASES DA RESPOSTA:')[1].matchAll(/^(\d+)\. (.+)$/gm)];
+      const itens = frases.map(([, n, frase]) => { const t = TRECHOS.find(([re]) => re.test(frase)); return t ? { n: Number(n), tipo: 'informacao', fonte: 1, trecho: t[1] } : { n: Number(n), tipo: 'outro', trecho: '' }; });
+      return json(200, { model: MODELO, usage, choices: [{ message: { role: 'assistant', content: JSON.stringify({ itens }) } }] });
     }
     if (/^Você confere se trechos/.test(textoDe(mensagens[0]?.content))) {
-      return json(200, { model: MODELO, usage, choices: [{ message: { role: 'assistant', content: JSON.stringify({ itens: [{ n: 1, confirma: true }, { n: 2, confirma: false }] }) } }] });
+      return json(200, { model: MODELO, usage, choices: [{ message: { role: 'assistant', content: JSON.stringify({ itens: [{ n: 1, veredito: 'confirma' }, { n: 2, veredito: 'contradiz' }] }) } }] });
     }
     // plano de uma tarefa grande (antes de a Forja mexer em qualquer coisa)
     if (/^Você planeja uma tarefa/.test(textoDe(mensagens[0]?.content))) {

@@ -11,7 +11,7 @@ As extensões seguem a versão do app desde a 2.1.0. Histórico da extensão do 
 
 ### Pesquisa com as fontes conferidas
 - Botão **Pesquisar** (ou "pesquise na internet..."). A resposta traz números que abrem a página usada.
-- Embaixo dela, as afirmações principais: a fonte confirma, não confirma ou ficou sem fonte, com o trecho da página. O
+- Embaixo dela, frase por frase: a fonte confirma, diz outra coisa, não basta ou ficou sem fonte, com o trecho da página. O
   trecho precisa existir na página, e quem julga é um modelo diferente do que escreveu. A conferência também pode errar.
 - Usa a chave grátis do Groq; sem ela, pesquisa na Wikipédia. No modo "Só offline" não há pesquisa.
 - Perguntas curtas sobre o que muda (versão atual, notícia, cotação) pesquisam sozinhas.

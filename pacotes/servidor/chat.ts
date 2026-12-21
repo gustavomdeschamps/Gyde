@@ -354,7 +354,7 @@ export function setupChat(app: Express, db: Db, { router, uso, imagens, asyncRou
           send({ type: 'status', text: 'Conferindo as fontes com outro modelo…' });
           const cadeia = await orquestrador.cadeiaDeConferencia({ autor: r.modelo, desligados: prefs.desligados, tamanho: 25_000 });
           conferencia = await conferirFontes({ resposta: answer, achado, pergunta: ultima.content, router, cadeia, autor: r.modelo, signal: controller.signal });
-        } else if (achado && answer) conferencia = { onde: achado.onde, fontes: achado.fontes.map(({ id, titulo, url }) => ({ id, titulo, url })), afirmacoes: [], conferidaPor: null };
+        } else if (achado && answer) conferencia = { onde: achado.onde, fontes: achado.fontes.map(({ id, titulo, url }) => ({ id, titulo, url })), afirmacoes: [], conferidaPor: null, faltaram: 0 };
         orquestracao = { estrategia: r.estrategia, revisada: r.revisadaPorOutro, mudou: r.mudou, chamadas: r.chamadas, modelos: r.modelos };
       }
     } catch (e) {
