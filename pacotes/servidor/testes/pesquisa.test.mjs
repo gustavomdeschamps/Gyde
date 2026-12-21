@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { criarPesquisa, fontesDoGroq, partesUteis, pedePesquisa, textoDasFontes } from '../ia/pesquisa.ts';
-import { conferirFontes, lerAfirmacoes, trechoExiste } from '../ia/conferir-fontes.ts';
+import { aoRedor, conferirFontes, lerAfirmacoes, trechoExiste } from '../ia/conferir-fontes.ts';
 
 const PAGINA = 'L0: \nL1: URL: https://exemplo.org/a\nL2: # Versões\nL3: v24 Krypton May 06, 2025 LTS\nL4: v25 - Oct 15, 2025 EOL e mais texto para passar do mínimo de tamanho da página.';
 const groq = (extra = []) => ({ choices: [{ message: { executed_tools: [
@@ -89,4 +89,22 @@ test('no modo "Só offline" nenhuma pesquisa sai do computador', async () => {
   const p = criarPesquisa({ buscar: async () => { pedidos += 1; return new Response('{}'); }, permitida: () => false });
   assert.equal(await p.pesquisar('última versão do Node', new AbortController().signal), null);
   assert.equal(pedidos, 0);
+});
+
+test('o primeiro modelo no limite não acaba com a conferência: o próximo tenta', async () => {
+  const normal = roteador({ a: VEREDITO, b: VEREDITO });
+  const router = async (c, op) => { if (JSON.parse(op.body).model === 'a') throw Object.assign(new Error('limite'), { status: 429 }); return normal(c, op); };
+  const r = await conferirFontes({ resposta: 'A v24 é LTS.', achado: { onde: 'internet', fontes }, pergunta: 'p', router, cadeia: ['a', 'b'], autor: 'x/y', signal: sinal() });
+  assert.equal(r.conferidaPor, 'real/b');
+});
+
+test('o juiz recebe o título da página e o texto em volta do trecho, em qualquer posição', async () => {
+  const trecho = 'População residente 1.773.718 pessoas';
+  for (const antes of [0, 480, 990, 5003]) assert.ok(aoRedor(trecho, `${'x '.repeat(antes / 2)}Censo 2022 ${trecho} fim`).includes(trecho), String(antes));
+  assert.equal(aoRedor(trecho, 'outra página'), '');
+  let pedido = '';
+  const normal = roteador({ a: VEREDITO });
+  const router = async (c, op) => { const m = JSON.parse(op.body).messages; if (/^Você confere/.test(m[0].content)) pedido = m[1].content; return normal(c, op); };
+  await conferirFontes({ resposta: 'A v24 é LTS.', achado: { onde: 'internet', fontes }, pergunta: 'p', router, cadeia: ['a'], autor: 'x/y', signal: sinal() });
+  assert.ok(pedido.includes(`PÁGINA: ${fontes[0].titulo}`) && /AO REDOR: \S/.test(pedido));
 });

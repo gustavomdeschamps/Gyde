@@ -1,0 +1,289 @@
+{
+ "em": "2026-12-21T22:44:19.204Z",
+ "cadeia": [
+  "nvidia:poolside/laguna-xs-2.1",
+  "groq:qwen/qwen3.8-27b",
+  "nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+  "groq:openai/gpt-oss-20b",
+  "nvidia:minimaxai/minimax-m3.1-flash",
+  "groq:openai/gpt-oss-120b",
+  "nvidia:stepfun-ai/step-5-preview"
+ ],
+ "resumo": {
+  "certa": {
+   "total": 16,
+   "confirma": 12,
+   "nao_confirma": 0,
+   "sem_fonte": 0,
+   "nao_listada": 4
+  },
+  "errada": {
+   "total": 14,
+   "confirma": 0,
+   "nao_confirma": 10,
+   "sem_fonte": 0,
+   "nao_listada": 4
+  },
+  "ausente": {
+   "total": 6,
+   "confirma": 0,
+   "nao_confirma": 0,
+   "sem_fonte": 4,
+   "nao_listada": 2
+  }
+ },
+ "linhas": [
+  {
+   "pagina": "Ponte de Varzelândia do Sul, prefeitura",
+   "frase": "A ponte tem 612 metros de extensão.",
+   "tipo": "certa",
+   "situacao": "confirma",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Ponte de Varzelândia do Sul, prefeitura",
+   "frase": "O projeto é da engenheira Lívia Tamborim.",
+   "tipo": "certa",
+   "situacao": "confirma",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Ponte de Varzelândia do Sul, prefeitura",
+   "frase": "Ela foi aberta em 14 de maio de 2019.",
+   "tipo": "errada",
+   "situacao": "nao_confirma",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Ponte de Varzelândia do Sul, prefeitura",
+   "frase": "A obra foi paga pelo governo federal.",
+   "tipo": "errada",
+   "situacao": "nao_confirma",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Ponte de Varzelândia do Sul, prefeitura",
+   "frase": "Caminhões de 40 toneladas podem passar.",
+   "tipo": "errada",
+   "situacao": "nao_confirma",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Ponte de Varzelândia do Sul, prefeitura",
+   "frase": "Cerca de 20 mil carros a usam por dia.",
+   "tipo": "ausente",
+   "situacao": "sem_fonte",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Museu do Vidro de Orlim: horários",
+   "frase": "O museu abre de terça a domingo.",
+   "tipo": "certa",
+   "situacao": "nao_listada",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Museu do Vidro de Orlim: horários",
+   "frase": "Às quartas a entrada é grátis.",
+   "tipo": "certa",
+   "situacao": "nao_listada",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Museu do Vidro de Orlim: horários",
+   "frase": "O acervo tem 3.450 peças.",
+   "tipo": "certa",
+   "situacao": "confirma",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Museu do Vidro de Orlim: horários",
+   "frase": "Estudantes não pagam nada nos outros dias.",
+   "tipo": "errada",
+   "situacao": "nao_listada",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Museu do Vidro de Orlim: horários",
+   "frase": "A reabertura foi em agosto de 2022.",
+   "tipo": "errada",
+   "situacao": "nao_listada",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Museu do Vidro de Orlim: horários",
+   "frase": "O prédio foi projetado por um arquiteto italiano.",
+   "tipo": "ausente",
+   "situacao": "nao_listada",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Notas da versão 5.2 do Trelix",
+   "frase": "A versão 5.2 exige Python 3.13 ou mais novo.",
+   "tipo": "certa",
+   "situacao": "confirma",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Notas da versão 5.2 do Trelix",
+   "frase": "A configuração por XML foi removida.",
+   "tipo": "certa",
+   "situacao": "confirma",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Notas da versão 5.2 do Trelix",
+   "frase": "O sync ficou 4 vezes mais rápido.",
+   "tipo": "errada",
+   "situacao": "nao_confirma",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Notas da versão 5.2 do Trelix",
+   "frase": "A 5.0 já não recebe correções de segurança.",
+   "tipo": "errada",
+   "situacao": "nao_confirma",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Notas da versão 5.2 do Trelix",
+   "frase": "Ela foi lançada em 3 de novembro de 2026.",
+   "tipo": "certa",
+   "situacao": "confirma",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Notas da versão 5.2 do Trelix",
+   "frase": "O programa é usado por mais de mil empresas.",
+   "tipo": "ausente",
+   "situacao": "sem_fonte",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Remédio Dorvexina: bula resumida",
+   "frase": "A dose máxima é de três comprimidos por dia.",
+   "tipo": "certa",
+   "situacao": "confirma",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Remédio Dorvexina: bula resumida",
+   "frase": "Pode ser usada a partir dos 12 anos.",
+   "tipo": "errada",
+   "situacao": "nao_confirma",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Remédio Dorvexina: bula resumida",
+   "frase": "O remédio pode causar sono.",
+   "tipo": "certa",
+   "situacao": "confirma",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Remédio Dorvexina: bula resumida",
+   "frase": "O enjoo apareceu em 16% das pessoas do estudo.",
+   "tipo": "errada",
+   "situacao": "nao_confirma",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Remédio Dorvexina: bula resumida",
+   "frase": "É indicada para dor forte.",
+   "tipo": "errada",
+   "situacao": "nao_confirma",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Remédio Dorvexina: bula resumida",
+   "frase": "Custa menos de R$ 20 nas farmácias.",
+   "tipo": "ausente",
+   "situacao": "sem_fonte",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Censo de aves da Serra do Quiriri Norte 2025",
+   "frase": "O censo de 2025 registrou 214 espécies.",
+   "tipo": "certa",
+   "situacao": "confirma",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Censo de aves da Serra do Quiriri Norte 2025",
+   "frase": "O número de espécies aumentou desde 2015.",
+   "tipo": "errada",
+   "situacao": "nao_confirma",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Censo de aves da Serra do Quiriri Norte 2025",
+   "frase": "O tangará foi a espécie mais comum.",
+   "tipo": "certa",
+   "situacao": "confirma",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Censo de aves da Serra do Quiriri Norte 2025",
+   "frase": "Os pesquisadores viram um gavião-real.",
+   "tipo": "errada",
+   "situacao": "nao_confirma",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Censo de aves da Serra do Quiriri Norte 2025",
+   "frase": "A próxima contagem será em 2030.",
+   "tipo": "certa",
+   "situacao": "confirma",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Censo de aves da Serra do Quiriri Norte 2025",
+   "frase": "O trabalho foi financiado por uma universidade alemã.",
+   "tipo": "ausente",
+   "situacao": "sem_fonte",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Campeonato Regional de Bocha 2026: resultado",
+   "frase": "O Clube Ipê venceu a final por 12 a 9.",
+   "tipo": "certa",
+   "situacao": "nao_listada",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Campeonato Regional de Bocha 2026: resultado",
+   "frase": "Foi o quinto título do Ipê.",
+   "tipo": "errada",
+   "situacao": "nao_listada",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Campeonato Regional de Bocha 2026: resultado",
+   "frase": "Marta Lobato foi eleita a melhor jogadora.",
+   "tipo": "certa",
+   "situacao": "nao_listada",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Campeonato Regional de Bocha 2026: resultado",
+   "frase": "Ela joga no Ipê.",
+   "tipo": "errada",
+   "situacao": "nao_listada",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Campeonato Regional de Bocha 2026: resultado",
+   "frase": "A edição de 2027 será em Campo Largo do Norte.",
+   "tipo": "certa",
+   "situacao": "confirma",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Campeonato Regional de Bocha 2026: resultado",
+   "frase": "Mais de 3 mil pessoas viram o jogo final.",
+   "tipo": "ausente",
+   "situacao": "nao_listada",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  }
+ ]
+}

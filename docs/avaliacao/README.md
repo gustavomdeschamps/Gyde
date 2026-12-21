@@ -7,6 +7,21 @@ geral. Os modelos grátis e o roteamento do FreeLLMAPI mudam de um dia para o ou
 **Nada aqui compara o Gyde com ChatGPT, Claude, Gemini ou Grok.** Isso exigiria testes independentes e comparáveis, que não
 foram feitos. Como a inteligência funciona: [inteligencia.md](../inteligencia.md).
 
+## Conferência das fontes (21/12/2026)
+
+Seis páginas inventadas, 36 frases, uma rodada com os modelos grátis da NVIDIA e do Groq
+(`ferramentas/avaliar-conferencia.mjs`, dados em [conferencia-2026-12-21.json](conferencia-2026-12-21.json)).
+
+| Frase | Total | Confirma | Não confirma | Sem fonte | Não listada |
+|---|---|---|---|---|---|
+| Certa | 16 | 12 | 0 | 0 | 4 |
+| Errada (número, data, nome ou sentido trocado) | 14 | 0 | 10 | 0 | 4 |
+| Que a página não traz | 6 | 0 | 0 | 4 | 2 |
+
+Nenhuma das 20 frases erradas ou sem base ganhou "a fonte confirma". Mas 10 das 36 não apareceram no quadro: ele mostra
+as afirmações principais (no máximo 8), não todas. Amostra pequena, com páginas curtas e claras; páginas longas de verdade
+são mais difíceis.
+
 ## Desempenho (18/11/2026)
 
 `ferramentas/medir-desempenho.mjs --repeticoes 5` ([resultado](desempenho-2026-11-18.json)), servidor de teste com IA

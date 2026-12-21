@@ -79,8 +79,9 @@ vezes mais cota. Detalhes em [avaliacao/](avaliacao/README.md#estratégias-antes
 3. **Conferir** (`conferir-fontes.ts`): um modelo liga cada frase da resposta a um trecho. O código descarta frase que não
    está na resposta e trecho que não está na página. Um modelo real diferente do autor diz se o trecho basta.
 
-A tela nunca diz "verdadeiro": diz se a fonte confirma. Sem um segundo modelo, mostra só as páginas. Ainda não há medição
-de quantas vezes o julgamento acerta; só três perguntas foram conferidas à mão, em 21/12/2026.
+A tela nunca diz "verdadeiro": diz se a fonte confirma. Sem um segundo modelo, mostra só as páginas. Medição em
+[avaliacao/](avaliacao/README.md#conferência-das-fontes-21122026): nenhuma frase errada foi confirmada, mas parte das
+frases não chegou a ser conferida.
 
 ## Forja
 

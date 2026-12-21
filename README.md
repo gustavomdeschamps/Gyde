@@ -58,8 +58,10 @@ página usada e mostra um quadro embaixo da resposta:
 - **Sem fonte**: o Gyde não achou essa afirmação nas páginas que leu.
 
 O trecho mostrado precisa existir na página (isso é conferido por programa, não pela IA), e quem julga se ele basta é um
-modelo diferente do que escreveu. A conferência é feita por IA e **também pode errar**: para algo importante, abra a
-fonte. Sem um segundo modelo disponível, aparecem só as páginas, sem julgamento.
+modelo diferente do que escreveu. O quadro traz as afirmações principais, não todas. A conferência é feita por IA e
+**também pode errar**: para algo importante, abra a fonte. Num teste com 36 frases sobre páginas inventadas, nenhuma das
+20 erradas ou sem base foi confirmada, e 10 das 36 não entraram no quadro
+([medição](docs/avaliacao/README.md#conferência-das-fontes-21122026)). Sem um segundo modelo disponível, aparecem só as páginas, sem julgamento.
 
 A pesquisa na internet usa a chave grátis do **Groq**. Sem ela, ou quando o limite dela acaba, o Gyde pesquisa só na
 Wikipédia e avisa. No modo "Só offline" não há pesquisa: nada sai do computador.
