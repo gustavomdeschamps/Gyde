@@ -30,6 +30,14 @@ As extensões seguem a versão do app desde a 2.1.0. Histórico da extensão do 
 - Arquivos do projeto em pastas chamadas `users` ou `windows` não bloqueiam mais os comandos.
 - Um endereço malformado no Ao vivo não derruba mais o Gyde, nem um cookie estragado de outro programa.
 
+### Interface
+- Copiar, Executar e Passo a passo funcionam também nos blocos de código da Forja e das Skills. Botão novo para quebrar
+  linhas longas.
+- A Forja mostra quantas linhas entraram e saíram de cada arquivo e abre a diferença com um clique.
+- Subir para ler enquanto a Forja trabalha não puxa mais a tela para o fim. Esc para a tarefa.
+- Sem IA conectada, o rodapé avisa (antes dizia "Online").
+- No celular, o nome do projeto, os botões do código e a aba escolhida nas Configurações não ficam mais cortados.
+
 ## 2.10.0
 
 Inclui a 2.9.0 (Cidade e Ao vivo, abaixo), que não teve instalador próprio: a revisão crítica achou problemas de
