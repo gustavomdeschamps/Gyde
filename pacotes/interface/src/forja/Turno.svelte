@@ -1,8 +1,10 @@
 <script lang="ts">
   // Um turno da Forja: o pedido do usuário, a atividade (abre e fecha) e a resposta com o resumo das mudanças.
   import { icone as svgIcone } from '../icones.ts';
-  import { ic, verbo } from './icones.ts';
+  import { ic, verbo, verboFeito } from './icones.ts';
   import { duracao, relogio, type Turno, type EtapaAcao } from './estado.ts';
+  import { contarLinhas, mudancasDoArquivo } from './diferencas.ts';
+  import Diferenca from './Diferenca.svelte';
 
   let { turno, agora, urlAnexo, renderMarkdown, onconfirmar, ondesfazer = null, desfeitos = [] }: {
     turno: Turno; agora: number; urlAnexo: (arquivo: string) => string;
@@ -23,7 +25,7 @@
     return !c || c === '.' || c === './' ? 'a pasta do projeto' : c;
   };
   const icone = (nome: string) => ic[nome === 'apagar' ? 'lixo' : nome] ?? ic.executar;
-  const linhas = (t: unknown) => String(t ?? '').split('\n');
+  let vendo = $state<string | null>(null); // arquivo do resumo com a mudança aberta
   const rotulo = $derived(!turno.fim ? 'Trabalhando' : turno.fim.estado === 'ok' ? 'Trabalhou' : turno.fim.estado === 'parado' ? 'Parado' : 'Não terminou');
 </script>
 
@@ -65,15 +67,15 @@
         <div class="ag-passo" class:rodando={e.estado === 'rodando'} class:ok={e.estado === 'ok'} class:falhou={e.estado === 'falhou'} data-nome={e.nome}>
           <div class="ag-cab">
             <span class="ag-ic">{@html icone(e.nome)}</span>
-            <span class="ag-tit"><b>{verbo[e.nome] || e.nome}</b> <code>{alvo(e)}</code></span>
+            <span class="ag-tit"><b>{(e.estado === 'ok' ? verboFeito : verbo)[e.nome] || e.nome}</b> <code>{alvo(e)}</code></span>
             <span class="ag-estado">{@html e.estado === 'ok' ? svgIcone('check', 'Feito') : e.estado === 'falhou' ? svgIcone('x', 'Falhou') : e.estado === 'interrompido' ? svgIcone('pause', 'Interrompido') : ''}</span>
           </div>
           {#if e.pensamento}<p class="ag-pens">{e.pensamento}</p>{/if}
           {#if e.estado !== 'rodando' && e.estado !== 'interrompido'}
             {#if e.diff?.antes !== undefined}
-              <details><summary>Ver a mudança</summary><pre class="ag-diff">{#each linhas(e.diff.antes) as l}<span class="menos">- {l}</span>{/each}{#each linhas(e.diff.depois) as l}<span class="mais">+ {l}</span>{/each}</pre></details>
+              <details><summary>Ver a mudança</summary><Diferenca diff={e.diff} /></details>
             {:else if e.diff?.novo !== undefined}
-              <details><summary>{e.diff.criado ? 'Arquivo criado' : 'Arquivo reescrito'}</summary><pre class="ag-diff">{#each linhas(e.diff.novo) as l}<span class="mais">+ {l}</span>{/each}</pre></details>
+              <details><summary>{e.diff.criado ? 'Arquivo criado' : 'Arquivo reescrito'}</summary><Diferenca diff={e.diff} /></details>
             {:else}
               <details open={e.estado === 'falhou'}><summary>{e.resumo || (e.estado === 'ok' ? 'Pronto' : 'Falhou')}</summary><pre class="ag-saida">{e.saida}</pre></details>
             {/if}
@@ -110,8 +112,11 @@
         {@const m = turno.fim.mudancas}
         <div class="forja-resumo" aria-label="Resumo das mudanças">
           {#each [['Criados', 'criados', m.criados], ['Alterados', 'alterados', m.modificados], ['Apagados', 'apagados', m.apagados]] as [rot, cls, itens]}
-            {#if (itens as string[]).length}<div class="forja-mud {cls}"><b>{rot}</b>{#each itens as string[] as f}<span class="forja-arq"><code class:desfeito={desfeitos.includes(f)}>{f}</code>{#if desfeitos.includes(f)}<small>desfeito</small>{:else if ondesfazer}<button type="button" class="forja-desfazer-arq" aria-label="Desfazer a mudança em {f}" title="Volta {f} ao que era antes desta tarefa" onclick={() => ondesfazer(f)}>{@html svgIcone('undo-2')}</button>{/if}</span>{/each}</div>{/if}
+            {#if (itens as string[]).length}<div class="forja-mud {cls}"><b>{rot}</b>{#each itens as string[] as f}{@const mudancas = mudancasDoArquivo(turno.etapas, f)}{@const conta = contarLinhas(mudancas)}<span class="forja-arq">
+              {#if mudancas.length}<button type="button" class="forja-ver" aria-expanded={vendo === f} title="Ver o que mudou em {f}" onclick={() => (vendo = vendo === f ? null : f)}><code class:desfeito={desfeitos.includes(f)}>{f}</code>{#if conta}<span class="forja-conta"><span class="sr-only">{conta.mais} linhas a mais, {conta.menos} a menos</span><i class="mais" aria-hidden="true">+{conta.mais}</i><i class="menos" aria-hidden="true">−{conta.menos}</i></span>{/if}{@html ic.baixo}</button>
+              {:else}<code class:desfeito={desfeitos.includes(f)}>{f}</code>{/if}{#if desfeitos.includes(f)}<small>desfeito</small>{:else if ondesfazer}<button type="button" class="forja-desfazer-arq" aria-label="Desfazer a mudança em {f}" title="Volta {f} ao que era antes desta tarefa" onclick={() => ondesfazer(f)}>{@html svgIcone('undo-2')}</button>{/if}</span>{/each}</div>{/if}
           {/each}
+          {#if vendo}<div class="forja-vendo" role="region" aria-label="Mudanças em {vendo}">{#each mudancasDoArquivo(turno.etapas, vendo) as d}<Diferenca diff={d} />{/each}</div>{/if}
           {#if m.comandos.length}<div class="forja-mud comandos"><b>Comandos</b>{#each m.comandos as c}<code class={c.ok ? 'ok' : 'falhou'}>{@html svgIcone(c.ok ? 'check' : 'x', c.ok ? 'Deu certo' : 'Falhou')}{c.comando}</code>{/each}</div>{/if}
         </div>
       {/if}

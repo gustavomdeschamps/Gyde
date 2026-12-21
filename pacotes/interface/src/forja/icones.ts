@@ -23,3 +23,4 @@ export const ic: Record<string, string> = {
   enviar: svgIcone('arrow-up', undefined, 'i-send') + svgIcone('square', undefined, 'i-stop'),
 };
 export const verbo: Record<string, string> = { listar: 'Explorando', ler: 'Lendo', buscar: 'Procurando', escrever: 'Escrevendo', editar: 'Editando', apagar: 'Apagando', executar: 'Executando' };
+export const verboFeito: Record<string, string> = { listar: 'Explorou', ler: 'Leu', buscar: 'Procurou', escrever: 'Escreveu', editar: 'Editou', apagar: 'Apagou', executar: 'Executou' };
