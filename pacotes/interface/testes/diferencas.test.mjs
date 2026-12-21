@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { linhasDaMudanca, contarLinhas, mudancasDoArquivo } from '../src/forja/diferencas.ts';
+import { aplicar } from '../src/forja/estado.ts';
 
 const resumo = (d) => linhasDaMudanca(d).map((l) => `${{ igual: ' ', menos: '-', mais: '+', nota: '!' }[l.tipo]}${l.texto}`);
 
@@ -33,4 +34,11 @@ test('junta as mudanças do mesmo arquivo, com ou sem "./", e ignora as que falh
   const passo = (caminho, estado, depois) => ({ tipo: 'acao', nome: 'editar', args: { caminho }, pensamento: '', estado, diff: { antes: 'a', depois } });
   const etapas = [passo('./src/x.js', 'ok', '1'), passo('src\\x.js', 'ok', '2'), passo('src/x.js', 'falhou', '3'), passo('y.js', 'ok', '4')];
   assert.deepEqual(mudancasDoArquivo(etapas, 'src/x.js').map((d) => d.depois), ['1', '2']);
+});
+
+test('refazer a lista pelos mesmos eventos mantém as chaves (o que está aberto na tela não fecha)', () => {
+  const eventos = [{ tipo: 'tarefa', texto: 'a' }, { tipo: 'desfeito', texto: 'b' }, { tipo: 'tarefa', texto: 'c' }];
+  const chaves = () => { const itens = []; for (const ev of eventos) aplicar(itens, ev); return itens.map((i) => i.chave); };
+  assert.deepEqual(chaves(), chaves());
+  assert.equal(new Set(chaves()).size, 3);
 });
