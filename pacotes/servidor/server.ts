@@ -29,6 +29,7 @@ import { setupVerificacoes } from './verificacoes.ts';
 import { classificar } from './ia/classificar.ts';
 import { completar } from './motor.ts';
 import { criarProvedores } from './provedores.ts';
+import { hostLocal } from './seguranca.ts';
 import { criarUso } from './uso.ts';
 import type { Request, Response, NextFunction } from 'express';
 import type { ErroGyde, AsyncRoute } from './tipos.ts';
@@ -89,6 +90,9 @@ const imagens = criarImagens({ pasta: IMAGES_DIR });
 
 // ---------- API ----------
 const app = express();
+// Modo pessoal: só atende quem pede por 127.0.0.1 ou localhost. Sem isto, um site aberto no navegador podia apontar o
+// próprio domínio para este computador (DNS rebinding) e falar com o Gyde como se fosse a tela dele.
+if (process.env.GYDE_MODE !== 'publico') app.use((req, res, next) => (hostLocal(req.headers.host) ? next() : res.status(403).json({ error: 'Abra o Gyde por http://127.0.0.1 neste computador.' })));
 app.use(express.json({ limit: '30mb' }));
 
 const asyncRoute: AsyncRoute = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);

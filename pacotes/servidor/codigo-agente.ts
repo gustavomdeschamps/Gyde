@@ -33,7 +33,8 @@ export interface ResultadoFerramenta {
   ok: boolean; saida: string; resumo?: string; mudanca?: 'criado' | 'modificado' | 'apagado';
   diff?: Record<string, unknown>; comando?: { comando: string; codigo: number | null }; restaurados?: string[]; mantidos?: string[];
 }
-interface Contexto { sinal?: AbortSignal; confirmar: (p: { acao: string; motivo: string; plano?: string[] }) => Promise<boolean> }
+// guardar: copia o arquivo para o Desfazer; a ferramenta chama logo antes de mexer nele
+interface Contexto { sinal?: AbortSignal; guardar: (alvo: string) => void; confirmar: (p: { acao: string; motivo: string; plano?: string[] }) => Promise<boolean> }
 type Ferramenta = (pasta: string, args: ArgsFerramenta, ctx: Contexto) => ResultadoFerramenta | Promise<ResultadoFerramenta>;
 // Decisão do modelo em cada rodada: agir (acoes) ou responder (resposta).
 interface Decisao { pensamento?: string; resposta?: unknown; acoes?: { ferramenta: string; args?: unknown }[]; ferramenta?: string; args?: unknown }
@@ -48,7 +49,13 @@ const ESPERA_CONFIRMACAO = 5 * 60_000;
 // anexos aceitos na Forja
 const IMAGEM = /^data:image\/(png|jpe?g|webp|gif);base64,/i;
 const MAX_IMAGEM = 6 * 1024 * 1024, MAX_TEXTO = 200_000, MAX_ANEXOS = 8;
-const MAX_COPIA = 2_000_000; // arquivos maiores que isso não entram na cópia para desfazer (a Forja avisa)
+const MAX_COPIA = 2_000_000; // arquivos maiores que isso não entram na cópia para desfazer (a Forja pergunta antes)
+const ESPERA_SAIDA = 1000; // depois que o comando termina, quanto esperar o resto da saída
+// Texto em UTF-8, ou null quando não é (Windows-1252, Latin-1...): gravar de volta trocaria os acentos por "\uFFFD".
+const textoUtf8 = (buf: Buffer) => { const t = buf.toString('utf8'); return Buffer.from(t, 'utf8').equals(buf) ? t : null; };
+const NAO_UTF8 = 'não está em UTF-8 (parece uma codificação antiga, como Windows-1252). Para não estragar os acentos, a Forja não mexe nele: peça ao usuário para salvar o arquivo como UTF-8 no editor';
+// comandos que arrumam os arquivos de propósito: o resultado deles faz parte da tarefa (e do Desfazer)
+const FORMATA = /\b(format|fmt|prettier|black|--fix|fix)\b/i;
 const hash = (buf: Buffer | string | null) => (buf == null ? null : createHash('sha1').update(buf).digest('hex'));
 
 // Estado real da pasta de um projeto, com o motivo quando não dá para usar. Distingue pasta apagada de unidade
@@ -394,6 +401,9 @@ export function setupCodigoAgente(app: Express, db: Db, { router, asyncRoute, da
   const relativo = (pasta: string, p: string) => path.relative(pasta, p).replaceAll('\\', '/');
 
   // ---------- ferramentas (pasta = caminho real da pasta do projeto) ----------
+  // arquivo grande demais para a cópia do Desfazer: só com o OK da pessoa
+  const semDesfazer = async (alvo: string, caminho: unknown, verbo: string, ctx: Contexto) => statSync(alvo).size <= MAX_COPIA
+    || ctx.confirmar({ acao: `${verbo} ${String(caminho)}`, motivo: 'o arquivo tem mais de 2 MB, então o Desfazer não consegue trazer de volta como era' });
   const ferramentas = {
     listar(pasta: string, { caminho = '.', profundidade = 2 }: ArgsFerramenta): ResultadoFerramenta {
       const base = caminhoSeguro(pasta, caminho); const linhas: string[] = []; let n = 0;
@@ -449,20 +459,26 @@ export function setupCodigoAgente(app: Express, db: Db, { router, asyncRoute, da
       const existia = existsSync(alvo);
       const novo = String(conteudo);
       if (existia) { // reescrever um arquivo perdendo mais da metade das linhas pode destruir trabalho: pergunta antes
-        const antes = readFileSync(alvo, 'utf8').split('\n').length, depois = novo.split('\n').length;
+        const texto = textoUtf8(readFileSync(alvo));
+        if (texto === null) return { ok: false, saida: `${caminho} ${NAO_UTF8}.` };
+        if (!(await semDesfazer(alvo, caminho, 'Reescrever', ctx))) return { ok: false, saida: `O usuário não autorizou reescrever ${caminho}.` };
+        const antes = texto.split('\n').length, depois = novo.split('\n').length;
         if (antes >= 20 && depois < antes / 2 && !(await ctx.confirmar({ acao: `Reescrever ${caminho} (de ${antes} para ${depois} linhas)`, motivo: 'substitui o arquivo inteiro e remove mais da metade dele' }))) {
           return { ok: false, saida: `O usuário não autorizou reescrever ${caminho}. Use "editar" para mudar só o necessário.` };
         }
       }
+      ctx.guardar(alvo);
       mkdirSync(path.dirname(alvo), { recursive: true });
       writeFileSync(alvo, novo);
       const n = novo.split('\n').length;
       return { ok: true, saida: `${existia ? 'Arquivo substituído' : 'Arquivo criado'}: ${caminho} (${n} linhas)`, resumo: `${existia ? 'reescreveu' : 'criou'} ${caminho}`, mudanca: existia ? 'modificado' : 'criado', diff: { caminho, novo: corta(redigir(novo), 4000), criado: !existia } };
     },
-    editar(pasta: string, { caminho, procurar, substituir = '' }: ArgsFerramenta): ResultadoFerramenta {
+    async editar(pasta: string, { caminho, procurar, substituir = '' }: ArgsFerramenta, ctx: Contexto): Promise<ResultadoFerramenta> {
       const alvo = caminhoSeguro(pasta, caminho);
       if (!existsSync(alvo)) return { ok: false, saida: `Arquivo não encontrado: ${caminho}` };
-      const atual = readFileSync(alvo, 'utf8');
+      if (!(await semDesfazer(alvo, caminho, 'Editar', ctx))) return { ok: false, saida: `O usuário não autorizou editar ${caminho}.` };
+      const atual = textoUtf8(readFileSync(alvo));
+      if (atual === null) return { ok: false, saida: `${caminho} ${NAO_UTF8}.` };
       const crlf = atual.includes('\r\n');
       let proc = String(procurar ?? ''); let subs = String(substituir);
       if (crlf) { proc = proc.replace(/\r?\n/g, '\r\n'); subs = subs.replace(/\r?\n/g, '\r\n'); }
@@ -470,6 +486,7 @@ export function setupCodigoAgente(app: Express, db: Db, { router, asyncRoute, da
       const vezes = atual.split(proc).length - 1;
       if (vezes === 0) return { ok: false, saida: 'O trecho a procurar não foi encontrado (precisa ser idêntico, inclusive espaços). Leia o arquivo de novo e copie o trecho exato.' };
       if (vezes > 1) return { ok: false, saida: `O trecho aparece ${vezes} vezes; inclua mais linhas em volta para ficar único.` };
+      ctx.guardar(alvo);
       writeFileSync(alvo, atual.replace(proc, () => subs));
       return { ok: true, saida: `Editado: ${caminho}`, resumo: `editou ${caminho}`, mudanca: 'modificado', diff: { caminho, antes: corta(redigir(String(procurar)), 3000), depois: corta(redigir(String(substituir)), 3000) } };
     },
@@ -477,7 +494,9 @@ export function setupCodigoAgente(app: Express, db: Db, { router, asyncRoute, da
       const alvo = caminhoSeguro(pasta, caminho);
       if (!existsSync(alvo)) return { ok: false, saida: `Arquivo não encontrado: ${caminho}` };
       if (statSync(alvo).isDirectory()) return { ok: false, saida: 'A Forja só apaga arquivos, um de cada vez (não pastas inteiras).' };
-      if (!(await ctx.confirmar({ acao: `Apagar ${caminho}`, motivo: 'apaga um arquivo do projeto' }))) return { ok: false, saida: `O usuário não autorizou apagar ${caminho}.` };
+      if (!(await ctx.confirmar({ acao: `Apagar ${caminho}`, motivo: statSync(alvo).size > MAX_COPIA ? 'apaga um arquivo do projeto; ele tem mais de 2 MB, então o Desfazer não consegue trazer de volta' : 'apaga um arquivo do projeto' }))) return { ok: false, saida: `O usuário não autorizou apagar ${caminho}.` };
+      if (!existsSync(alvo)) return { ok: false, saida: `${caminho} já não existe.` };
+      ctx.guardar(alvo);
       unlinkSync(alvo);
       return { ok: true, saida: `Apagado: ${caminho}`, resumo: `apagou ${caminho}`, mudanca: 'apagado' };
     },
@@ -500,16 +519,28 @@ export function setupCodigoAgente(app: Express, db: Db, { router, asyncRoute, da
         let saida = '';
         const juntar = (d: Buffer) => { saida += d.toString(); if (saida.length > 200_000) saida = saida.slice(-200_000); };
         p.stdout.on('data', juntar); p.stderr.on('data', juntar);
-        const matar = () => { try { spawn('taskkill', ['/pid', String(p.pid), '/t', '/f'], { windowsHide: true }); } catch { /* já terminou */ } };
-        const limite = setTimeout(() => { saida += '\n(parado: passou de 2 minutos)'; matar(); }, 120_000);
-        ctx.sinal?.addEventListener('abort', matar, { once: true });
-        p.on('close', (code) => {
-          clearTimeout(limite);
+        let espera: NodeJS.Timeout | undefined, acabou = false;
+        // Termina quando a saída fecha. Um programa deixado em segundo plano (start /b ...) segura a saída aberta para
+        // sempre: depois que o comando em si termina (ou é parado), espera só mais um pouco.
+        const terminar = (code: number | null, segundoPlano = false) => {
+          if (acabou) return;
+          acabou = true;
+          clearTimeout(limite); clearTimeout(espera); ctx.sinal?.removeEventListener('abort', matar);
+          p.stdout.destroy(); p.stderr.destroy();
+          if (segundoPlano) saida += '\n(o comando terminou, mas deixou um programa rodando em segundo plano; a Forja não espera por ele)';
           // eslint-disable-next-line no-control-regex -- tira as cores do terminal (ESC[...m)
           const texto = redigir(saida.replace(/\x1b\[[0-9;]*m/g, '').trim());
           resolve({ ok: code === 0, saida: corta(`${texto || '(sem saída)'}\n[código de saída: ${code}]`), resumo: `${cmd} → código ${code}`, comando: { comando: cmd, codigo: code } });
-        });
-        p.on('error', (e) => { clearTimeout(limite); resolve({ ok: false, saida: e.message }); });
+        };
+        const matar = () => {
+          spawn('taskkill', ['/pid', String(p.pid), '/t', '/f'], { windowsHide: true }).on('error', () => { /* sem taskkill: o prazo abaixo encerra a espera */ });
+          clearTimeout(espera); espera = setTimeout(() => terminar(p.exitCode), 5 * ESPERA_SAIDA);
+        };
+        const limite = setTimeout(() => { saida += '\n(parado: passou de 2 minutos)'; matar(); }, 120_000);
+        ctx.sinal?.addEventListener('abort', matar, { once: true });
+        p.on('exit', (code) => { clearTimeout(espera); espera = setTimeout(() => terminar(code, !ctx.sinal?.aborted), ESPERA_SAIDA); });
+        p.on('close', (code) => terminar(code));
+        p.on('error', (e) => { acabou = true; clearTimeout(limite); clearTimeout(espera); resolve({ ok: false, saida: e.message }); });
       });
     },
   };
@@ -779,17 +810,19 @@ export function setupCodigoAgente(app: Express, db: Db, { router, asyncRoute, da
     const inicio = Date.now();
     const registro = uso?.iniciar(req.user.id, 'forja');
     let falha: ErroGyde | null = null;
-    const copias = new Map<string, { grande?: boolean; antes?: string | null }>(); // caminho relativo -> conteúdo antes da 1ª mudança desta tarefa (base64 ou null)
-    const copiar = (args: ArgsFerramenta) => {
-      try {
-        const alvo = caminhoSeguro(pastaReal, args.caminho);
-        const rel = relativo(pastaReal, alvo);
-        if (copias.has(rel)) return;
-        const existe = existsSync(alvo) && statSync(alvo).isFile();
-        if (existe && statSync(alvo).size > MAX_COPIA) { copias.set(rel, { grande: true }); return; }
-        copias.set(rel, { antes: existe ? readFileSync(alvo).toString('base64') : null });
-      } catch { /* caminho inválido: a ferramenta vai recusar */ }
+    // caminho relativo -> conteúdo antes da mudança (base64, ou null se não existia) e o hash de como a Forja deixou o arquivo
+    const copias = new Map<string, { antes: string | null; depois: string | null }>();
+    const conteudoDe = (rel: string) => { const alvo = path.join(pastaReal, rel); return existsSync(alvo) ? readFileSync(alvo) : null; };
+    const guardar = (alvo: string) => {
+      const rel = relativo(pastaReal, alvo), atual = existsSync(alvo) ? readFileSync(alvo) : null;
+      if (atual && atual.length > MAX_COPIA) { copias.delete(rel); return; } // a pessoa autorizou mexer sem Desfazer
+      // já mexida nesta tarefa e igual ao que a Forja deixou: vale a cópia do começo. Se a pessoa mudou o arquivo no meio da
+      // tarefa, a cópia passa a ser a versão dela, para o Desfazer não apagar esse trabalho
+      const c = copias.get(rel);
+      if (!c || c.depois !== hash(atual)) copias.set(rel, { antes: atual?.toString('base64') ?? null, depois: hash(atual) });
     };
+    // logo depois de cada mudança (e não no fim da tarefa): assim uma edição da pessoa depois disso nunca é desfeita junto
+    const anotarComoFicou = (rel: string) => { const c = copias.get(rel); if (c) copias.set(rel, { ...c, depois: hash(conteudoDe(rel)) }); };
     const mudancas = { criados: new Set<string>(), modificados: new Set<string>(), apagados: new Set<string>(), comandos: [] as { comando: string; ok: boolean; codigo: number | null }[] };
     let passos = 0;
     const totais = () => {
@@ -976,11 +1009,13 @@ export function setupCodigoAgente(app: Express, db: Db, { router, asyncRoute, da
           const args: ArgsFerramenta = a.args && typeof a.args === 'object' ? a.args : {};
           registrar('ferramenta', { nome: a.ferramenta, args: { ...args, conteudo: args.conteudo ? `(${String(args.conteudo).split('\n').length} linhas)` : undefined, procurar: undefined, substituir: undefined }, pensamento: i === 0 ? redigir(o.pensamento || '') : '' });
           let r: ResultadoFerramenta;
-          if (['escrever', 'editar', 'apagar'].includes(a.ferramenta) && args.caminho) copiar(args);
+          const intactos = a.ferramenta === 'executar' && FORMATA.test(String(args.comando)) ? [...copias].filter(([f, c]) => hash(conteudoDe(f)) === c.depois).map(([f]) => f) : [];
           const recusa = problemaNosArgs(a.ferramenta, a.args) ?? (a.ferramenta === 'escrever' ? recusaEscrever(args) : null);
           try {
-            r = recusa ? { ok: false, saida: recusa } : a.ferramenta === 'desfazer' ? desfazerUltima(s.id, pastaReal) : await ferramentaDe(a.ferramenta)!(pastaReal, args, { sinal: controle.signal, confirmar });
+            r = recusa ? { ok: false, saida: recusa } : a.ferramenta === 'desfazer' ? desfazerUltima(s.id, pastaReal) : await ferramentaDe(a.ferramenta)!(pastaReal, args, { sinal: controle.signal, confirmar, guardar });
           } catch (err) { r = { ok: false, saida: comoErro(err).message }; }
+          if (r.ok && r.mudanca) anotarComoFicou(relDe(args.caminho));
+          intactos.forEach(anotarComoFicou);
           if (r.ok && a.ferramenta === 'ler') lidos.add(relDe(args.caminho));
           if (r.ok && (r.mudanca || r.restaurados?.length)) { rodadaDaUltimaMudanca = passo; lidos.add(relDe(args.caminho)); }
           if (r.comando) rodadaDoUltimoComando = passo;
@@ -1021,10 +1056,7 @@ export function setupCodigoAgente(app: Express, db: Db, { router, asyncRoute, da
       if (err.name !== 'AbortError') registrar('erro', { texto: redigir(err.message), ...totais() });
     } finally {
       // guarda a cópia para o "Desfazer" (só dos arquivos que mudaram de verdade)
-      const lista = [...copias].filter(([, c]) => !c.grande).map(([caminho, c]) => {
-        const alvo = path.join(pastaReal, caminho);
-        return { caminho, antes: c.antes ?? null, depois: hash(existsSync(alvo) ? readFileSync(alvo) : null) };
-      }).filter((f) => hash(f.antes == null ? null : Buffer.from(f.antes, 'base64')) !== f.depois);
+      const lista = [...copias].map(([caminho, c]) => ({ caminho, ...c })).filter((f) => hash(f.antes == null ? null : Buffer.from(f.antes, 'base64')) !== f.depois);
       if (lista.length) { q.guardarCopia.run(randomUUID(), s.id, JSON.stringify(lista), Date.now()); q.podarCopias.run(s.id, s.id); }
       registro?.fim(controle.signal.aborted ? 'cancelado' : falha && uso ? uso.resultadoDe(falha) : 'ok', falha?.message);
       rodando.delete(s.id);

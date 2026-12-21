@@ -87,6 +87,9 @@ async function subirServidor() {
 }
 const ultimas = (saida: string[]) => semSegredos(saida.join('')).trim().split(/\r?\n/).slice(-12).join('\n');
 
+// a página é do próprio Gyde? (compara a origem inteira: "http://127.0.0.1:3210.site.com" começa igual, mas não é)
+const ehLocal = (url: string) => { try { return Boolean(endereco) && new URL(url).origin === new URL(endereco!).origin; } catch { return false; } };
+
 function criarJanela() {
   janela = new BrowserWindow({
     width: 1280, height: 840, minWidth: 380, minHeight: 520,
@@ -96,11 +99,11 @@ function criarJanela() {
   janela.once('ready-to-show', () => janela?.show());
   // links externos abrem no navegador padrão; o chat, a Forja e as Configurações ficam nesta janela
   janela.webContents.setWindowOpenHandler(({ url }) => {
-    if (/^https?:\/\//.test(url) && !(endereco && url.startsWith(endereco))) shell.openExternal(url);
+    if (/^https?:\/\//.test(url) && !ehLocal(url)) shell.openExternal(url);
     return { action: 'deny' };
   });
   janela.webContents.on('will-navigate', (e, url) => {
-    if (!(endereco && url.startsWith(endereco))) { e.preventDefault(); if (/^https?:\/\//.test(url)) shell.openExternal(url); }
+    if (!ehLocal(url)) { e.preventDefault(); if (/^https?:\/\//.test(url)) shell.openExternal(url); }
   });
   janela.webContents.on('render-process-gone', (_e, d) => registrar(`a janela caiu: ${d.reason}`));
   janela.on('closed', () => { janela = null; });
@@ -221,9 +224,8 @@ else {
     Menu.setApplicationMenu(null);
     // o Electron concede qualquer permissão por padrão: aqui só vale o que o Gyde usa, e só para a página local
     const PERMITIDAS = new Set(['clipboard-sanitized-write', 'fullscreen']);
-    const local = (url: string) => Boolean(endereco) && url.startsWith(endereco);
-    session.defaultSession.setPermissionRequestHandler((wc, permissao, responder) => responder(PERMITIDAS.has(permissao) && local(wc.getURL())));
-    session.defaultSession.setPermissionCheckHandler((wc, permissao) => PERMITIDAS.has(permissao) && local(wc?.getURL() ?? ''));
+    session.defaultSession.setPermissionRequestHandler((wc, permissao, responder) => responder(PERMITIDAS.has(permissao) && ehLocal(wc.getURL())));
+    session.defaultSession.setPermissionCheckHandler((wc, permissao) => PERMITIDAS.has(permissao) && ehLocal(wc?.getURL() ?? ''));
     criarJanela();
     if (!(await iniciar())) { saindo = true; app.quit(); return; }
     procurarAtualizacao();

@@ -14,6 +14,7 @@ interface LinhaUsuario extends Usuario { password_hash: string; email_verified: 
 const scrypt = (senha: string, sal: Buffer, tamanho: number, opcoes: ScryptOptions) =>
   new Promise<Buffer>((ok, falha) => scryptCb(senha, sal, tamanho, opcoes, (e, chave) => (e ? falha(e) : ok(chave))));
 const SESSION_COOKIE = 'gyde_session';
+const COOKIE_CADASTRO = 'gyde_cadastro';
 const SESSION_DAYS = 30;
 const CODE_MINUTES = 15;
 const MAX_CODE_ATTEMPTS = 5;
@@ -63,7 +64,9 @@ function parseCookies(header = ''): Record<string, string> {
   const out: Record<string, string> = {};
   for (const part of header.split(';')) {
     const i = part.indexOf('=');
-    if (i > 0) out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
+    if (i <= 0) continue;
+    const valor = part.slice(i + 1).trim();
+    try { out[part.slice(0, i).trim()] = decodeURIComponent(valor); } catch { out[part.slice(0, i).trim()] = valor; } // cookie de outro programa em localhost
   }
   return out;
 }
@@ -208,6 +211,11 @@ export function setupAuth(app: Express, db: Db, { log = console }: { log?: Pick<
   const r = express.Router();
   const wrap = (fn: (req: Request, res: Response, next: NextFunction) => Promise<unknown>) => (req: Request, res: Response, next: NextFunction) => Promise.resolve(fn(req, res, next)).catch(next);
 
+  // O código só confirma o cadastro feito (ou a senha usada) neste navegador. Sem isto, outra pessoa podia refazer o cadastro
+  // pendente com a senha dela e esperar o dono do e-mail digitar o código.
+  const marcaDoCadastro = (u: LinhaUsuario) => sha256(`cadastro:${u.password_hash}`);
+  const marcarCadastro = (res: Response, u: LinhaUsuario) => res.setHeader('Set-Cookie', `${COOKIE_CADASTRO}=${marcaDoCadastro(u)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=86400${secureCookie ? '; Secure' : ''}`);
+
   r.post('/register', wrap(async (req, res) => {
     const email = normEmail(req.body?.email);
     const name = String(req.body?.name || '').trim().slice(0, 60);
@@ -236,6 +244,7 @@ export function setupAuth(app: Express, db: Db, { log = console }: { log?: Pick<
       return res.status(201).json({ user: publicUser(q.userById.get(user.id)!) });
     }
     const { delivered } = await sendCode(user, 'verify');
+    marcarCadastro(res, user);
     res.status(201).json({ needsVerification: true, email, delivered });
   }));
 
@@ -243,6 +252,7 @@ export function setupAuth(app: Express, db: Db, { log = console }: { log?: Pick<
     const user = q.userByEmail.get(normEmail(req.body?.email));
     if (!user) return res.status(400).json({ error: 'Conta não encontrada.' });
     if (!codeLimiter(`verify:${user.id}`)) return res.status(429).json({ error: 'Muitas tentativas. Espere alguns minutos.' });
+    if (parseCookies(req.headers.cookie)[COOKIE_CADASTRO] !== marcaDoCadastro(user)) return res.status(400).json({ error: 'Este cadastro foi feito em outro navegador ou refeito depois. Entre com a sua senha para receber outro código ou cadastre-se de novo.' });
     const problem = checkCode(user, 'verify', req.body?.code);
     if (problem) return res.status(400).json({ error: problem });
     q.setVerified.run(user.id);
@@ -270,6 +280,7 @@ export function setupAuth(app: Express, db: Db, { log = console }: { log?: Pick<
     if (!user.email_verified && personal) q.setVerified.run(user.id); // contas antigas não confirmadas
     else if (!user.email_verified) {
       const { delivered } = await sendCode(user, 'verify');
+      marcarCadastro(res, user);
       return res.status(403).json({ needsVerification: true, email, delivered, error: 'Confirme seu e-mail para entrar.' });
     }
     startSession(res, user.id);

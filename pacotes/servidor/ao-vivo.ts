@@ -237,7 +237,8 @@ const TIPOS: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.h
 function servirEstatico(raiz: string, porta: number): Promise<Server> {
   const raizReal = realpathSync.native(raiz);
   const s = createServer((req, res) => {
-    const url = decodeURIComponent((req.url ?? '/').split('?')[0]!.split('#')[0]!);
+    let url: string;
+    try { url = decodeURIComponent((req.url ?? '/').split('?')[0]!.split('#')[0]!); } catch { res.writeHead(400).end('Endereço inválido.'); return; }
     let alvo = path.resolve(raizReal, `.${url}`);
     if (alvo !== raizReal && !alvo.startsWith(raizReal + path.sep)) { res.writeHead(403).end('Fora do site.'); return; }
     if (ARQUIVO_SECRETO.test(path.relative(raizReal, alvo))) { res.writeHead(404).end('Arquivo não encontrado.'); return; }
@@ -245,7 +246,7 @@ function servirEstatico(raiz: string, porta: number): Promise<Server> {
     if (!existsSync(alvo) && !path.extname(alvo)) alvo = path.join(raizReal, 'index.html'); // rota de app de página única
     if (!existsSync(alvo)) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Arquivo não encontrado.'); return; }
     res.writeHead(200, { 'Content-Type': TIPOS[path.extname(alvo).toLowerCase()] ?? 'application/octet-stream', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
-    createReadStream(alvo).pipe(res);
+    createReadStream(alvo).on('error', () => res.destroy()).pipe(res); // arquivo sumiu ou está preso por outro programa
   });
   return new Promise((ok, falha) => { s.on('error', falha); s.listen(porta, '127.0.0.1', () => ok(s)); });
 }
@@ -256,11 +257,11 @@ const responde = (porta: number) => new Promise<boolean>((ok) => {
   r.on('error', () => ok(false)); r.on('timeout', () => { r.destroy(); ok(false); }); r.end();
 });
 
-// Parar de verdade: espera o taskkill e a saída do processo (no máximo 5 s), para "Parar" só responder com ele morto.
+// Parar de verdade: espera o taskkill e a saída do processo (no máximo 15 s: num PC ocupado o taskkill demora), para "Parar" só responder com ele morto.
 function matarEsperando(p: ChildProcess | null): Promise<void> {
   if (!p?.pid || p.exitCode !== null) return Promise.resolve();
   return new Promise((ok) => {
-    const fim = setTimeout(ok, 5000);
+    const fim = setTimeout(ok, 15_000);
     p.once('exit', () => { clearTimeout(fim); ok(); });
     if (process.platform === 'win32') spawn('taskkill', ['/pid', String(p.pid), '/t', '/f'], { windowsHide: true }).on('error', () => {});
     else { try { process.kill(-p.pid!, 'SIGTERM'); } catch { p.kill('SIGTERM'); } }
