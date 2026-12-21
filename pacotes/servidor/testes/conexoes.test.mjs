@@ -86,7 +86,7 @@ test('rotas: testar salva só se funcionar, a chave nunca volta na resposta, apa
   const inicio = await (await fetch(`${base}/api/ia/conexoes`)).json();
   assert.deepEqual(inicio.provedores.map((p) => [p.id, p.papel]), [['nvidia', 'inicial'], ['google', 'inicial'], ['groq', 'opcional'], ['openrouter', 'opcional']], 'Mistral não aparece');
   assert.match(inicio.avisoIdade, /18 anos/);
-  assert.equal(inicio.provedores.find((p) => p.id === 'groq').descricao, 'Deixa o chat mais rápido e serve de reserva.');
+  assert.equal(inicio.provedores.find((p) => p.id === 'groq').descricao, 'Deixa o chat mais rápido, serve de reserva e é quem faz a pesquisa na internet.');
   assert.match(inicio.provedores.find((p) => p.id === 'google').avisos.join(' '), /pessoas podem ler/);
   assert.match(inicio.provedores.find((p) => p.id === 'nvidia').avisos.join(' '), /teste grátis.*pode encerrar/);
 
