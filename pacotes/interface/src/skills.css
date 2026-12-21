@@ -11,7 +11,7 @@ a.btn { text-decoration: none; color: inherit; }
 .tab { border: 0; background: none; padding: 7px 14px; border-radius: 10px; font-weight: 600; font-size: 14px; color: var(--text-soft); display: flex; align-items: center; gap: 8px; transition: background-color var(--t2) var(--ease), color var(--t2) var(--ease), box-shadow var(--t2) var(--ease); }
 .tab span { font-size: 12px; min-width: 20px; padding: 0 6px; border-radius: 99px; background: var(--hover); color: var(--text-faint); }
 .tab:hover { color: var(--text); }
-.tab.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+.tab.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--border-strong); }
 .tab.active span { background: var(--accent-soft); color: var(--accent-text); }
 
 code.cmd { font: 600 13px var(--mono); color: var(--accent-text); background: var(--accent-soft); padding: 3px 9px; border-radius: 8px; }

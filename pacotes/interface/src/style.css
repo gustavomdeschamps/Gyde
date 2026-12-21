@@ -375,7 +375,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .console .err { color: var(--danger); }
 .console .ok { color: var(--success); font-family: var(--font); font-weight: 650; }.loading-line { display: flex; align-items: center; gap: 10px; color: var(--text-soft); font-family: var(--font); }
 /* Seções: o chat some quando outra página (Forja, Skills) está aberta. */
-.main:not([data-page="chat"]) :is(.thread, #composer, .footnote, .model-picker, .topbar-title) { display: none; }
+.main:not([data-page="chat"]) :is(.thread, #composer, .footnote, .model-picker, .topbar-title, .comparar-abrir) { display: none; }
 .main:not([data-page="agente"]) #agenteView, .main:not([data-page="skills"]) #skillsView { display: none; }
 
 /* ---------- Celular ---------- */
@@ -415,12 +415,15 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .config-abas { display: grid; align-content: start; gap: 2px; padding: 12px; border-right: 1px solid var(--border); background: var(--bg-soft); }
 .config-abas button { text-align: left; padding: 8px 12px; border: 0; border-radius: 10px; background: none; color: var(--text-soft); font-size: 14px; }
 .config-abas button:hover { background: var(--hover); color: var(--text); }
-.config-abas button[aria-selected="true"] { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: var(--shadow-sm); }
+.config-abas button[aria-selected="true"] { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--border-strong); }
 .config-abas button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .config-painel { padding: 18px 22px 22px; overflow-y: auto; min-height: 0; }
 .config-linha { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--border); }
 .config-linha:last-child { border-bottom: 0; }
 .config-linha > div { display: grid; gap: 2px; min-width: 0; }
+.config-linha > .btn { flex: none; white-space: nowrap; }
+.config-linha a:not(.btn) { color: var(--accent-text); text-underline-offset: 3px; }
+.config-linha + .config-dl { margin-top: 16px; }
 .config-chave { flex-wrap: wrap; }
 .config-chave-campo { display: flex; gap: 8px; flex: 0 1 300px; min-width: 0; }
 .config-chave-campo input { flex: 1; min-width: 0; border: 1px solid var(--border); border-radius: 10px; padding: 7px 10px; background: var(--bg-soft); color: var(--text); font: inherit; outline: none; }

@@ -182,7 +182,7 @@
   {:else}
     <p class="cidade-resumo" class:sr-only={modo === '3d'} role="status">
       {numero(cidade.arquivos.length)} {cidade.arquivos.length === 1 ? 'prédio' : 'prédios'} em {numero(new Set(cidade.arquivos.map((a) => bairroDe(a.caminho))).size)} bairros.
-      {#if cidade.git.ativo}Mudanças contadas nos últimos {numero(cidade.git.commits)} commits.{:else}Esta pasta não usa git, então todos os prédios ficam sem cor de mudança.{/if}
+      {#if cidade.git.ativo}{cidade.git.commits === 1 ? 'Mudanças contadas no único commit.' : `Mudanças contadas nos últimos ${numero(cidade.git.commits)} commits.`}{:else}Esta pasta não usa git, então todos os prédios ficam sem cor de mudança.{/if}
     </p>
     {#if cidade.cortados > 0}
       <p class="cidade-aviso">O projeto tem {numero(cidade.total)} arquivos. Para a cidade não ficar pesada, aparecem os {numero(cidade.limite)} mais alterados e maiores; {numero(cidade.cortados)} ficaram de fora.</p>
@@ -202,7 +202,7 @@
         {/if}
         {#if estado3d === 'pronto'}
           <div class="cidade-hud">
-            <span class="cidade-vidro cidade-numeros"><b>{numero(cidade.arquivos.length)}</b> prédios <span aria-hidden="true">·</span> <b>{numero(new Set(cidade.arquivos.map((a) => bairroDe(a.caminho))).size)}</b> bairros{#if cidade.git.ativo}<span class="cidade-hud-extra">{' '}<span aria-hidden="true">·</span>{' '}<b>{numero(cidade.git.commits)}</b> commits</span>{/if}</span>
+            <span class="cidade-vidro cidade-numeros"><b>{numero(cidade.arquivos.length)}</b> prédios <span aria-hidden="true">·</span> <b>{numero(new Set(cidade.arquivos.map((a) => bairroDe(a.caminho))).size)}</b> bairros{#if cidade.git.ativo}<span class="cidade-hud-extra">{' '}<span aria-hidden="true">·</span>{' '}<b>{numero(cidade.git.commits)}</b> {cidade.git.commits === 1 ? 'commit' : 'commits'}</span>{/if}</span>
             <span class="cidade-hud-dir">
               <label class="cidade-vidro cidade-busca"><span class="sr-only">Procurar na cidade</span>
                 {@html svgIcone('search')}
@@ -282,7 +282,7 @@
       {#each bairros as b (b.nome)}
         <section class="cidade-bairro" aria-label="Bairro {b.nome || 'raiz do projeto'}">
           <h3><span class="cidade-bairro-nome">{b.nome ? `${b.nome}/` : 'Raiz do projeto'}</span>
-            <small>{numero(b.arquivos.length)} {b.arquivos.length === 1 ? 'arquivo' : 'arquivos'} · {numero(b.linhas)} linhas{#if cidade.git.ativo}{' · '}{numero(b.mudancas)} mudanças{/if}</small></h3>
+            <small>{numero(b.arquivos.length)} {b.arquivos.length === 1 ? 'arquivo' : 'arquivos'} · {numero(b.linhas)} {b.linhas === 1 ? 'linha' : 'linhas'}{#if cidade.git.ativo}{' · '}{numero(b.mudancas)} {b.mudancas === 1 ? 'mudança' : 'mudanças'}{/if}</small></h3>
           <table>
             <thead><tr><th scope="col">Arquivo</th><th scope="col">Tamanho</th>{#if cidade.git.ativo}<th scope="col">Mudanças no git</th><th scope="col">Última mudança</th>{/if}</tr></thead>
             <tbody>
@@ -305,6 +305,6 @@
 {#if dica && !escolhido}
   <div class="cidade-dica" style:left="{dica.x + 14}px" style:top="{dica.y + 14}px" aria-hidden="true">
     <b>{nomeDe(dica.p.caminho)}</b><small>{bairroDe(dica.p.caminho) || 'raiz do projeto'}</small>
-    <span>{tamanhoTexto(dica.p)}{#if cidade?.git.ativo}{' · '}{dica.p.mudancas ? `${numero(dica.p.mudancas)} mudanças` : 'nunca mudou'}{/if}</span>
+    <span>{tamanhoTexto(dica.p)}{#if cidade?.git.ativo}{' · '}{dica.p.mudancas ? `${numero(dica.p.mudancas)} ${dica.p.mudancas === 1 ? 'mudança' : 'mudanças'}` : 'nunca mudou'}{/if}</span>
   </div>
 {/if}
