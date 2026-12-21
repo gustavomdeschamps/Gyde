@@ -51,7 +51,7 @@ export function renderMarkdown(texto: string, fontes: { id: number; titulo: stri
       return f ? `<a class="cita" href="${escaparHtml(f.url)}" title="${escaparHtml(f.titulo)}" target="_blank" rel="noopener noreferrer">${n}</a>` : tudo;
     }))).join('');
   }
-  return DOMPurify.sanitize(marked.parse(texto, { async: false }), { ADD_ATTR: ['target'] });
+  return DOMPurify.sanitize(marked.parse(texto, { async: false }), { ADD_ATTR: ['target'], FORBID_TAGS: ['style', 'form'] });
 }
 
 // Executa o código de um bloco da resposta e mostra a saída logo abaixo dele.

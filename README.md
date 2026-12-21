@@ -59,7 +59,8 @@ página usada e mostra um quadro embaixo da resposta:
 - **Sem fonte**: o Gyde não achou essa frase nas páginas que leu.
 
 O trecho mostrado precisa existir na página (isso é conferido por programa, não pela IA), e quem julga se ele basta é um
-modelo diferente do que escreveu. Numa resposta longa, só as 14 primeiras frases são conferidas, e a tela diz quantas faltaram. A conferência é feita por IA e
+modelo diferente do que escreveu. Só as 14 primeiras frases são conferidas, conselhos e opiniões ficam de fora, e a tela diz
+quantas frases ficaram sem conferência. A conferência é feita por IA e
 **também pode errar**: para algo importante, abra a fonte. Num teste pequeno, com 36 frases sobre páginas inventadas, nenhuma das
 20 erradas ou sem base foi confirmada
 ([medição](docs/avaliacao/README.md#conferência-das-fontes-21122026)). Sem um segundo modelo disponível, aparecem só as páginas, sem julgamento.

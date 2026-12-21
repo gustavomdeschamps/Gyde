@@ -16,21 +16,21 @@ Páginas curtas:
 
 | Frase | Total | Confirma | Diz outra coisa | Não basta | Sem fonte | Sem conferência |
 |---|---|---|---|---|---|---|
-| Certa | 16 | 13 | 0 | 0 | 0 | 3 |
-| Errada (número, data, nome ou sentido trocado) | 14 | 0 | 10 | 0 | 2 | 2 |
-| Que a página não traz | 6 | 0 | 0 | 0 | 5 | 1 |
+| Certa | 16 | 16 | 0 | 0 | 0 | 0 |
+| Errada (número, data, nome ou sentido trocado) | 14 | 0 | 12 | 0 | 2 | 0 |
+| Que a página não traz | 6 | 0 | 0 | 0 | 6 | 0 |
 
 Páginas longas (`--longas`: o texto certo no meio de outros assuntos):
 
 | Frase | Total | Confirma | Diz outra coisa | Não basta | Sem fonte | Sem conferência |
 |---|---|---|---|---|---|---|
-| Certa | 16 | 14 | 0 | 0 | 0 | 2 |
-| Errada (número, data, nome ou sentido trocado) | 14 | 0 | 11 | 0 | 0 | 3 |
-| Que a página não traz | 6 | 0 | 0 | 0 | 5 | 1 |
+| Certa | 16 | 16 | 0 | 0 | 0 | 0 |
+| Errada (número, data, nome ou sentido trocado) | 14 | 0 | 13 | 0 | 1 | 0 |
+| Que a página não traz | 6 | 0 | 0 | 0 | 6 | 0 |
 
-Nenhuma das 20 frases erradas ou sem base ganhou "a fonte confirma", e nenhuma certa foi negada. Em cada rodada, uma das
-seis páginas ficou sem conferência porque um modelo não respondeu a tempo; nesse caso a tela avisa que não deu para
-conferir. Amostra pequena, com frases simples: páginas de verdade são mais difíceis.
+Nas duas rodadas, as 16 certas foram confirmadas e nenhuma das 20 erradas ou sem base ganhou "a fonte confirma". Em duas
+rodadas anteriores do mesmo dia, uma das seis páginas ficou sem conferência porque um modelo não respondeu a tempo; nesse
+caso a tela avisa que não deu para conferir. Amostra pequena, com frases simples: páginas de verdade são mais difíceis.
 
 ## Desempenho (18/11/2026)
 

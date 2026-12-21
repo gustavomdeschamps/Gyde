@@ -175,8 +175,8 @@ app.use('/images', express.static(IMAGES_DIR, { maxAge: '30d', immutable: true }
 app.get('/favicon.ico', (_req, res) => res.sendFile(path.join(DIST, 'gyde.ico'), { maxAge: 0 }));
 // interface já compilada pelo Vite (npm run build). Arquivos com hash no nome podem ficar em cache por muito tempo.
 app.use('/assets', express.static(path.join(DIST, 'assets'), { maxAge: '1y', immutable: true }));
-// imagem de outro site nunca carrega na tela do Gyde, nem por HTML escrito numa resposta: ela avisaria o site de fora
-app.use(express.static(DIST, { setHeaders: (res) => { res.setHeader('Content-Security-Policy', "img-src 'self' data: blob:; media-src 'self' data: blob:"); } }));
+// imagem, estilo e fonte de outro site nunca carregam na tela do Gyde, nem por HTML escrito numa resposta: avisariam o site de fora
+app.use(express.static(DIST, { setHeaders: (res) => { res.setHeader('Content-Security-Policy', "img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:"); } }));
 app.get('/', (_req, res) => res.status(503).type('text').send('A interface do Gyde ainda não foi gerada. Rode: npm run build (o app de desktop já vem com ela gerada).'));
 
 app.use((err: ErroGyde, req: Request, res: Response, _next: NextFunction) => {

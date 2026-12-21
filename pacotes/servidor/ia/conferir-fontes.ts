@@ -1,7 +1,8 @@
 // Conferência das fontes: cada frase da resposta é ligada a trechos das páginas, e isso é checado de dois jeitos.
 //  1. O código procura o trecho no texto da página: citação inventada não passa.
 //  2. Um modelo diferente do que escreveu diz se os trechos sustentam a frase, dizem outra coisa ou não bastam.
-// Quem divide a resposta em frases é o código: nenhum modelo escolhe o que fica de fora nem muda o que a resposta disse.
+// Quem divide a resposta em frases é o código, e o modelo não muda o que a resposta disse. Ele pode dizer que uma frase não traz
+// informação (um conselho, por exemplo); a tela conta essas frases junto com as que passaram do limite.
 // O resultado diz só isso: "a fonte confirma" não quer dizer que a página está certa.
 import { comoErro, type Router } from '../tipos.ts';
 import { completar, extrairJson } from '../motor.ts';
@@ -27,7 +28,7 @@ export const PROMPT_TRECHOS = [
 ].join('\n');
 export const PROMPT_JUIZ = [
   'Você confere se trechos de páginas sustentam frases. Não use o que você sabe: vale só o que está escrito em PÁGINA (o título), TRECHO e AO REDOR (o texto em volta), e a data de hoje.',
-  'ANTES é a frase anterior da resposta, só para entender de quem ou do que a frase fala.',
+  'ANTES é a frase anterior da resposta, só para entender de quem ou do que a frase fala. CONTEXTO é o título, a linha que abre a lista ou o cabeçalho da tabela: julgue a frase com o sentido que ele dá (se ele nega, a frase também nega; numa tabela, cada número vale para a coluna dele).',
   'Para cada frase, escolha um veredito:',
   '- "confirma": o que está escrito basta para concluir a frase inteira (nome, número, data e situação). O título e o texto ao redor dizem de quem e de quando o trecho fala. O mesmo número escrito de outro jeito (1.773.718 e 1 773 718) ou arredondado com "cerca de" é igual, e outra língua também vale.',
   '- "contradiz": o que está escrito diz algo diferente do que a frase diz (outro número, data, nome ou o contrário).',
@@ -43,18 +44,54 @@ export function trechoExiste(trecho: string, texto: string | undefined, minimo =
   return texto !== undefined && t.length >= minimo && ` ${compacto(texto)} `.includes(` ${t} `);
 }
 
-/** As frases da resposta, sem código, títulos, números de fonte e marcas de Markdown. */
-export function frasesDaResposta(resposta: string): string[] {
-  return resposta.replace(/(```|~~~)[\s\S]*?(\1|$)/g, '\n').split(/\n+/)
-    .filter((linha) => !/^\s*(#|\|?[\s:|-]+\|?\s*$)/.test(linha))
-    .map((linha) => linha.replace(/^\s*(?:[-*+>]|\d+[.)])\s+/, '').replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\s*\[\d+\]/g, '').replace(/<[^>]*>/g, '').replace(/\*\*|__|`/g, '').replace(/\s*\|\s*/g, ' | ').trim())
-    .flatMap((linha) => linha.split(/(?<=[.!?])\s+(?=["“(]?[\p{Lu}\d])/u))
-    .map((f) => f.trim()).filter((f) => f.length >= MIN_FRASE && !f.endsWith(':'));
+// "Sr. Silva" e "D. Pedro" não terminam frase: cortar ali separaria o "não" do resto. Juntar demais é seguro; cortar demais, não.
+const ABREVIADA = /(?:^|[\s("“])(?:\p{L}|n[ºo°]|srt?a?s?|dra?s?|profa?|exma?|st[ao]|av|aprox|arts?|p[áa]gs?|ex|etc|vs|fig|cap|vol|ed|jr|s[ée]c|m[íi]n|m[áa]x|gen|cel|cap|gov|dep|sen|eng|mrs?|ms|inc|ltda?|cia|obs|tel)\.$/iu;
+const SEPARADOR = new Intl.Segmenter('pt-BR', { granularity: 'sentence' });
+/** Divide uma linha em frases. */
+export function dividirFrases(linha: string): string[] {
+  const frases: string[] = [];
+  for (const { segment } of SEPARADOR.segment(linha)) {
+    const antes = frases.at(-1);
+    if (antes !== undefined && (ABREVIADA.test(antes.trimEnd()) || /^[\p{Ll}\d]/u.test(segment) && !/[.!?…]["”)]*\s+$/.test(antes))) frases[frases.length - 1] = antes + segment;
+    else frases.push(segment);
+  }
+  return frases.map((x) => x.trim()).filter(Boolean);
+}
+
+const semMarcas = (linha: string) => linha.replace(/^(?:#{1,6}|[-*+>]|\d{1,2}[.)])\s+/, '').replace(/!?\[([^\][]*)\]\([^()\s]*\)/g, '$1').replace(/ ?\[\d+\]/g, '').replace(/<\/?[a-z][^<>]*>/gi, '').replace(/\*\*|__|`/g, '').replace(/(^|[\s(])\*(?=\S)([^*]*)\*/g, '$1$2').trim();
+export interface Frase { texto: string; contexto: string }
+/**
+ * As frases da resposta, sem código nem marcas de Markdown. O contexto é o título, a linha que abre a lista ou o cabeçalho da
+ * tabela: "São Paulo" debaixo de "Cidades sem metrô:" diz outra coisa sozinho.
+ */
+export function frasesDaResposta(resposta: string): Frase[] {
+  const BLOCO = /^(?:$|[#|>]|[-*+]\s|\d{1,2}[.)]\s)/;
+  const cruas = resposta.replace(/(```|~~~)[\s\S]*?(\1|$)/g, '\n').split('\n').map((l) => l.replace(/\s+/g, ' ').trim());
+  // quebra de linha simples não termina parágrafo no Markdown: "foi achado em" e, na outra linha, "1500." é uma frase só
+  const linhas: string[] = [];
+  cruas.forEach((l, k) => { if (k && !BLOCO.test(l) && cruas[k - 1] && !/^[#|]/.test(cruas[k - 1]!)) linhas.push(`${linhas.pop()!} ${l}`); else linhas.push(l); });
+  const saida: Frase[] = [];
+  let titulo = '', abre = '', cabecalho = '';
+  linhas.forEach((linha, k) => {
+    if (!linha || /^[|\s:*_-]+$/.test(linha)) return; // vazia, risco ou divisória de tabela
+    const texto = linha.startsWith('|') ? semMarcas(linha.replace(/^\||\|$/g, '').replaceAll('|', ' | ').replace(/\s+/g, ' ')) : semMarcas(linha);
+    const naLista = /^(?:[-*+]|\d{1,2}[.)])\s/.test(linha), naTabela = linha.startsWith('|');
+    if (!naTabela) cabecalho = '';
+    else if (!cabecalho) { cabecalho = texto; if (/^[|\s:-]+$/.test(linhas[k + 1] ?? 'x')) return; }
+    if (!naLista && !naTabela) abre = '';
+    const contexto = [titulo, abre, cabecalho === texto ? '' : cabecalho].filter(Boolean).join(' › ');
+    if (linha.startsWith('#')) titulo = texto;
+    if (texto.endsWith(':')) abre = texto;
+    // curtas só entram com número ("São 9 mi."); título sem número é só contexto
+    for (const frase of naTabela ? [texto] : dividirFrases(texto)) if (/\d/.test(frase) ? /\p{L}/u.test(frase) : frase.length >= MIN_FRASE && !linha.startsWith('#')) saida.push({ texto: frase, contexto });
+  });
+  return saida;
 }
 
 /** A frase inteira em que o trecho está: sem isso, "é a capital" sairia de "não é a capital". */
 export function fraseInteira(trecho: string, texto: string): string {
-  const frase = texto.split(/(?<=[.!?])\s+|\n+/).find((f) => trechoExiste(trecho, f, 1))?.trim();
+  const linha = texto.split(/\n+/).find((l) => trechoExiste(trecho, l, 1));
+  const frase = linha && dividirFrases(linha).find((f) => trechoExiste(trecho, f, 1));
   return frase && frase.length <= MAX_TRECHO ? frase : trecho;
 }
 
@@ -100,7 +137,7 @@ export async function conferirFontes({ resposta, achado, pergunta, router, cadei
 }): Promise<PesquisaDaResposta> {
   const base: PesquisaDaResposta = { onde: achado.onde, fontes: achado.fontes.map(({ id, titulo, url }) => ({ id, titulo, url })), afirmacoes: [], conferidaPor: null, faltaram: 0 };
   const todas = frasesDaResposta(resposta);
-  const frases = todas.slice(0, MAX_FRASES);
+  const usadas = todas.slice(0, MAX_FRASES), frases = usadas.map((x) => x.texto);
   if (!frases.length) return base;
   const prazo = AbortSignal.any([signal, AbortSignal.timeout(PRAZO_TOTAL)]);
   // um modelo por vez: no limite de um provedor, o próximo (de outro provedor) ainda pode responder
@@ -121,12 +158,12 @@ export async function conferirFontes({ resposta, achado, pergunta, router, cadei
     const lidas = await primeiro('trechos', PROMPT_TRECHOS, `PÁGINAS:\n${paginas}\n\nFRASES DA RESPOSTA:\n${frases.map((f, i) => `${i + 1}. ${f}`).join('\n')}`, 4000, (t) => lerTrechos(t, achado.fontes, frases) !== null);
     if (!lidas) return base;
     const afirmacoes = lerTrechos(lidas.texto, achado.fontes, frases)!;
-    const final = { ...base, faltaram: todas.length - frases.length };
+    const final = { ...base, faltaram: todas.length - afirmacoes.length };
     const comTrecho = afirmacoes.filter((a) => a.trechos.length);
     if (!comTrecho.length) return { ...final, afirmacoes: afirmacoes.map(({ texto }) => ({ texto, trechos: [], situacao: 'sem_fonte' })) };
     const pedido = `Hoje: ${new Date().toISOString().slice(0, 10)}\n\n${comTrecho.map((a, i) => [
-      `${i + 1}. FRASE: ${a.texto}`, ...(a.n > 1 ? [`   ANTES: ${frases[a.n - 2]}`] : []),
-      ...a.trechos.map((t) => { const p = achado.fontes.find((f) => f.id === t.fonte)!; return `   PÁGINA: ${p.titulo}\n   TRECHO: ${t.texto}\n   AO REDOR: ${aoRedor(t.texto, p.texto).replace(/\s+/g, ' ')}`; }),
+      `${i + 1}. FRASE: ${a.texto}`, ...(usadas[a.n - 1]!.contexto ? [`   CONTEXTO: ${usadas[a.n - 1]!.contexto}`] : []), ...(a.n > 1 ? [`   ANTES: ${frases[a.n - 2]}`] : []),
+      ...a.trechos.map((t) => { const p = achado.fontes.find((f) => f.id === t.fonte)!; return `   PÁGINA: ${p.titulo.replace(/\s+/g, ' ')}\n   TRECHO: ${t.texto.replace(/\s+/g, ' ')}\n   AO REDOR: ${aoRedor(t.texto, p.texto).replace(/\s+/g, ' ')}`; }),
     ].join('\n')).join('\n\n')}`;
     // quem escreveu não confere a si mesmo
     const r = await primeiro('juiz', PROMPT_JUIZ, pedido, 1500, (t) => lerJuiz(t, comTrecho.length) !== null, (modelo) => !mesmoModeloReal(modelo, autor));

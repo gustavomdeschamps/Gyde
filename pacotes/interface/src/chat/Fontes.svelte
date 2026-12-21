@@ -32,8 +32,11 @@
           </li>
         {/each}
       </ul>
-      <p class="fontes-nota">{#if pesquisa.conferidaPor}Quem conferiu foi outro modelo ({nomeModelo(pesquisa.conferidaPor)}), comparando cada frase com os trechos das páginas. A conferência não diz se a página está certa, e também pode errar.{:else}O Gyde não achou estas frases nas páginas que leu. Isso não quer dizer que estejam erradas, mas confira antes de usar.{/if}{#if pesquisa.faltaram} A resposta é longa: {pesquisa.faltaram === 1 ? 'a última frase não foi conferida' : `as últimas ${pesquisa.faltaram} frases não foram conferidas`}.{/if}</p>
+      <p class="fontes-nota">{#if pesquisa.conferidaPor}Quem conferiu foi outro modelo ({nomeModelo(pesquisa.conferidaPor)}), comparando cada frase com os trechos das páginas. A conferência não diz se a página está certa, e também pode errar.{:else}O Gyde não achou estas frases nas páginas que leu. Isso não quer dizer que estejam erradas, mas confira antes de usar.{/if}</p>
     </details>
+    {#if pesquisa.faltaram}<p class="fontes-nota fora">{pesquisa.faltaram === 1 ? '1 frase ficou' : `${pesquisa.faltaram} frases ficaram`} sem conferência (conselho, opinião ou o fim de uma resposta longa).</p>{/if}
+  {:else if pesquisa.faltaram}
+    <p class="fontes-nota fora">A conferência não achou nesta resposta nenhuma frase com informação para comparar com as páginas.</p>
   {:else}
     <p class="fontes-nota">Não deu para conferir a resposta com um segundo modelo desta vez. Abra as páginas antes de confiar.</p>
   {/if}

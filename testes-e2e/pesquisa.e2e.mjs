@@ -47,6 +47,7 @@ try {
   ok('os números viram link para a página lida; no código não', t.citas.length === 2 && t.citas.every((c) => c === 'https://rios.exemplo/azulnoopener noreferrer') && t.codigo === 'v[1]', JSON.stringify(t.citas));
   ok('imagem de fora não carrega: vira link', t.imagens === 0);
   ok('imagem em HTML cru é barrada pelo servidor', /img-src 'self'/.test((await fetch(servidor.base)).headers.get('content-security-policy') ?? '') && await avaliar(`(() => new Promise((r) => { document.addEventListener('securitypolicyviolation', (e) => r(e.blockedURI.includes('rastreio.exemplo')), { once: true }); const i = new Image(); i.src = 'https://rastreio.exemplo/cru.png?2'; setTimeout(() => r(false), 2000); }))()`));
+  ok('estilo escrito na resposta não entra na página', await avaliar(`document.querySelectorAll('.msg style').length === 0 && !performance.getEntriesByType('resource').some((r) => r.name.includes('rastreio.exemplo/a.css'))`));
   ok('mostra quantas foram confirmadas e abre quando há problema', t.resumo === '1 de 3 frases confirmadas pelas fontes' && t.aberto === true, t.resumo);
   ok('confirmada, com o trecho da página', /^confirma \|/.test(t.itens[0]) && /320 km de extensão/.test(t.itens[0]), t.itens[0]);
   ok('data errada: a fonte diz outra coisa, e o trecho certo aparece', /^contradiz/.test(t.itens[1]) && /1874/.test(t.itens[1]));

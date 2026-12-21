@@ -15,13 +15,17 @@ const TAM_PARTE = 700;
 const PRAZO_BUSCA = 45_000, PRAZO_WIKIPEDIA = 10_000;
 const VAZIAS = new Set('a o as os um uma de do da dos das em no na nos nas e ou que qual quais quem como para por com sobre me se sua seu foi é são pesquise pesquisa pesquisar procure busque busca internet web fontes the of and in to is'.split(' '));
 
-const PEDE = /\b(pesquis\w+|procur\w+|busqu\w+|busca\w*|olh\w+|ve(ja|rifi\w+))\b.{0,60}\b(na|pela|da) (internet|web|wikip[ée]dia)\b|\bcom (as )?fontes( confi[áa]veis)?\s*[.?!]?\s*$|\bcite (as|suas|duas|tr[êe]s) ?fontes\b/i;
+const PEDE = /\b(pesquis\w+|procur\w+|busqu\w+|busca\w*|olh\w+|ve(ja|rifi\w+))\b.{0,60}\b(na|pela|da) (internet|web|wikip[ée]dia)\b|\bcite (as|suas|duas|tr[êe]s) ?fontes\b/i;
 const COMECA = /^\s*(por favor,? )?(pesquise|pesquisa (sobre|a[íi]|para mim|pra mim|quais?|quem|quando|quanto|se)|faça uma pesquisa)\b/i;
 const ATUAL = /\b([úu]ltimas? (not[íi]cias?|vers[ãa]o|vers[õo]es)|not[íi]cias (de|sobre|do|da) |vers[ãa]o (lts )?(mais (recente|nova)|atual)|cota[çc][ãa]o (do|da|de)|pre[çc]o (atual|hoje)|quanto (custa|est[áa]) .{2,40} hoje|quem [ée] o atual|quem [ée] a atual)/i;
 const DA_PESSOA = /\b(meus?|minhas?|noss[oa]s?|est[ea]s?|ess[ea]s?)\b/i; // "a versão atual do meu currículo" não é assunto da internet
+// pedido de tarefa ("crie...", "como mostro a cotação no React?") não é pergunta sobre o assunto
+const TAREFA = /^\s*(por favor,? )?(melhor|cri[ea]|fa[çz]|escrev|corri[jg]|traduz|reescrev|resum|arrum|adicion|coloq|mont[ea]|ger[ea]|explique (esta?|essa?)|como (eu |posso |se )?(mostr|fa[çz]|cri|us|coloc|mont|exib|peg|busc|obt|calcul|program))/i;
+const VISUAL = /\b(css|html|site|layout|design|slides?|p[áa]gina|tipografia)\b/i; // "com fontes" de letra
+const COM_FONTES = /\bcom (as )?fontes( confi[áa]veis)?\s*[.?!]?\s*$/i;
 const MAX_AUTOMATICA = 160;
 /** A pessoa pediu pesquisa com palavras, ou fez uma pergunta curta sobre algo que muda (versão atual, notícia, cotação). */
-export const pedePesquisa = (texto: string): boolean => PEDE.test(texto) || COMECA.test(texto) || (texto.length <= MAX_AUTOMATICA && !DA_PESSOA.test(texto) && ATUAL.test(texto));
+export const pedePesquisa = (texto: string): boolean => PEDE.test(texto) || COMECA.test(texto) || (COM_FONTES.test(texto) && !VISUAL.test(texto)) || (texto.length <= MAX_AUTOMATICA && !DA_PESSOA.test(texto) && !TAREFA.test(texto) && ATUAL.test(texto));
 
 export const normalizar = (t: string): string => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 const termos = (t: string) => [...new Set(normalizar(t).split(/[^\p{L}\p{N}.]+/u).filter((p) => p.length > 1 && !VAZIAS.has(p)))];

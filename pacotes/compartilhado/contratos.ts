@@ -34,7 +34,7 @@ export const PesquisaDaResposta = z.object({
   fontes: z.array(z.object({ id: z.number().int(), titulo: z.string(), url: z.string().regex(/^https?:\/\//) })),
   afirmacoes: z.array(z.object({ texto: z.string(), trechos: z.array(z.object({ fonte: z.number().int(), texto: z.string() })), situacao: z.enum(['confirma', 'contradiz', 'nao_basta', 'sem_fonte']) })),
   conferidaPor: z.string().nullable(),
-  faltaram: z.number().int(), // frases do fim de uma resposta longa, que não entraram na conferência
+  faltaram: z.number().int(), // frases sem conferência: o fim de uma resposta longa ou as que não trazem informação
 });
 export const Mensagem = z.object({
   id: z.string(), conversation_id: z.string().optional(), role: z.enum(['user', 'assistant']), content: z.string(),

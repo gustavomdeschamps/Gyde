@@ -63,8 +63,32 @@ test('trecho precisa existir na página; número de página trocado é corrigido
   assert.equal(lerTrechos('não sei', fontes, frases), null);
 });
 
-test('quem divide a resposta em frases é o código: sem código, títulos nem números de fonte', () => {
-  assert.deepEqual(frasesDaResposta('# Título grande da resposta\nO **rio** tem 6.400 km [1]. Ele nasce no [Peru](https://x.y) [2].\n\n- Foi aberto em 3.5.2 de propósito\n1. Item numerado com texto\n```js\nconst a = "isto não é uma frase";\n```\nVeja estes dados:\n| Ano | Total de aves |\n|---|---|'), ['O rio tem 6.400 km.', 'Ele nasce no Peru.', 'Foi aberto em 3.5.2 de propósito', 'Item numerado com texto', '| Ano | Total de aves |']);
+const textos = (r) => frasesDaResposta(r).map((x) => x.texto);
+test('quem divide a resposta em frases é o código: sem código, marcas nem números de fonte', () => {
+  assert.deepEqual(textos('# Título grande da resposta\nO **rio** tem 6.400 km [1]. Ele nasce no [Peru](https://x.y) [2].\n\n- Foi aberto em 3.5.2 de propósito\n1. Item numerado com texto\n```js\nconst a = "isto não é uma frase 1";\n```'), ['O rio tem 6.400 km.', 'Ele nasce no Peru.', 'Foi aberto em 3.5.2 de propósito', 'Item numerado com texto']);
+  assert.deepEqual(textos('- **HPV4:** 1 dose. *Atenção: até os 14 anos* [1].'), ['HPV4: 1 dose.', 'Atenção: até os 14 anos.']);
+  assert.deepEqual(textos('A inflação ficou <2% em 2024 e >10% em 2022.'), ['A inflação ficou <2% em 2024 e >10% em 2022.'], 'sinal de menor não é HTML');
+  assert.deepEqual(textos('O Brasil foi achado em\n1500. Cabral comandava a frota.\n\nNova linha com texto.'), ['O Brasil foi achado em 1500.', 'Cabral comandava a frota.', 'Nova linha com texto.'], 'quebra simples não corta a frase');
+});
+
+test('abreviação não corta a frase: a negação fica junto', () => {
+  assert.deepEqual(textos('O imperador não era D. Pedro II naquele ano. Eram aprox. 1,7 milhão de pessoas.'), ['O imperador não era D. Pedro II naquele ano.', 'Eram aprox. 1,7 milhão de pessoas.']);
+  assert.equal(fraseInteira('Silva é o autor da lei', 'Outra. Não é verdade que o Sr. Silva é o autor da lei. Fim.'), 'Não é verdade que o Sr. Silva é o autor da lei.');
+});
+
+test('título, abertura de lista e cabeçalho de tabela vão como contexto; fato curto ou em título não some', () => {
+  const l = frasesDaResposta('## Metrô no Brasil\nEstas cidades NÃO têm metrô, veja quais são:\n- São Paulo tem 11 milhões\n\n| Cidade | Área | População |\n|---|---|---|\n| Curitiba | 435 | 1.773.718 |\n| PR | 11 | 9 |\n## Curitiba tem 5 milhões\nSão 9 mi.');
+  assert.deepEqual(l.map((x) => x.texto), ['Estas cidades NÃO têm metrô, veja quais são:', 'São Paulo tem 11 milhões', 'Curitiba | 435 | 1.773.718', 'PR | 11 | 9', 'Curitiba tem 5 milhões', 'São 9 mi.']);
+  assert.equal(l[1].contexto, 'Metrô no Brasil › Estas cidades NÃO têm metrô, veja quais são:');
+  assert.match(l[2].contexto, /Cidade \| Área \| População$/);
+  assert.match(l[3].contexto, /Cidade \| Área \| População$/);
+});
+
+test('resposta com muito espaço, colchete ou sinal repetido não trava o Gyde', () => {
+  for (const r of [`${' '.repeat(50_000)}x`, '['.repeat(50_000), '[a]('.repeat(20_000), '<a'.repeat(30_000), '|'.repeat(50_000) + 'x', 'a. '.repeat(10_000)]) {
+    const inicio = Date.now(); frasesDaResposta(r);
+    assert.ok(Date.now() - inicio < 1500, `${JSON.stringify(r.slice(0, 6))}: ${Date.now() - inicio} ms`);
+  }
 });
 
 const roteador = (juizes) => async (_c, op) => {
@@ -121,6 +145,12 @@ test('o trecho vem com a frase inteira da página, para uma negação não ficar
   assert.equal(fraseInteira('nada disso', 'Outra coisa.'), 'nada disso');
 });
 
+test('frase que o modelo diz não ter informação sai do quadro, mas é contada', async () => {
+  const extrator = async (c, op) => { const { messages } = JSON.parse(op.body); return /Você liga cada/.test(messages[0].content) ? new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ itens: [{ n: 1, tipo: 'informacao', fonte: 1, trecho: 'v24 Krypton May 06, 2025' }, { n: 2, tipo: 'outro', trecho: '' }] }) } }] })) : roteador({ a: JSON.stringify({ itens: [{ n: 1, veredito: 'confirma' }] }) })(c, op); };
+  const r = await conferirFontes({ resposta: 'A v24 é uma versão LTS. O presidente da empresa é Fulano.', achado: { onde: 'internet', fontes }, pergunta: 'p', router: extrator, cadeia: ['a'], autor: 'x/y', signal: sinal() });
+  assert.deepEqual([r.afirmacoes.length, r.faltaram], [1, 1]);
+});
+
 test('resposta longa: diz quantas frases ficaram sem conferir', async () => {
   const resposta = Array.from({ length: 16 }, (_, i) => `A v24 é a versão de número ${i}.`).join(' ');
   const itens = Array.from({ length: 14 }, (_, i) => ({ n: i + 1, veredito: 'confirma' }));
@@ -141,5 +171,5 @@ test('o texto de uma página não fecha o bloco da fonte nem trava o Gyde', () =
 
 test('pesquisa sozinha só em pergunta curta sobre o que muda; pedido claro vale sempre', () => {
   for (const s of ['pesquise na internet a última versão do Python', 'qual a versão mais recente do Node.js?', 'cotação do dólar', 'me explique a dengue com fontes']) assert.ok(pedePesquisa(s), s);
-  for (const s of ['melhore a versão atual do meu currículo', 'faça um site com fontes grandes', `qual a última versão ${'x '.repeat(100)}`, 'explique esta notícia: notícias de ontem']) assert.ok(!pedePesquisa(s), s);
+  for (const s of ['melhore a versão atual do meu currículo', 'melhore a versão atual do currículo', 'Como mostro a cotação do dólar no React?', 'Crie um CSS com fontes.', 'faça um site com fontes grandes', `qual a última versão ${'x '.repeat(100)}`, 'explique esta notícia: notícias de ontem']) assert.ok(!pedePesquisa(s), s);
 });
