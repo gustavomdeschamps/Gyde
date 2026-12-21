@@ -3,6 +3,9 @@
 As extensões seguem a versão do app desde a 2.1.0. Histórico da extensão do VS Code:
 [pacotes/extensao-vscode/CHANGELOG.md](pacotes/extensao-vscode/CHANGELOG.md).
 
+## 2.13.0 (em preparo)
+- Quando mais de um modelo participa de uma resposta, o Gyde mostra o nome deles, e não só "um 2º modelo".
+
 ## 2.12.0
 
 ### Para qualquer assunto
