@@ -4,7 +4,7 @@
   import { tick } from 'svelte';
   import type { TMensagem } from '$contratos';
   import { chat, enviar, tentarDeNovo, rotuloModelo, votar, type Anexo, type SkillAtiva, type AgenteAtivo, type SugestaoSkill } from './estado.svelte.ts';
-  import { renderMarkdown, tratarCliqueNaResposta } from '../markdown.ts';
+  import { renderMarkdown } from '../markdown.ts';
   import { copiarTexto } from '../util.ts';
   import { falar, temVoz } from '../voz.ts';
   import Apontar from './Apontar.svelte';
@@ -83,8 +83,7 @@
   {/if}
 {/snippet}
 
-<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<section class="thread" class:has-messages={temMensagens} id="thread" aria-live="polite" bind:this={thread} onclick={tratarCliqueNaResposta} onscroll={medirFim}>
+<section class="thread" class:has-messages={temMensagens} id="thread" aria-live="polite" bind:this={thread} onscroll={medirFim}>
   <div class="empty" id="empty">
     <img class="empty-logo" src="/logo.svg" alt="" width="68" height="68">
     <h1 id="greeting">Bora <span class="accent">programar</span>{chat.nome ? `, ${chat.nome}` : ''}?</h1>

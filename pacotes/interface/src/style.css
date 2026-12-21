@@ -33,7 +33,7 @@
   --radius: 14px;
   --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --mono: "Cascadia Code", "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
   --ease: cubic-bezier(.22, 1, .36, 1);
   --ease-in-out: cubic-bezier(.65, 0, .35, 1);
   --t1: 140ms;
@@ -135,8 +135,10 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .conv.active { background: var(--surface); box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--border); }
 .conv .pin { width: 13px; height: 13px; color: var(--accent-text); margin-left: 8px; }
 .conv-menu-btn { opacity: 0; border: 0; background: none; padding: 4px 6px; border-radius: 7px; color: var(--text-soft); transition: opacity var(--t1) var(--ease), background-color var(--t1) var(--ease); }
-.conv:hover .conv-menu-btn, .conv.active .conv-menu-btn, .conv-menu-btn[aria-expanded="true"] { opacity: 1; }
+.conv:hover .conv-menu-btn, .conv.active .conv-menu-btn, .conv-menu-btn:focus-visible, .conv-menu-btn[aria-expanded="true"] { opacity: 1; }
 .conv-menu-btn:hover { background: var(--border); }
+/* tela de toque não tem mouse por cima: as ações ficam sempre à vista */
+@media (hover: none) { .conv-menu-btn { opacity: 1; } .msg .msg-actions { opacity: 1; transform: none; } }
 .menu { position: fixed; z-index: 30; min-width: 180px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-lg); padding: 5px; animation: pop-in var(--t2) var(--ease) both; transform-origin: top left; }
 .menu button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 0; background: none; padding: 8px 10px; border-radius: 8px; font-size: 14px; transition: background-color var(--t1) var(--ease); }
 .menu button:hover { background: var(--hover); }
@@ -175,7 +177,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .banner .link { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: inherit; text-decoration: underline; cursor: pointer; }
 .banner code { font-family: var(--mono); font-size: 13px; }
 
-.thread { flex: 1; overflow-y: auto; scroll-behavior: smooth; }
+.thread { flex: 1; overflow-y: auto; }
 .empty { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 16px 40px; text-align: center; background: var(--glow); }
 .empty-logo { width: 68px; height: 68px; margin-bottom: 16px; border-radius: 18px; box-shadow: var(--shadow); animation: pop-in var(--t3) var(--ease) both, float 5s var(--ease-in-out) 0.6s infinite; }
 .empty h1 { font: 700 clamp(26px, 3.6vw, 34px)/1.15 var(--font-display); letter-spacing: -.03em; margin: 0 0 8px; animation: rise var(--t3) var(--ease) 60ms both; }
@@ -226,21 +228,22 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .md blockquote { border-left: 3px solid var(--border-strong); padding-left: 14px; color: var(--text-soft); }
 .md hr { border: 0; border-top: 1px solid var(--border); margin: 20px 0; }
 .md :not(pre) > code { font-family: var(--mono); font-size: .88em; background: var(--code-bg); border: 1px solid var(--border); padding: 1px 6px; border-radius: 6px; }
-.md table { border-collapse: separate; border-spacing: 0; display: block; overflow-x: auto; font-size: 14px; border: 1px solid var(--border); border-radius: 12px; }
+.md table { border-collapse: separate; border-spacing: 0; display: block; width: fit-content; max-width: 100%; overflow-x: auto; font-size: 14px; border: 1px solid var(--border); border-radius: 12px; }
 .md th, .md td { border-bottom: 1px solid var(--border); padding: 8px 12px; text-align: left; }
 .md tr:last-child td { border-bottom: 0; }
 .md th { background: var(--bg-soft); font-weight: 650; }
 .md img { display: block; max-width: min(100%, 512px); border-radius: 16px; border: 1px solid var(--border); cursor: zoom-in; box-shadow: var(--shadow); animation: blur-in 700ms var(--ease) both; transition: transform var(--t3) var(--ease); }
 .md img:hover { transform: scale(1.01); }
 .code-block { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin: 0 0 14px; background: var(--code-bg); box-shadow: var(--shadow-sm); }
-.code-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 6px 14px; font: 600 12px var(--font); color: var(--text-faint); border-bottom: 1px solid var(--border); background: color-mix(in srgb, var(--bg-soft) 60%, transparent); }
+.code-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 6px 8px 6px 14px; font: 600 12px var(--font); color: var(--text-faint); border-bottom: 1px solid var(--border); background: color-mix(in srgb, var(--bg-soft) 60%, transparent); }
 .code-head span { display: flex; align-items: center; gap: 8px; }
-.code-head span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 14px 0 0 color-mix(in srgb, var(--accent) 50%, transparent), 28px 0 0 color-mix(in srgb, var(--accent) 25%, transparent); margin-right: 26px; }
-.code-head button { display: flex; align-items: center; gap: 6px; border: 0; background: none; color: var(--text-faint); padding: 4px 9px; border-radius: 8px; font-size: 12px; transition: background-color var(--t1) var(--ease), color var(--t1) var(--ease); }
+.code-head button { display: flex; white-space: nowrap; align-items: center; gap: 6px; border: 0; background: none; color: var(--text-faint); padding: 4px 9px; border-radius: 8px; font-size: 12px; transition: background-color var(--t1) var(--ease), color var(--t1) var(--ease); }
+.code-head button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-text); }
 .code-head button:hover { background: var(--hover); color: var(--text); }
 .code-head svg { width: 15px; height: 15px; }
 .code-block pre { margin: 0; padding: 14px 16px; overflow-x: auto; }
-.code-block code, .code-block code.hljs { font-family: var(--mono); font-size: 13.5px; line-height: 1.6; background: transparent; padding: 0; }
+.code-block.quebrado pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.code-block code, .code-block code.hljs { font-family: var(--mono); font-variant-ligatures: none; font-size: 13.5px; line-height: 1.6; background: transparent; padding: 0; }
 
 .cursor::after { content: ""; display: inline-block; width: 8px; height: 16px; margin-left: 3px; border-radius: 2px; background: var(--accent); vertical-align: text-bottom; animation: pulse 1s steps(2) infinite; }
 .thinking { display: flex; gap: 5px; padding: 8px 0; }

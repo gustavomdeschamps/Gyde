@@ -11,6 +11,7 @@ const icone = {
   play: svgIcone('play'),
   passos: svgIcone('list-checks'),
   copiar: svgIcone('copy'),
+  quebrar: svgIcone('text-wrap'),
 };
 
 marked.setOptions({ gfm: true, breaks: false });
@@ -23,6 +24,7 @@ renderer.code = ({ text, lang }) => {
   const acoes = [
     roda ? `<button type="button" class="run-code" data-lang="${roda}" title="Executar este código no navegador">${icone.play}Executar</button>` : '',
     roda === 'python' ? `<button type="button" class="trace-code" title="Ver a execução linha por linha">${icone.passos}Passo a passo</button>` : '',
+    `<button type="button" class="wrap-code" aria-pressed="false" aria-label="Quebrar linhas longas" title="Quebrar linhas longas">${icone.quebrar}</button>`,
     `<button type="button" class="copy-code" data-label="1">${icone.copiar}Copiar</button>`,
   ].join('');
   return `<div class="code-block"><div class="code-head"><span>${escaparHtml(linguagem || 'código')}</span>
@@ -57,16 +59,18 @@ async function executarBloco(botao: HTMLButtonElement) {
   botao.disabled = false;
 }
 
-// Cliques dentro de uma resposta: botões dos blocos de código e imagens geradas. Devolve true se tratou.
-export function tratarCliqueNaResposta(e: MouseEvent): boolean {
+// Cliques dentro de uma resposta: botões dos blocos de código e imagens geradas. main.ts liga isto na página inteira,
+// porque o mesmo Markdown aparece no chat, na Forja, nas Skills e no Comparar.
+export function tratarCliqueNaResposta(e: MouseEvent): void {
   const alvo = e.target as Element;
   const copiar = alvo.closest<HTMLElement>('.copy-code');
-  if (copiar) { copiarTexto((copiar.closest('.code-block')!.querySelector('code') as HTMLElement).innerText, copiar); return true; }
+  if (copiar) { copiarTexto((copiar.closest('.code-block')!.querySelector('code') as HTMLElement).innerText, copiar); return; }
   const rodar = alvo.closest<HTMLButtonElement>('.run-code');
-  if (rodar) { executarBloco(rodar); return true; }
-  const passo = alvo.closest('.trace-code');
-  if (passo) { openTrace((passo.closest('.code-block')!.querySelector('pre code') as HTMLElement).innerText); return true; }
+  if (rodar) { executarBloco(rodar); return; }
+  const passo = alvo.closest('.code-head .trace-code');
+  if (passo) { openTrace((passo.closest('.code-block')!.querySelector('pre code') as HTMLElement).innerText); return; }
+  const quebrar = alvo.closest('.wrap-code');
+  if (quebrar) { quebrar.setAttribute('aria-pressed', String(quebrar.closest('.code-block')!.classList.toggle('quebrado'))); return; }
   const img = alvo.closest<HTMLImageElement>('.md img');
-  if (img) { window.open(img.src, '_blank', 'noopener'); return true; }
-  return false;
+  if (img) window.open(img.src, '_blank', 'noopener');
 }
