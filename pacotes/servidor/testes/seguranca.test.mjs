@@ -5,7 +5,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, symlinkSync, rmSync, realpathSyn
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
-import { classificarComando, redigir, caminhoSeguro, ARQUIVO_SECRETO, ambienteLimpo } from '../seguranca.ts';
+import { classificarComando, redigir, caminhoSeguro, ARQUIVO_SECRETO, ambienteLimpo, hostLocal } from '../seguranca.ts';
 
 test('comandos perigosos são bloqueados', () => {
   for (const c of ['format c:', 'shutdown /s', 'del /s /q C:\\', 'rd /s /q c:', 'reg delete HKLM\\x', 'echo %FREELLMAPI_KEY%', 'echo $env:GEMINI_API_KEY', 'type .env', 'type C:\\Windows\\win.ini', 'Set-ExecutionPolicy Bypass']) {
@@ -21,6 +21,30 @@ test('comandos comuns rodam direto', () => {
   for (const c of ['npm test', 'node teste.js', 'python -m pytest', 'git status', 'git diff', 'node -e "const f = (x) => x; console.log(process.env.PATH ? 1 : 0)"', 'npm test 2>&1', 'dir', 'python main.py']) {
     assert.equal(classificarComando(c).nivel, 'livre', c);
   }
+});
+test('comandos que baixam, apagam, sobrescrevem ou escondem o que fazem pedem confirmação', () => {
+  for (const c of ['npx pacote', 'npx --yes pacote', 'npm ci', 'npm exec x', 'npm init vite', 'pnpm dlx x', 'yarn', 'yarn dlx x', 'git clone https://x.com/a', 'git checkout .', 'git checkout HEAD app.js', 'git switch -f main', 'git stash', 'git commit -m x',
+    'echo x 1>app.js', 'echo x>app.js', 'copy /y a.js b.js', 'xcopy a b', 'robocopy a b /mir', 'node -e "require(\'fs\').rmSync(\'src\',{recursive:true})"', 'python -c "import shutil; shutil.rmtree(\'src\')"',
+    'd^el app.js', '"del" app.js', '(del app.js)', 'npm test & del app.js', 'npm test && powershell -c ls', 'type ..\\..\\outro\\notas.txt', 'type D:\\outro\\notas.txt', 'type \\outro\\x.txt', 'type .en*', 'type *', 'type *v', 'type ENV~1', 'findstr /s x *.*',
+    'echo %COMSPEC%', 'start /b node servidor.js', 'npm run deploy', 'npm run publicar', 'npm audit fix', 'git diff --output=app.js', 'ferramenta-desconhecida x', 'npm test\ndel app.js']) {
+    assert.equal(classificarComando(c).nivel, 'confirmar', c);
+  }
+  for (const c of ['type %USERPROFILE%\\x', 'type C:/Users/ana/x', 'cat "C:\\Users\\ana\\x"', 'git show HEAD:.env', 'type *.env', 'sh^utdown /s']) assert.equal(classificarComando(c).nivel, 'bloqueado', c);
+});
+test('os comandos do dia a dia de programar continuam direto', () => {
+  for (const c of ['npm run build', 'npm run lint', 'npm run test:unit', 'npm run check && npm test', 'yarn test', 'pnpm run build', 'npx --no-install vitest run', 'node --test tests\\users.test.js', 'node --test testes/*.test.mjs', 'node --check src/app.js',
+    'python -m unittest', 'py -m pytest -q', 'python -c "print(1 + 1)"', 'pytest', 'tsc --noEmit', 'eslint .', 'cargo test', 'go test ./...', 'dotnet test', 'mvn -q test', 'gradlew.bat test', 'git diff HEAD~1', 'git log --oneline -5', 'type src\\app.js', 'dir /b src', 'cd src && node app.js',
+    'node app.js > nul 2>&1', 'set PORT=3000&& node app.js', 'echo "a > b"', 'npm test | findstr fail']) {
+    assert.equal(classificarComando(c).nivel, 'livre', c + ' -> ' + classificarComando(c).motivo);
+  }
+});
+test('código comum não é confundido com segredo; valor de verdade some', () => {
+  for (const c of ["const senha = document.getElementById('senha').value;", 'const token = req.headers.authorization;', 'const { password } = req.body; usuario.password = req.body.password;', 'token: localStorage.getItem(CHAVE)', 'senha = senhaDigitada;', 'api_key = os.environ["X"]', 'password: z.string().min(8)']) assert.equal(redigir(c), c);
+  for (const c of ['senha: "minha.senha.boa"', "token = 'abcdefgh1234'", 'API_KEY=abc.def.ghi', 'SECRET=naoContaPraNinguem', 'password: supersecreto', 'senha=abcd1234efgh']) assert.match(redigir(c), /\[segredo removido\]/, c);
+});
+test('só o endereço deste computador é aceito no modo pessoal', () => {
+  for (const h of ['127.0.0.1:3210', 'localhost', 'LOCALHOST:80', '[::1]:3210']) assert.ok(hostLocal(h), h);
+  for (const h of ['site.com', '127.0.0.1.site.com', 'localhost.site.com:3210', 'x@127.0.0.1', '', undefined]) assert.ok(!hostLocal(h), String(h));
 });
 test('segredos são removidos do texto', () => {
   // chaves FALSAS montadas em pedaços: o arquivo não tem nada com cara de chave (o scanner de segredos do GitHub
@@ -60,6 +84,13 @@ test('caminhos não escapam da pasta (.., absoluto, atalho)', () => {
   assert.throws(() => caminhoSeguro(raiz, '../fora.txt'), /fora da pasta/);
   assert.throws(() => caminhoSeguro(raiz, fora), /fora da pasta/);
   assert.throws(() => caminhoSeguro(raiz, '.env'), /senhas ou chaves/);
+  if (process.platform === 'win32') {
+    writeFileSync(path.join(raiz, '.env'), 'X=1');
+    assert.throws(() => caminhoSeguro(raiz, '.env::$DATA'), /não é válido|senhas ou chaves/);
+    assert.throws(() => caminhoSeguro(raiz, 'app.js:oculto'), /não é válido/);
+    const curtoEnv = spawnSync('powershell', ['-NoProfile', '-Command', `(New-Object -ComObject Scripting.FileSystemObject).GetFile('${path.join(raiz, '.env')}').ShortName`], { encoding: 'utf8' }).stdout.trim();
+    if (curtoEnv && curtoEnv !== '.env') assert.throws(() => caminhoSeguro(raiz, curtoEnv), /senhas ou chaves/); // nomes curtos podem estar desligados no disco
+  }
   let link = false;
   try { symlinkSync(fora, path.join(raiz, 'atalho'), 'junction'); link = true; } catch { /* sem permissão para criar atalho */ }
   if (link) assert.throws(() => caminhoSeguro(raiz, 'atalho/segredo.txt'), /atalho/);
