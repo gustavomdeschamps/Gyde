@@ -11,7 +11,7 @@ Atualizado a cada etapa. Se a sessão parar, "continue" retoma daqui.
   Pages ligado, revisão crítica com as 12 correções, limpeza e relatório (relatorio-da-sessao.md).
 
 - 2.11.0: correções de segurança e de perda de dados, e melhorias da interface (veja o CHANGELOG). PR #15.
-- 2.12.0: qualquer assunto, pesquisa com as fontes conferidas e OpenRouter opcional.
+- 2.12.0: qualquer assunto, pesquisa com as fontes conferidas e OpenRouter opcional. PR #16.
 
 ## Situação
 Todas as fases da sessão longa estão publicadas. Próximo passo: medir a conferência das fontes com páginas de
