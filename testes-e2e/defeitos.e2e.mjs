@@ -73,7 +73,8 @@ try {
   await tarefa(sessao, 'Corrija a função soma em soma.js');
   await tarefa(sessao, 'REVISAR-ERRO crie a nota');
   appendFileSync(path.join(proj.pasta, 'nota-revisao.txt'), 'linha escrita à mão\n');
-  await api.pedir('POST', `/api/codigo/sessoes/${sessao}/desfazer`);
+  const recusado = await api.pedir('POST', `/api/codigo/sessoes/${sessao}/desfazer`);
+  ok('Desfazer recusa o arquivo editado à mão', recusado.status === 409, `(${recusado.status})`);
   await api.pedir('POST', `/api/codigo/sessoes/${sessao}/desfazer`);
   ok('repetir o Desfazer recusado (arquivo editado à mão) não desfaz uma tarefa mais antiga', /a \+ b/.test(proj.ler('soma.js')));
 
@@ -97,5 +98,5 @@ try {
   await abrir(`#/c/${boa}`);
   ok('pergunta que ficou sem resposta oferece "Tentar de novo" depois de recarregar', await avaliar(`document.querySelectorAll('.msg.assistant').length > 0 || [...document.querySelectorAll('#thread button')].some((b) => /Tentar de novo/.test(b.textContent))`));
   ok('sem erro de JavaScript', nav.erros.length === 0, nav.erros.slice(0, 3).join(' | '));
-} finally { await nav.fechar(); await servidor.parar(); await ia.fechar(); proj.apagar(); }
+} finally { await nav.fechar(); await servidor.parar(); await ia.fechar(); await espera(800); try { proj.apagar(); } catch { /* o comando da Forja ainda segura a pasta */ } }
 process.exit(fim());
