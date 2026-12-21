@@ -93,7 +93,19 @@
   const outros = $derived(recentes.filter((r) => r.id !== sessao?.id).slice(0, 6));
 
   const relogio = setInterval(() => { if (trabalhando) agora = Date.now(); }, 1000); // o relógio do turno mostra segundos: 1 vez por segundo basta
-  onDestroy(() => clearInterval(relogio));
+  // tarefa rodando em outra aba (ou antes de recarregar): acompanha até ela terminar
+  const acompanhar = setInterval(async () => {
+    if (!sessao?.trabalhando || trabalhando || !id) return;
+    try { mostrar(await pedir(`/api/codigo/sessoes/${id}`, C.SessaoForja)); } catch { /* tenta de novo no próximo */ }
+  }, 2000);
+  onDestroy(() => { clearInterval(relogio); clearInterval(acompanhar); });
+  function mostrar(s: TSessaoForja) {
+    if (s.id !== id || trabalhando) return;
+    const lista: Item[] = [];
+    for (const ev of s.eventos) aplicar(lista, ev as Evento);
+    if (!s.trabalhando) fecharPendentes(lista, s.updated_at);
+    sessao = s; itens = lista; agora = Date.now();
+  }
 
   async function descer() { await tick(); if (rolagem) rolagem.scrollTop = rolagem.scrollHeight; }
   // quem subiu para ler um passo não é puxado de volta a cada novidade: aparece o botão "Ir para o fim"
@@ -105,11 +117,7 @@
     erro = ''; itens = [];
     if (!id) { sessao = null; return; }
     try {
-      const s = await pedir(`/api/codigo/sessoes/${id}`, C.SessaoForja);
-      const lista: Item[] = [];
-      for (const ev of s.eventos) aplicar(lista, ev as Evento);
-      fecharPendentes(lista, s.updated_at);
-      sessao = s; itens = lista;
+      mostrar(await pedir(`/api/codigo/sessoes/${id}`, C.SessaoForja));
       await descer();
       campo?.focus();
       if (pendente.__forjaPendente) { texto = pendente.__forjaPendente; pendente.__forjaPendente = null; await tick(); enviarTarefa(); }
@@ -204,7 +212,7 @@
 
   // ---------- enviar uma tarefa e acompanhar ao vivo ----------
   async function enviarTarefa() {
-    if (controle) { controle.abort(); return; } // o botão vira "parar" enquanto trabalha
+    if (controle) return;
     if (!id) { // sem projeto: guarda o pedido e abre a escolha de pasta
       const t = texto.trim(); if (!t) return;
       pendente.__forjaPendente = t; toast('Escolha a pasta do projeto para a Forja trabalhar.');
@@ -212,12 +220,15 @@
       return;
     }
     const t = texto.trim(); if (!t && !anexos.length) return;
+    const anexosEnviados = anexos;
     const lista = anexos.map(({ nome, tipo, dataUrl, texto: conteudo }) => ({ nome, tipo, dataUrl, texto: conteudo }));
     texto = ''; anexos = []; await tick(); ajustarAltura();
     controle = new AbortController(); trabalhando = true; ontrabalho(true); agora = Date.now();
+    let aceita = false;
     try {
       const res = await fetch(`/api/codigo/sessoes/${id}/tarefa`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-gyde': '1' }, body: JSON.stringify({ texto: t, anexos: lista }), signal: controle.signal });
       if (!res.ok || !res.body) throw new Error((await res.json().catch(() => ({})) as { error?: string }).error || `Erro ${res.status}`);
+      aceita = true;
       const leitor = res.body.pipeThrough(new TextDecoderStream()).getReader();
       let buf = '';
       for (;;) {
@@ -227,11 +238,11 @@
           const linha = buf.slice(0, i); buf = buf.slice(i + 2);
           if (!linha.startsWith('data: ')) continue;
           const ev = JSON.parse(linha.slice(6)) as Evento;
-          const acompanhar = distanciaDoFim() < 160 || ev.tipo === 'tarefa' || ev.tipo === 'confirmar'; // a confirmação espera a pessoa: sempre aparece
+          const pertoDoFim = distanciaDoFim() < 160 || ev.tipo === 'tarefa' || ev.tipo === 'confirmar'; // a confirmação espera a pessoa: sempre aparece
           if (ev.tipo === 'fim') { if (sessao) sessao.podeDesfazer = Boolean(ev.podeDesfazer); } else aplicar(itens, ev, true);
           if (ev.tipo === 'resultado' && ev.ok && MUDA_ARQUIVO.has(String(ev.nome))) recarregarPrevia();
           { const sinal = sinalDoEvento(ev); if (sinal) avisarCidade(sinal); } // a Cidade (se aberta) acende o prédio
-          if (acompanhar) descer(); else tick().then(medirFim);
+          if (pertoDoFim) descer(); else tick().then(medirFim);
         }
       }
     } catch (e) {
@@ -239,6 +250,7 @@
       const msg = parado ? 'Parado por você.' : mensagemDe(e);
       if (itens.some((x) => x.tipo === 'turno' && !x.fim)) aplicar(itens, { tipo: 'erro', texto: msg });
       else toast(msg);
+      if (!aceita && !texto && !anexos.length) { texto = t; anexos = anexosEnviados; await tick(); ajustarAltura(); } // a tarefa nem começou: o pedido volta para o campo
     }
     fecharPendentes(itens, Date.now());
     controle = null; trabalhando = false; ontrabalho(false); campo?.focus({ preventScroll: true });
@@ -353,7 +365,7 @@
     {/each}
   </div>{#if itens.length && longeDoFim}<button type="button" class="ir-fim" onclick={descer} aria-label="Ir para o fim da conversa">{@html ic.baixo}</button>{/if}</div>
 
-  <form class="composer forja-composer" class:dragging={arrastando} onsubmit={(e) => { e.preventDefault(); enviarTarefa(); }}
+  <form class="composer forja-composer" class:dragging={arrastando} onsubmit={(e) => { e.preventDefault(); if (controle) controle.abort(); else enviarTarefa(); }}
     ondragover={(e) => { if (!id) return; e.preventDefault(); arrastando = true; }}
     ondragleave={(e) => { if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node)) arrastando = false; }}
     ondrop={(e) => { if (!id) return; e.preventDefault(); arrastando = false; anexar([...(e.dataTransfer?.files ?? [])]); }}>
@@ -386,7 +398,8 @@
         role="combobox" aria-autocomplete="list" aria-expanded={Boolean(menuCampo)} aria-controls="forjaMenuCampo" aria-activedescendant={menuCampo ? `forjaMenuItem${ativo}` : undefined}
         onkeydown={teclaNoCampo}
         onpaste={(e) => { const fs = [...(e.clipboardData?.files ?? [])]; if (fs.length && id) { e.preventDefault(); anexar(fs); } }}></textarea>
-      <button type="submit" class="send" class:streaming={trabalhando} disabled={!trabalhando && !texto.trim() && !anexos.length} title={trabalhando ? 'Parar (Esc)' : 'Enviar (Enter)'} aria-label={trabalhando ? 'Parar' : 'Enviar'}>{@html ic.enviar}</button>
+      <button type="submit" class="send" class:streaming={trabalhando} disabled={!trabalhando && !texto.trim() && !anexos.length} title={trabalhando ? 'Parar (Esc)' : 'Enviar (Enter)'} aria-label={trabalhando ? 'Parar' : 'Enviar'}
+        onclick={(e) => { if (e.detail > 1) e.preventDefault(); }}>{@html ic.enviar}</button>
     </div>
   </form>
   {/if}

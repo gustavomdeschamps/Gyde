@@ -146,7 +146,8 @@
         {@html svgIcone('mic')}
       </button>
     {/if}
-    <button type="submit" class="send" class:streaming={chat.transmitindo} id="sendBtn" aria-label={chat.transmitindo ? 'Parar resposta' : 'Enviar'} disabled={desabilitado}>
+    <button type="submit" class="send" class:streaming={chat.transmitindo} id="sendBtn" aria-label={chat.transmitindo ? 'Parar resposta' : 'Enviar'} disabled={desabilitado}
+      onclick={(e) => { if (e.detail > 1) e.preventDefault(); }}><!-- o segundo clique de um clique duplo não pode virar "Parar" -->
       {@html svgIcone('arrow-up', undefined, 'i-send')}
       {@html svgIcone('square', undefined, 'i-stop')}
     </button>

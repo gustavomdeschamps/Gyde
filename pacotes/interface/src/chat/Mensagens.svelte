@@ -126,6 +126,9 @@
     {#if chat.temporaria}
       <article class="msg user" data-id="temp">{@render anexos(chat.temporaria.attachments)}{#if chat.temporaria.content}<div class="bubble">{chat.temporaria.content}</div>{/if}</article>
     {/if}
+    {#if !chat.transmitindo && !chat.resposta && !chat.temporaria && chat.mensagens.at(-1)?.role === 'user'}
+      <article class="msg assistant"><div class="msg-error"><span>Esta pergunta ficou sem resposta.</span><button type="button" onclick={tentarDeNovo}>Tentar de novo</button></div></article>
+    {/if}
     {#if chat.resposta}
       <article class="msg assistant">
         {#if chat.resposta.erro}

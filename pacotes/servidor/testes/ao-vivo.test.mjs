@@ -172,3 +172,12 @@ test('fechamento forçado: na abertura seguinte, os processos órfãos do Ao viv
   assert.equal(JSON.parse((await import('node:fs')).readFileSync(arq, 'utf8')).length, 0);
   antigo.fechar();
 });
+
+test('endereço com % solto não derruba o servidor do site', async () => {
+  const p = projeto({ 'index.html': '<h1>oi</h1>' });
+  const op = aoVivo.planejar(p).opcoes.find((o) => o.tipo === 'estatico');
+  const e = await aoVivo.iniciar('pct', p, op.id);
+  assert.equal((await fetch(`http://127.0.0.1:${e.porta}/100%`)).status, 400);
+  assert.equal((await fetch(`http://127.0.0.1:${e.porta}/`)).status, 200, 'continua de pé');
+  await aoVivo.parar('pct');
+});

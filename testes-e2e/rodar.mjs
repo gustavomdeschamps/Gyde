@@ -1,7 +1,7 @@
 // Roda todas as suítes de navegador (testes-e2e/*.e2e.mjs), uma de cada vez, e resume no fim.
 // Uso: npm run e2e            (todas)
 //      npm run e2e -- chat    (só as que têm "chat" no nome)
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
@@ -18,7 +18,7 @@ for (const suite of suites) {
   console.log(`\n=== ${suite}`);
   const codigo = await new Promise((ok) => {
     const p = spawn(process.execPath, [path.join(pasta, suite)], { stdio: 'inherit' });
-    const limite = setTimeout(() => { console.log('TEMPO ESGOTADO (5 min)'); p.kill(); }, 5 * 60_000);
+    const limite = setTimeout(() => { console.log('TEMPO ESGOTADO (5 min)'); if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(p.pid), '/t', '/f'], { stdio: 'ignore' }); else p.kill(); }, 5 * 60_000);
     p.on('exit', (c) => { clearTimeout(limite); ok(c ?? 1); });
   });
   resultados.push({ suite, ok: codigo === 0, segundos: Math.round((Date.now() - inicio) / 1000) });

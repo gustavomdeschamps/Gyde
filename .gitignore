@@ -8,3 +8,6 @@ pacotes/extensao-chrome/*.zip
 pacotes/interface/dist/
 dist-desktop/
 
+
+# queda do Git Bash no Windows
+*.stackdump

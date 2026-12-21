@@ -29,6 +29,7 @@ import { setupVerificacoes } from './verificacoes.ts';
 import { classificar } from './ia/classificar.ts';
 import { completar } from './motor.ts';
 import { criarProvedores } from './provedores.ts';
+import { hostLocal } from './seguranca.ts';
 import { criarUso } from './uso.ts';
 import type { Request, Response, NextFunction } from 'express';
 import type { ErroGyde, AsyncRoute } from './tipos.ts';
@@ -89,6 +90,9 @@ const imagens = criarImagens({ pasta: IMAGES_DIR });
 
 // ---------- API ----------
 const app = express();
+// Modo pessoal: só atende quem pede por 127.0.0.1 ou localhost. Sem isto, um site aberto no navegador podia apontar o
+// próprio domínio para este computador (DNS rebinding) e falar com o Gyde como se fosse a tela dele.
+if (process.env.GYDE_MODE !== 'publico') app.use((req, res, next) => (hostLocal(req.headers.host) ? next() : res.status(403).json({ error: 'Abra o Gyde por http://127.0.0.1 neste computador.' })));
 app.use(express.json({ limit: '30mb' }));
 
 const asyncRoute: AsyncRoute = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
@@ -178,7 +182,7 @@ app.use((err: ErroGyde, req: Request, res: Response, _next: NextFunction) => {
   if (status >= 500) registrarErro(err, `${req.method} ${req.path}`); // 502/503 são do provedor de IA: entram no relatório, não no console
   if (status >= 500 && status !== 502 && status !== 503) console.error(err);
   if (res.headersSent) return res.end();
-  res.status(status).json({ error: err.message || 'Erro interno.' });
+  res.status(status).json({ error: status === 413 ? 'Os anexos somam mais de 30 MB. Mande menos arquivos de cada vez.' : err.message || 'Erro interno.' });
 });
 
 // PORT=0: o sistema escolhe uma porta livre na hora (os testes usam isso, sem corrida entre "achar porta" e "escutar");

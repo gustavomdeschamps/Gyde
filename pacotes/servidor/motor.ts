@@ -36,13 +36,13 @@ export function textoDoConteudo(c: unknown): string {
   return '';
 }
 
-// Chamada sem streaming com troca automática de modelo. Devolve { texto, modelo }.
+// Chamada sem streaming com troca automática de modelo. Devolve { texto, modelo, cortado }.
 // `valida(texto)` pode recusar a resposta (ex.: JSON inválido) para tentar o próximo modelo.
 export interface PedidoCompletar {
   cadeia: string[]; messages: MensagemIA[]; max_tokens?: number; temperature?: number;
   signal?: AbortSignal; valida?: (texto: string) => boolean; registro?: Registro | undefined; tempoLimite?: number; aoTentar?: () => void; recuperarAcao?: boolean;
 }
-export async function completar(router: Router, { cadeia, messages, max_tokens = 1500, temperature = 0.2, signal, valida, registro, tempoLimite = 90_000, aoTentar, recuperarAcao }: PedidoCompletar): Promise<{ texto: string; modelo: string }> {
+export async function completar(router: Router, { cadeia, messages, max_tokens = 1500, temperature = 0.2, signal, valida, registro, tempoLimite = 90_000, aoTentar, recuperarAcao }: PedidoCompletar): Promise<{ texto: string; modelo: string; cortado: boolean }> {
   if (!cadeia.length) throw erroGyde('A IA ainda não está conectada. Abra Configurações > Conectar IA e cole uma chave grátis.', { status: 503, final: true });
   let ultimoErro = new Error('Nenhum modelo respondeu.');
   for (const model of cadeia) {
@@ -51,7 +51,7 @@ export async function completar(router: Router, { cadeia, messages, max_tokens =
       // cada tentativa tem prazo próprio: um modelo que trava passa a vez em vez de segurar o pedido para sempre
       const prazo = AbortSignal.timeout(tempoLimite);
       const r = await router('/v1/chat/completions', { method: 'POST', signal: signal ? AbortSignal.any([signal, prazo]) : prazo, registro, recuperarAcao, body: JSON.stringify({ model, messages, max_tokens, temperature }) });
-      const j = await r.json() as { usage?: import('./tipos.ts').UsoInformado; choices?: { message?: { content?: unknown; reasoning?: unknown } }[] };
+      const j = await r.json() as { usage?: import('./tipos.ts').UsoInformado; choices?: { finish_reason?: string; message?: { content?: unknown; reasoning?: unknown } }[] };
       registro?.tokens(j.usage);
       let texto = textoDoConteudo(j.choices?.[0]?.message?.content);
       // Groq com gpt-oss: às vezes a resposta em JSON fica no fim do raciocínio e o texto vem vazio. Quando quem pediu espera
@@ -63,7 +63,7 @@ export async function completar(router: Router, { cadeia, messages, max_tokens =
       }
       if (!texto.trim()) throw new Error(`${model} respondeu vazio`);
       if (valida && !valida(texto)) throw new Error(`${model} respondeu num formato inválido`);
-      return { texto, modelo: r.headers.get('x-routed-via') || model };
+      return { texto, modelo: r.headers.get('x-routed-via') || model, cortado: j.choices?.[0]?.finish_reason === 'length' };
     } catch (e) {
       const err = comoErro(e);
       if (signal?.aborted || err.name === 'AbortError' || err.final || err.status === 429) throw err; // offline ou limite: outro modelo não resolve

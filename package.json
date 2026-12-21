@@ -129,6 +129,7 @@
   },
   "overrides": {
     "deepmerge": "$deepmerge",
+    "svelte": "~5.57.3",
     "@electron/universal": {
       "minimatch": "^11.0.9",
       "dir-compare": {
@@ -136,7 +137,11 @@
       }
     },
     "app-builder-lib": {
-      "minimatch": "^11.0.9"
+      "minimatch": "^11.0.9",
+      "semver": "^7.8.6"
+    },
+    "electron-updater": {
+      "semver": "^7.8.6"
     }
   }
 }

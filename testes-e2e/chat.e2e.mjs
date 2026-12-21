@@ -207,6 +207,17 @@ try {
     ok('depois do voto, revela as duas versões e mostra o placar', await esperar(`/Guia de estilo atual/.test(document.querySelector('dialog.comparar').textContent) && /Guia de estilo anterior/.test(document.querySelector('dialog.comparar').textContent) && /Seus votos até agora/.test(document.querySelector('.comparar-placar')?.textContent || '')`, 3000));
     await avaliar(`document.querySelector('dialog.comparar').close()`);
   }
+  // a IA cai no meio de uma edição: a pergunta e a resposta antigas continuam (por último: a queda marca os modelos como fora do ar)
+  await nav.ir(`${servidor.base}/?r=9#/`, 2500);
+  await digitar('Pergunta que fica');
+  await avaliar(`document.querySelector('#composer').requestSubmit()`);
+  const conversa = `[...document.querySelectorAll('.msg.user .bubble, .msg.assistant .md')].map((m) => m.textContent).join('|')`;
+  await esperar(`!${transmitindo} && /Resposta de teste/.test(document.querySelector('.msg.assistant .md')?.textContent || '')`);
+  const antesDaQueda = await avaliar(conversa);
+  await avaliar(`document.querySelector('.msg.user [title="Editar"]').click()`);
+  await esperar(`document.querySelector('.edit-box textarea')`, 2000);
+  await avaliar(`(()=>{ const t = document.querySelector('.edit-box textarea'); t.value = 'QUEDA-DA-IA'; t.dispatchEvent(new Event('input', { bubbles: true })); [...document.querySelectorAll('.edit-box button')].find((b) => b.textContent === 'Enviar').click(); return 1; })()`);
+  ok('edição com a IA fora do ar: a conversa volta como estava, com o aviso', await esperar(`!${transmitindo} && ${conversa}.startsWith(${JSON.stringify(antesDaQueda)}) && /fora do ar|Tentar de novo/.test(document.querySelector('#messages, main').textContent)`), antesDaQueda.slice(0, 80));
   ok('sem erro de JavaScript', nav.erros.length === 0, nav.erros.slice(0, 3).join(' | '));
   ok('sem resposta fora do contrato', !servidor.foraDoContrato(), servidor.foraDoContrato() ?? '');
 } finally { await nav.fechar(); await servidor.parar(); await ia.fechar(); }

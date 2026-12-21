@@ -163,8 +163,12 @@ export async function provedorFalso() {
     const pergunta = textoDe(mensagens.filter((m) => m.role === 'user').at(-1)?.content).trim();
     // o Gyde rodou o código da resposta, deu erro e pediu a correção: devolve a versão que roda
     if (!corpo.stream && /^Rodei o código/.test(pergunta)) return json(200, { model: MODELO, usage, choices: [{ message: { role: 'assistant', content: ['Assim:', '```js', 'function media(l) { return l.length ? l.reduce((a, b) => a + b, 0) / l.length : 0; }', 'console.log(media([]));', '```'].join('\n') } }] });
+    // TITULO-LENTO: o título da conversa demora (a resposta já chegou)
+    if (!corpo.stream && /TITULO-LENTO/.test(pergunta)) await espera(6000);
     if (!corpo.stream) return json(200, { model: MODELO, usage, choices: [{ message: { role: 'assistant', content: 'Conversa de teste' } }] });
 
+    // QUEDA-DA-IA: nenhum modelo responde (a conversa não pode perder o que já tinha)
+    if (/QUEDA-DA-IA/.test(pergunta)) return json(500, { error: { message: 'fora do ar' } });
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' });
     const enviar = (o) => res.write(`data: ${JSON.stringify(o)}\n\n`);
     // CODIGO-QUEBRADO: a resposta traz código JavaScript que dá erro ao rodar (o Gyde confere e pede a correção)

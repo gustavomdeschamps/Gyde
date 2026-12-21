@@ -124,3 +124,11 @@ Cada decisão importante, com o motivo. As mais recentes ficam no fim.
     - as ruas não entendiam `./x.js` apontando para `x.ts` nem os atalhos `@/`, `~/` e `$lib/`.
     O que a revisão olhou e não achou problema: permissões dos votos, apagar-pasta, desfazer por arquivo, menções com @,
     quebra de laço, licenças e o gerador de GIF.
+26. **2.11.0: revisão com uma equipe de agentes (dezembro de 2026).** O revisor achou 15 defeitos; 14 viraram teste e o
+    dos arquivos de mais de 2 MB (pergunta antes) foi conferido só na leitura. Decisões:
+    - comandos da Forja: lista do que pode, e não do que é perigoso. Perguntar uma vez a mais custa menos que apagar;
+    - Desfazer guarda como cada arquivo ficou logo depois da mudança, e não no fim da tarefa. Efeito colateral aceito: se
+      um comando que não seja de formatar mudar o arquivo depois da Forja, o Desfazer deixa o arquivo como está e avisa;
+    - Svelte fica em 5.57.x: a 5.63 marca como antiga a sintaxe que a interface usa inteira (70 avisos). Trocar tudo é
+      uma tarefa própria;
+    - `plist` e `tar` do electron-builder: as versões corrigidas mudaram de formato e quebram a ferramenta. Não vão no app.

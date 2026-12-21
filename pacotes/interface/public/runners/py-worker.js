@@ -6,6 +6,7 @@ const ready = loadPyodide({ indexURL: PYODIDE_URL }).then((py) => {
   self.postMessage({ type: 'ready' });
   return py;
 });
+ready.catch(() => self.postMessage({ type: 'falhou' })); // sem internet no meio da carga: a tela avisa
 
 function deepEqual(a, b) {
   if (typeof a === 'number' && typeof b === 'number') return Math.abs(a - b) < 1e-9;

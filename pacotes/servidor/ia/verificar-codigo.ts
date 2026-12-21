@@ -6,7 +6,7 @@
 //     sem criar processos nem workers) e memória limitada;
 //   - dentro dele, o código roda num contexto vm VAZIO: não existem require, import, process, fetch, rede, timers nem
 //     nada do Node; só a linguagem e um console que guarda o texto. Só texto sai de lá (nenhum objeto do Node entra);
-//   - tempo limite de 3 s no vm e 5 s no processo; saída limitada a 100 KB (passou disso: "não verificado");
+//   - tempo limite de 3 s no vm (laço infinito) e 15 s no processo (computador ocupado: "não verificado", nunca erro); saída limitada a 100 KB (passou disso: "não verificado");
 //   - no app de desktop o servidor roda dentro do Electron: o processo usa o Node do Electron (ELECTRON_RUN_AS_NODE).
 //     Uma prova na primeira vez confere que ele de fato executa; se não executar, a verificação fica desligada
 //     (nunca diz "rodei" sem ter rodado).
@@ -75,7 +75,7 @@ function resumoDoErro(saida: string): string {
 }
 
 type Resultado = { ok: boolean; erro: string; saida: string } | null;
-function rodar(codigo: string, tempo = 5000): Promise<Resultado> {
+function rodar(codigo: string, tempo = 15_000): Promise<Resultado> {
   return new Promise((ok) => {
     const env: Record<string, string> = { PATH: process.env.PATH ?? '', SystemRoot: process.env.SystemRoot ?? '' };
     if (process.versions.electron) env.ELECTRON_RUN_AS_NODE = '1'; // no app de desktop, o "Node" é o Gyde.exe
@@ -84,7 +84,7 @@ function rodar(codigo: string, tempo = 5000): Promise<Resultado> {
     catch { ok(null); return; }
     let err = '', out = '', acabou = false, grande = false;
     const fim = (r: Resultado) => { if (!acabou) { acabou = true; clearTimeout(relogio); ok(r); } };
-    const relogio = setTimeout(() => { p.kill(); fim({ ok: false, erro: 'o código não terminou em 3 segundos (laço infinito ou espera)', saida: '' }); }, tempo);
+    const relogio = setTimeout(() => { p.kill(); fim(null); }, tempo); // o laço infinito quem corta é o vm; aqui foi o processo que não andou
     // saída limitada: passou do limite, para tudo e fica "não verificado" (código certo pode imprimir muito)
     const juntar = (qual: 'out' | 'err') => (d: Buffer) => {
       try {
@@ -112,9 +112,12 @@ function rodar(codigo: string, tempo = 5000): Promise<Resultado> {
 
 // prova na primeira vez: o processo executa mesmo? (no app de desktop, sem isso o Gyde.exe abriria como app e
 // "terminaria sem erro" sem ter rodado nada)
-let funciona: Promise<boolean> | null = null;
+let funciona: Promise<boolean> | null = null, semResposta = 0;
 export function verificacaoDisponivel(): Promise<boolean> {
-  funciona ??= rodar('console.log(6 * 7);\nconsole.log("ok");').then((r) => Boolean(r?.ok && r.saida === '42\nok'));
+  funciona ??= rodar('console.log(6 * 7);\nconsole.log("ok");').then((r) => {
+    if (!r && ++semResposta < 3) funciona = null; // computador ocupado na hora da prova: tenta de novo na próxima resposta
+    return Boolean(r?.ok && r.saida === '42\nok');
+  });
   return funciona;
 }
 
