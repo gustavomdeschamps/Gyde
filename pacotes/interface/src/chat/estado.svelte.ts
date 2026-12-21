@@ -209,8 +209,9 @@ export async function enviar({ mode = 'new', messageId, content, attachments }: 
     if (!content.trim() && !attachments.length) return;
     chat.texto = ''; chat.pendentes = [];
   }
-  // tira do estado local o que o servidor também vai apagar
-  if (mode === 'regenerate' || mode === 'edit') {
+  // tira da tela o que a resposta nova vai substituir; o servidor só apaga quando ela existe, então se der erro tudo volta
+  const antes = mode === 'regenerate' || mode === 'edit' ? chat.mensagens : null;
+  if (antes) {
     const i = chat.mensagens.findIndex((m) => m.id === messageId);
     if (i !== -1) chat.mensagens = chat.mensagens.slice(0, i);
   }
@@ -281,6 +282,7 @@ export async function enviar({ mode = 'new', messageId, content, attachments }: 
       chat.transmitindo = false; controle = null;
       if (atual()) await abrirConversa(chat.convId!, { manterRolagem: true });
     } else if (chat.resposta && atual()) {
+      if (antes) { chat.mensagens = antes; chat.temporaria = null; }
       chat.resposta.erro = mensagemDe(e); chat.rolar++;
     }
   } finally {
@@ -290,11 +292,13 @@ export async function enviar({ mode = 'new', messageId, content, attachments }: 
   }
 }
 
-// "Tentar de novo" depois de um erro: se a pergunta já foi salva, pede só uma resposta nova; senão, reenvia tudo
+// "Tentar de novo" depois de um erro: se a pergunta já foi salva, pede só uma resposta nova; senão (ou se era uma edição ou
+// "Gerar de novo", que deixam a conversa como estava), reenvia tudo
 export function tentarDeNovo() {
   const envio = chat.resposta?.envio;
   chat.resposta = null;
-  if (chat.mensagens.at(-1)?.role === 'user') enviar({ mode: 'retry' });
+  const troca = envio?.mode === 'edit' || envio?.mode === 'regenerate';
+  if (!troca && chat.mensagens.at(-1)?.role === 'user') enviar({ mode: 'retry' });
   else if (envio) { chat.temporaria = null; enviar({ mode: envio.mode, messageId: envio.messageId, content: envio.content, attachments: envio.attachments }); }
 }
 
