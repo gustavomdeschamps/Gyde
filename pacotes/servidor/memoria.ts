@@ -68,8 +68,8 @@ export function setupMemoria(app: Express, db: Db, { router, getSetting, setSett
           max_tokens: 400,
           messages: [
             { role: 'system', content: [
-              'Você extrai fatos DURADOUROS sobre o usuário de uma conversa com um tutor de programação.',
-              'Guarde só o que será útil em conversas futuras: projetos em andamento, objetivos, curso/escola, linguagens que usa,',
+              'Você extrai fatos DURADOUROS sobre o usuário de uma conversa com o Gyde, uma IA para qualquer assunto.',
+              'Guarde só o que será útil em conversas futuras: projetos em andamento, objetivos, curso/escola, trabalho, interesses, ferramentas que usa,',
               'preferências de explicação, dificuldades recorrentes e coisas que ele pediu explicitamente para lembrar.',
               'NÃO guarde: perguntas pontuais, código, senhas, chaves, dados sensíveis (saúde, documentos, endereço) nem fatos já conhecidos.',
               'Escreva cada fato em português, em terceira pessoa, curto (até 120 caracteres). No máximo 3 fatos.',

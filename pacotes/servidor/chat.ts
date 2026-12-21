@@ -6,7 +6,7 @@ import type { AsyncRoute, Db, ErroGyde, MensagemIA, Router, Usuario } from './ti
 import { consulta, comoErro } from './tipos.ts';
 import { cadeiaDe, CADEIAS, completar, textoDoConteudo } from './motor.ts';
 import { redigir } from './seguranca.ts';
-import { classificar } from './ia/classificar.ts';
+import { classificar, SOFTWARE } from './ia/classificar.ts';
 import { selecionarHistorico, tamanhoDe, type Anexo } from './ia/contexto.ts';
 import { PROMPT_RESUMO, sistemaDoChat } from './ia/prompts.ts';
 import { limparResposta } from './ia/filtro.ts';
@@ -78,9 +78,9 @@ export function setupChat(app: Express, db: Db, { router, uso, imagens, asyncRou
   const now = () => (lastTs = Math.max(Date.now(), lastTs + 1));
 
   // Partes da memória do Gyde que valem para todo modelo desta conversa.
-  function extrasDoSistema(user: Usuario, activeSkills: SkillAtiva[], nota: string): string[] {
+  function extrasDoSistema(user: Usuario, activeSkills: SkillAtiva[], nota: string, programacao: boolean): string[] {
     const extras: string[] = [];
-    const profile = profileSummary(user);
+    const profile = profileSummary(user, programacao);
     const about = getSetting(user.id, 'about_user');
     const style = getSetting(user.id, 'response_style');
     if (profile) extras.push(`Perfil do usuário:\n${profile}`);
@@ -114,7 +114,7 @@ export function setupChat(app: Express, db: Db, { router, uso, imagens, asyncRou
       const { texto } = await completar(router, {
         cadeia: comReserva(reserva), max_tokens: 24, tempoLimite: 20_000,
         messages: [
-          { role: 'system', content: 'Dê um título de 2 a 6 palavras, em português, que diga o assunto concreto desta conversa (o erro, a linguagem, o conceito). Exemplos bons: "Erro de índice em Python", "Centralizar div com CSS", "Recursão para iniciantes". Ruins: "Dúvida de programação", "Ajuda com código", "Pergunta". Responda só com o título, sem aspas nem ponto final.' },
+          { role: 'system', content: 'Dê um título de 2 a 6 palavras, em português, que diga o assunto concreto desta conversa (o lugar, o tema, o erro, o conceito). Exemplos bons: "Roteiro de cinco dias em Salvador", "Diferença entre MEI e ME", "Erro de índice em Python". Ruins: "Dúvida", "Ajuda com código", "Pergunta". Responda só com o título, sem aspas nem ponto final.' },
           { role: 'user', content: firstUserText.slice(0, 2000) },
         ],
       });
@@ -306,7 +306,9 @@ export function setupChat(app: Express, db: Db, { router, uso, imagens, asyncRou
         // agente especializado: só quando o pedido precisa (regras, sem chamada a mais) e sem skill do mesmo assunto ativa
         const agente = activeSkills.length || comImagem ? null : escolherAgente(ultima.content, classificacao);
         if (agente) send({ type: 'agente', agente: { id: agente.id, nome: agente.nome, fazendo: agente.fazendo } });
-        const extras = [...extrasDoSistema(req.user, activeSkills, selecao.nota), ...(agente ? [textoDoAgente(agente)] : [])];
+        // "não entendi" no meio de uma conversa de código ainda é sobre código: valem as últimas perguntas
+        const programacao = history.filter((m) => m.role === 'user').slice(-3).some((m) => SOFTWARE.has(classificar(m.content).tarefa));
+        const extras = [...extrasDoSistema(req.user, activeSkills, selecao.nota, programacao), ...(agente ? [textoDoAgente(agente)] : [])];
         const mensagens: MensagemIA[] = [{ role: 'system', content: sistemaDoChat({ tarefa: classificacao.tarefa, extras }) }, ...selecao.mensagens];
         const prefs = preferenciasIA(req.user.id);
         const plano = await orquestrador.planejar(classificacao, {
@@ -327,7 +329,7 @@ export function setupChat(app: Express, db: Db, { router, uso, imagens, asyncRou
         if (answer && !controller.signal.aborted) {
           const conferida = await conferirResposta({
             texto: answer, mensagens, router, cadeia: plano.principal, signal: controller.signal,
-            verificar: !respostaCortada(answer) && ['codigo', 'sql', 'frontend', 'backend'].includes(classificacao.tarefa),
+            verificar: !respostaCortada(answer) && SOFTWARE.has(classificacao.tarefa),
             aoStatus: (texto) => send({ type: 'status', text: texto }),
           });
           if (conferida.texto !== answer) { answer = conferida.texto; send({ type: 'substituir', text: answer }); }

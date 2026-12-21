@@ -135,7 +135,7 @@ export async function provedorFalso() {
       return json(200, { model: MODELO, usage, choices: [{ message: { role: 'assistant', content: JSON.stringify(resposta) } }] });
     }
     // revisor interno: REVISAR-ERRO aponta um problema da primeira vez; o resto está certo
-    if (/revisor técnico independente/.test(textoDe(mensagens[0]?.content))) {
+    if (/revisor independente/.test(textoDe(mensagens[0]?.content))) {
       const pedido = textoDe(mensagens.at(-1)?.content);
       const achou = /REVISAR-ERRO/.test(pedido) && !revisoes.has('feita');
       if (achou) revisoes.add('feita');

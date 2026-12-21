@@ -105,6 +105,22 @@ test('classifica os tipos de pedido sem chamar IA', () => {
   assert.equal(classificar(`Log do sistema:\n${'linha status=500 ms=10\n'.repeat(200)}`).tarefa, 'analise', 'material colado');
 });
 
+test('assunto que não é programação não vira pedido de código (nem com palavras parecidas)', () => {
+  const gerais = ['qual a função do fígado no corpo humano e por que ele se regenera?', 'monte um programa de treino para quem está começando a correr', 'o que é classe social segundo Marx e Weber, com exemplos?',
+    'quero uma rota de viagem de carro de Curitiba até Gramado com paradas', 'como limpar a tela do celular sem riscar?', 'me explique a vida de Dom Pedro II em detalhes', 'qual a diferença entre MEI e microempresa?',
+    'quais são os direitos de um servidor público em licença médica?', 'o que diz o código de defesa do consumidor sobre troca de produto?', 'como funciona um consórcio de imóveis?', 'me ajude a planejar uma festa de 15 anos para 80 pessoas',
+    'quero emagrecer com saúde sem parar de comer pão', 'compare geladeira inverter com geladeira comum para uma casa de quatro pessoas', 'monte um cardápio da semana barato para uma família', 'como trocar o botão de uma calça jeans?',
+    'explique velocidade angular com um exemplo do dia a dia', 'escolha um filme para ver com crianças pequenas e adultos juntos', 'como estudar para o enem trabalhando o dia todo?', 'me explique a lei da oferta e da procura',
+    'faça um programa de estudos para passar em um concurso em seis meses', 'por que o céu fica vermelho quando o sol se põe no horizonte?', 'como construir uma horta em um apartamento pequeno?', 'quero montar uma apresentação sobre energia solar para a escola',
+    'como fazer uma consulta no banco sobre financiamento de carro?', 'crie um jogo de perguntas para uma festa de família', 'como cuidar de uma suculenta que está com as folhas moles?', 'como faço um laço de fita para presente?',
+    'o clima está variável esta semana, que roupa levo para passar três dias em São Paulo?', 'me fale sobre a ilha de Java na Indonésia'];
+  for (const t of gerais) assert.equal(classificar(t).tarefa, 'geral', t);
+  const outros = [['escreva uma carta de apresentação para uma vaga de vendedor', 'escrita'], ['qual é a altura do monte Everest?', 'objetiva'], ['quem escreveu Dom Casmurro?', 'objetiva'], ['qual foi o erro médico no caso que virou lei?', 'objetiva'], ['calcule quanto rende mil reais a 1% ao mês em um ano', 'raciocinio'], ['não entendi', 'conversa']];
+  for (const [t, esperado] of outros) assert.equal(classificar(t).tarefa, esperado, t);
+  const codigo = ['meu código não funciona', 'escreva uma função que inverte uma lista', 'crie um script que renomeia arquivos', 'faça um programa que calcula a média', 'quero criar um site para a minha loja', 'o que é uma classe abstrata?', 'tem um bug aqui', 'erro na linha 12', 'faz um app de lista de tarefas para mim', 'como declarar uma variável em Java?', 'explique recursão com um exemplo'];
+  for (const t of codigo) assert.ok(['codigo', 'frontend', 'backend'].includes(classificar(t).tarefa), t + ' -> ' + classificar(t).tarefa);
+});
+
 test('complexidade e sinais: tamanho, requisitos, sistema inteiro, importância e dúvida', () => {
   assert.equal(classificar('oi').complexidade, 1);
   assert.equal(classificar('crie um sistema completo de biblioteca em python com login').complexidade, 3);
@@ -124,6 +140,8 @@ test('decisão: pedido simples nunca usa vários modelos; colaboração só quan
   assert.equal(d(CLASSE('codigo', { importante: true }), { modo: 'rapido' }), 'direta');
   assert.equal(d(CLASSE('codigo'), { modo: 'capricho' }), 'revisada');
   assert.equal(d(CLASSE('raciocinio'), { modo: 'capricho' }), 'comparada');
+  assert.equal(d(CLASSE('geral')), 'direta', 'equilibrado: assunto geral comum vai com um modelo');
+  assert.equal(d(CLASSE('geral'), { modo: 'capricho' }), 'comparada', 'capricho junta dois modelos também fora de programação');
   assert.equal(d(CLASSE('backend', { complexidade: 3 }), { modo: 'capricho', especialistas: true }), 'especialistas');
   assert.equal(d(CLASSE('backend', { complexidade: 3 }), { modo: 'capricho' }), 'revisada', 'especialistas vêm desligados: não mostraram ganho');
   assert.equal(d(CLASSE('codigo', { importante: true }), { offline: true }), 'direta', 'offline tem um modelo só');
@@ -268,7 +286,7 @@ test('chamada de ferramenta escrita no texto (<tool_call>) vira ação da Forja,
   assert.equal(acoesDoTexto('**O que fiz** Corrigi o arquivo.'), null);
 });
 
-const REVISOR = /revisor técnico independente/;
+const REVISOR = /revisor independente/;
 const sistema = (c) => String(c.messages[0].content);
 
 test('B (revisão): revisor acha o problema e a resposta final é reescrita pelo autor, sem citar a revisão na tela', async () => {

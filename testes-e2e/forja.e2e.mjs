@@ -157,7 +157,7 @@ try {
   ok('outro modelo lê as mudanças e a tela mostra o que ele apontou', await esperar(`/apontou 1 ponto/.test([...document.querySelectorAll('.forja-revisao')].pop()?.textContent || '')`, 30_000));
   ok('a Forja termina o turno depois da revisão', await esperar(`document.querySelector('#agenteView .send').getAttribute('aria-label') !== 'Parar'`, 30_000));
   {
-    const revisao = ia.pedidos.findLast((p) => /revisor técnico independente/.test(JSON.stringify(p.mensagens[0])));
+    const revisao = ia.pedidos.findLast((p) => /revisor independente/.test(JSON.stringify(p.mensagens[0])));
     const autor = ia.pedidos.filter((p) => /Você é a Forja/.test(JSON.stringify(p.mensagens[0]))).at(-1);
     ok('o revisor lê as mudanças e não recebe ferramentas', /primeira versão/.test(JSON.stringify(revisao?.mensagens)) && !/Você é a Forja/.test(JSON.stringify(revisao?.mensagens)));
     ok('quem corrige recebe o que o revisor apontou', /falta tratar lista vazia/.test(JSON.stringify(autor?.mensagens)));
