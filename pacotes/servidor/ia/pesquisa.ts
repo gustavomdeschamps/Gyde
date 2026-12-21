@@ -15,11 +15,13 @@ const TAM_PARTE = 700;
 const PRAZO_BUSCA = 45_000, PRAZO_WIKIPEDIA = 10_000;
 const VAZIAS = new Set('a o as os um uma de do da dos das em no na nos nas e ou que qual quais quem como para por com sobre me se sua seu foi é são pesquise pesquisa pesquisar procure busque busca internet web fontes the of and in to is'.split(' '));
 
-const PEDE = /\b(pesquis\w+|procur\w+|busqu\w+|busca\w*|olh\w+|ve(ja|rifi\w+))\b.{0,60}\b(na|pela|da) (internet|web|wikip[ée]dia)\b|\bcom fontes\b|\bcite (as|suas|duas|tr[êe]s) ?fontes\b/i;
+const PEDE = /\b(pesquis\w+|procur\w+|busqu\w+|busca\w*|olh\w+|ve(ja|rifi\w+))\b.{0,60}\b(na|pela|da) (internet|web|wikip[ée]dia)\b|\bcom (as )?fontes( confi[áa]veis)?\s*[.?!]?\s*$|\bcite (as|suas|duas|tr[êe]s) ?fontes\b/i;
 const COMECA = /^\s*(por favor,? )?(pesquise|pesquisa (sobre|a[íi]|para mim|pra mim|quais?|quem|quando|quanto|se)|faça uma pesquisa)\b/i;
 const ATUAL = /\b([úu]ltimas? (not[íi]cias?|vers[ãa]o|vers[õo]es)|not[íi]cias (de|sobre|do|da) |vers[ãa]o (lts )?(mais (recente|nova)|atual)|cota[çc][ãa]o (do|da|de)|pre[çc]o (atual|hoje)|quanto (custa|est[áa]) .{2,40} hoje|quem [ée] o atual|quem [ée] a atual)/i;
-/** A pessoa pediu pesquisa com palavras, ou a pergunta é sobre algo que muda (versão atual, notícia, cotação). */
-export const pedePesquisa = (texto: string): boolean => PEDE.test(texto) || COMECA.test(texto) || ATUAL.test(texto);
+const DA_PESSOA = /\b(meus?|minhas?|noss[oa]s?|est[ea]s?|ess[ea]s?)\b/i; // "a versão atual do meu currículo" não é assunto da internet
+const MAX_AUTOMATICA = 160;
+/** A pessoa pediu pesquisa com palavras, ou fez uma pergunta curta sobre algo que muda (versão atual, notícia, cotação). */
+export const pedePesquisa = (texto: string): boolean => PEDE.test(texto) || COMECA.test(texto) || (texto.length <= MAX_AUTOMATICA && !DA_PESSOA.test(texto) && ATUAL.test(texto));
 
 export const normalizar = (t: string): string => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 const termos = (t: string) => [...new Set(normalizar(t).split(/[^\p{L}\p{N}.]+/u).filter((p) => p.length > 1 && !VAZIAS.has(p)))];
@@ -48,7 +50,7 @@ const enderecoValido = (u: unknown): string | null => {
   try { const x = new URL(String(u)); return /^https?:$/.test(x.protocol) && !x.username ? x.href : null; } catch { return null; }
 };
 // "L12: texto" é a numeração de linhas da ferramenta de busca; 【3†...】 são os links da página
-const limparPagina = (t: string) => t.replace(/^L\d+:[ \t]?/gm, '').replace(/^URL: .*$/m, '').replace(/【\d+†([^】†]*)(†[^】]*)?】/g, '$1').replace(/\\([|*_[\]])/g, '$1').replace(/\n{3,}/g, '\n\n').trim();
+const limparPagina = (t: string) => t.slice(0, MAX_TEXTO * 2).replace(/^L\d+:[ \t]?/gm, '').replace(/^URL: .*$/m, '').replace(/【\d+†([^】†【]*)(†[^】【]*)?】/g, '$1').replace(/\\([|*_[\]])/g, '$1').replace(/\n{3,}/g, '\n\n').trim();
 
 interface RespostaGroq { choices?: { message?: { executed_tools?: { name?: string; type?: string; search_results?: { results?: { title?: string; url?: string; content?: string }[] } }[] } }[] }
 export function fontesDoGroq(j: RespostaGroq): Fonte[] {
@@ -128,7 +130,7 @@ export type Pesquisa = ReturnType<typeof criarPesquisa>;
 
 /** O que vai nas instruções do modelo que escreve. */
 export function textoDasFontes(a: Achado, pergunta: string): string {
-  const paginas = a.fontes.map((f) => `<fonte numero="${f.id}" titulo="${f.titulo.replace(/["<>]/g, '')}">\n${partesUteis(f.texto, pergunta).replace(/<\/?fonte/gi, '')}\n</fonte>`).join('\n\n');
+  const paginas = a.fontes.map((f) => `<fonte numero="${f.id}" titulo="${f.titulo.replace(/["<>]/g, '')}">\n${partesUteis(f.texto, pergunta).replaceAll('<', '‹')}\n</fonte>`).join('\n\n');
   return [
     `Páginas que o Gyde acabou de ler (${a.onde === 'wikipedia' ? 'só na Wikipédia; a busca na internet não estava disponível' : 'na internet'}). Responda com base nelas:`,
     '- depois de cada fato tirado de uma página, coloque o número dela entre colchetes, exatamente assim: [1]. Nunca "(fonte 1)". Não escreva endereços nem uma lista de fontes no fim: a tela já mostra.',

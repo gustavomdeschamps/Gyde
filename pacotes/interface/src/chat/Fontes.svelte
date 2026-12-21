@@ -20,7 +20,7 @@
   <ol class="fontes-lista">
     {#each pesquisa.fontes as f (f.id)}<li><span class="cita">{f.id}</span><a href={f.url} target="_blank" rel="noopener noreferrer">{f.titulo}</a> <small>{dominio(f.url)}</small></li>{/each}
   </ol>
-  {#if pesquisa.conferidaPor}
+  {#if pesquisa.afirmacoes.length}
     <details class="conferencia" open={resto > 0}>
       <summary>{@html icone(resto ? 'triangle-alert' : 'circle-check')}<span>{confirmadas} de {pesquisa.afirmacoes.length} {pesquisa.afirmacoes.length === 1 ? 'afirmação confirmada' : 'afirmações confirmadas'} pelas fontes</span></summary>
       <ul>
@@ -32,7 +32,7 @@
           </li>
         {/each}
       </ul>
-      <p class="fontes-nota">Quem conferiu foi outro modelo ({nomeModelo(pesquisa.conferidaPor)}), comparando cada afirmação com o trecho da página. A conferência não diz se a página está certa, e também pode errar.</p>
+      <p class="fontes-nota">{#if pesquisa.conferidaPor}Quem conferiu foi outro modelo ({nomeModelo(pesquisa.conferidaPor)}), comparando cada afirmação com o trecho da página. A conferência não diz se a página está certa, e também pode errar.{:else}O Gyde não achou estas afirmações nas páginas que leu. Isso não quer dizer que estejam erradas, mas confira antes de usar.{/if}</p>
     </details>
   {:else}
     <p class="fontes-nota">Não deu para conferir as afirmações com um segundo modelo desta vez. Abra as páginas antes de confiar.</p>

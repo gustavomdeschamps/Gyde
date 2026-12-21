@@ -14,11 +14,12 @@ Seis páginas inventadas, 36 frases, uma rodada com os modelos grátis da NVIDIA
 
 | Frase | Total | Confirma | Não confirma | Sem fonte | Não listada |
 |---|---|---|---|---|---|
-| Certa | 16 | 12 | 0 | 0 | 4 |
-| Errada (número, data, nome ou sentido trocado) | 14 | 0 | 10 | 0 | 4 |
-| Que a página não traz | 6 | 0 | 0 | 4 | 2 |
+| Certa | 16 | 14 | 0 | 0 | 2 |
+| Errada (número, data, nome ou sentido trocado) | 14 | 0 | 12 | 0 | 2 |
+| Que a página não traz | 6 | 0 | 0 | 5 | 1 |
 
-Nenhuma das 20 frases erradas ou sem base ganhou "a fonte confirma". Mas 10 das 36 não apareceram no quadro: ele mostra
+Nenhuma das 20 frases erradas ou sem base ganhou "a fonte confirma". Mas 5 das 36 não apareceram no quadro (10 na
+rodada anterior às correções da revisão): ele mostra
 as afirmações principais (no máximo 8), não todas. Amostra pequena, com páginas curtas e claras; páginas longas de verdade
 são mais difíceis.
 

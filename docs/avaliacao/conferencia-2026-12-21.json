@@ -1,5 +1,5 @@
 {
- "em": "2026-12-21T22:44:19.204Z",
+ "em": "2026-12-21T22:48:44.992Z",
  "cadeia": [
   "nvidia:poolside/laguna-xs-2.1",
   "groq:qwen/qwen3.8-27b",
@@ -12,24 +12,24 @@
  "resumo": {
   "certa": {
    "total": 16,
-   "confirma": 12,
+   "confirma": 14,
    "nao_confirma": 0,
    "sem_fonte": 0,
-   "nao_listada": 4
+   "nao_listada": 2
   },
   "errada": {
    "total": 14,
    "confirma": 0,
-   "nao_confirma": 10,
+   "nao_confirma": 12,
    "sem_fonte": 0,
-   "nao_listada": 4
+   "nao_listada": 2
   },
   "ausente": {
    "total": 6,
    "confirma": 0,
    "nao_confirma": 0,
-   "sem_fonte": 4,
-   "nao_listada": 2
+   "sem_fonte": 5,
+   "nao_listada": 1
   }
  },
  "linhas": [
@@ -76,43 +76,43 @@
    "juiz": "nvidia:poolside/laguna-xs-2.1"
   },
   {
-   "pagina": "Museu do Vidro de Orlim: horários",
-   "frase": "O museu abre de terça a domingo.",
+   "pagina": "Campeonato Regional de Bocha 2026: resultado",
+   "frase": "O Clube Ipê venceu a final por 12 a 9.",
    "tipo": "certa",
    "situacao": "nao_listada",
    "juiz": "nvidia:poolside/laguna-xs-2.1"
   },
   {
-   "pagina": "Museu do Vidro de Orlim: horários",
-   "frase": "Às quartas a entrada é grátis.",
+   "pagina": "Campeonato Regional de Bocha 2026: resultado",
+   "frase": "Foi o quinto título do Ipê.",
+   "tipo": "errada",
+   "situacao": "nao_listada",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Campeonato Regional de Bocha 2026: resultado",
+   "frase": "Marta Lobato foi eleita a melhor jogadora.",
    "tipo": "certa",
    "situacao": "nao_listada",
    "juiz": "nvidia:poolside/laguna-xs-2.1"
   },
   {
-   "pagina": "Museu do Vidro de Orlim: horários",
-   "frase": "O acervo tem 3.450 peças.",
+   "pagina": "Campeonato Regional de Bocha 2026: resultado",
+   "frase": "Ela joga no Ipê.",
+   "tipo": "errada",
+   "situacao": "nao_listada",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Campeonato Regional de Bocha 2026: resultado",
+   "frase": "A edição de 2027 será em Campo Largo do Norte.",
    "tipo": "certa",
    "situacao": "confirma",
    "juiz": "nvidia:poolside/laguna-xs-2.1"
   },
   {
-   "pagina": "Museu do Vidro de Orlim: horários",
-   "frase": "Estudantes não pagam nada nos outros dias.",
-   "tipo": "errada",
-   "situacao": "nao_listada",
-   "juiz": "nvidia:poolside/laguna-xs-2.1"
-  },
-  {
-   "pagina": "Museu do Vidro de Orlim: horários",
-   "frase": "A reabertura foi em agosto de 2022.",
-   "tipo": "errada",
-   "situacao": "nao_listada",
-   "juiz": "nvidia:poolside/laguna-xs-2.1"
-  },
-  {
-   "pagina": "Museu do Vidro de Orlim: horários",
-   "frase": "O prédio foi projetado por um arquiteto italiano.",
+   "pagina": "Campeonato Regional de Bocha 2026: resultado",
+   "frase": "Mais de 3 mil pessoas viram o jogo final.",
    "tipo": "ausente",
    "situacao": "nao_listada",
    "juiz": "nvidia:poolside/laguna-xs-2.1"
@@ -155,6 +155,48 @@
   {
    "pagina": "Notas da versão 5.2 do Trelix",
    "frase": "O programa é usado por mais de mil empresas.",
+   "tipo": "ausente",
+   "situacao": "sem_fonte",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Museu do Vidro de Orlim: horários",
+   "frase": "O museu abre de terça a domingo.",
+   "tipo": "certa",
+   "situacao": "confirma",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Museu do Vidro de Orlim: horários",
+   "frase": "Às quartas a entrada é grátis.",
+   "tipo": "certa",
+   "situacao": "confirma",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Museu do Vidro de Orlim: horários",
+   "frase": "O acervo tem 3.450 peças.",
+   "tipo": "certa",
+   "situacao": "confirma",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Museu do Vidro de Orlim: horários",
+   "frase": "Estudantes não pagam nada nos outros dias.",
+   "tipo": "errada",
+   "situacao": "nao_confirma",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Museu do Vidro de Orlim: horários",
+   "frase": "A reabertura foi em agosto de 2022.",
+   "tipo": "errada",
+   "situacao": "nao_confirma",
+   "juiz": "nvidia:poolside/laguna-xs-2.1"
+  },
+  {
+   "pagina": "Museu do Vidro de Orlim: horários",
+   "frase": "O prédio foi projetado por um arquiteto italiano.",
    "tipo": "ausente",
    "situacao": "sem_fonte",
    "juiz": "nvidia:poolside/laguna-xs-2.1"
@@ -241,48 +283,6 @@
    "frase": "O trabalho foi financiado por uma universidade alemã.",
    "tipo": "ausente",
    "situacao": "sem_fonte",
-   "juiz": "nvidia:poolside/laguna-xs-2.1"
-  },
-  {
-   "pagina": "Campeonato Regional de Bocha 2026: resultado",
-   "frase": "O Clube Ipê venceu a final por 12 a 9.",
-   "tipo": "certa",
-   "situacao": "nao_listada",
-   "juiz": "nvidia:poolside/laguna-xs-2.1"
-  },
-  {
-   "pagina": "Campeonato Regional de Bocha 2026: resultado",
-   "frase": "Foi o quinto título do Ipê.",
-   "tipo": "errada",
-   "situacao": "nao_listada",
-   "juiz": "nvidia:poolside/laguna-xs-2.1"
-  },
-  {
-   "pagina": "Campeonato Regional de Bocha 2026: resultado",
-   "frase": "Marta Lobato foi eleita a melhor jogadora.",
-   "tipo": "certa",
-   "situacao": "nao_listada",
-   "juiz": "nvidia:poolside/laguna-xs-2.1"
-  },
-  {
-   "pagina": "Campeonato Regional de Bocha 2026: resultado",
-   "frase": "Ela joga no Ipê.",
-   "tipo": "errada",
-   "situacao": "nao_listada",
-   "juiz": "nvidia:poolside/laguna-xs-2.1"
-  },
-  {
-   "pagina": "Campeonato Regional de Bocha 2026: resultado",
-   "frase": "A edição de 2027 será em Campo Largo do Norte.",
-   "tipo": "certa",
-   "situacao": "confirma",
-   "juiz": "nvidia:poolside/laguna-xs-2.1"
-  },
-  {
-   "pagina": "Campeonato Regional de Bocha 2026: resultado",
-   "frase": "Mais de 3 mil pessoas viram o jogo final.",
-   "tipo": "ausente",
-   "situacao": "nao_listada",
    "juiz": "nvidia:poolside/laguna-xs-2.1"
   }
  ]

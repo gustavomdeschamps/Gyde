@@ -2,7 +2,7 @@
   <img src="docs/imagens/banner.jpg" alt="Gyde" width="100%">
 </p>
 
-<h3 align="center">A IA grátis, em português, que mostra de onde tirou cada resposta.</h3>
+<h3 align="center">A IA grátis, em português, que pesquisa e mostra o que a fonte confirma.</h3>
 
 <p align="center">
   Pergunte sobre qualquer assunto e veja o que a fonte confirma · agente que constrói sozinho no seu projeto · o projeto
@@ -37,7 +37,7 @@
 ## Por que o Gyde existe
 
 Uma IA responde com a mesma segurança quando acerta e quando erra, e quem pergunta não tem como saber. Numa pesquisa, o
-**Gyde** mostra as páginas que leu e diz, afirmação por afirmação, se **a fonte confirma**, **não confirma** ou se ficou
+**Gyde** mostra as páginas que leu e diz, nas afirmações principais, se **a fonte confirma**, **não confirma** ou se ficou
 **sem fonte**.
 
 Ele nasceu para quem está aprendendo a programar, e isso continua: em vez de só entregar o código pronto, ele **mostra onde está o erro, explica o porquê e só depois corrige**,
@@ -60,11 +60,12 @@ página usada e mostra um quadro embaixo da resposta:
 O trecho mostrado precisa existir na página (isso é conferido por programa, não pela IA), e quem julga se ele basta é um
 modelo diferente do que escreveu. O quadro traz as afirmações principais, não todas. A conferência é feita por IA e
 **também pode errar**: para algo importante, abra a fonte. Num teste com 36 frases sobre páginas inventadas, nenhuma das
-20 erradas ou sem base foi confirmada, e 10 das 36 não entraram no quadro
+20 erradas ou sem base foi confirmada, e 5 das 36 não entraram no quadro
 ([medição](docs/avaliacao/README.md#conferência-das-fontes-21122026)). Sem um segundo modelo disponível, aparecem só as páginas, sem julgamento.
 
 A pesquisa na internet usa a chave grátis do **Groq**. Sem ela, ou quando o limite dela acaba, o Gyde pesquisa só na
-Wikipédia e avisa. No modo "Só offline" não há pesquisa: nada sai do computador.
+Wikipédia e avisa. Ele também pesquisa sozinho em perguntas curtas sobre o que muda (versão atual, notícia, cotação). Vão
+para a busca a sua pergunta e as duas anteriores da conversa, sem as chaves e senhas que o Gyde reconhece. No modo "Só offline" não há pesquisa: nada sai do computador.
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/pesquisa-escuro.jpg"><img src="docs/imagens/pesquisa.jpg" alt="Resposta do Gyde sobre a população de Curitiba, com as páginas do IBGE e as afirmações conferidas" width="88%"></picture></p>
 

@@ -315,7 +315,7 @@ export function setupChat(app: Express, db: Db, { router, uso, imagens, asyncRou
         const programacao = history.filter((m) => m.role === 'user').slice(-3).some((m) => SOFTWARE.has(classificar(m.content).tarefa));
         const extras = [...extrasDoSistema(req.user, activeSkills, selecao.nota, programacao), ...(agente ? [textoDoAgente(agente)] : [])];
         let achado: Achado | null = null;
-        if (ultima.content.trim() && !comImagem && (querPesquisa || (!programacao && pedePesquisa(ultima.content)))) {
+        if (ultima.content.trim() && !comImagem && (querPesquisa || pedePesquisa(ultima.content))) {
           if (!pesquisa.permitida()) extras.push(PESQUISA_DESLIGADA);
           else {
             send({ type: 'status', text: 'Pesquisando na internet…' });
