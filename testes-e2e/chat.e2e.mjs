@@ -177,6 +177,16 @@ try {
     await (await api.pedir('POST', `/api/conversations/${conv.id}/messages`, { mode: 'new', content: 'esse outro bug é importante, corrija meu código python que vai para produção', attachments: [], model: 'gyde-1', kind: 'chat' })).text();
     ok('rápido: nem pedido importante chama um segundo modelo', !ia.pedidos.slice(meio2).some((p) => /revisor independente/.test(JSON.stringify(p.mensagens[0]))));
   }
+  // Gyde 1 Pro: outro modelo confere, e a pessoa vê o nome dele
+  {
+    await avaliar(`(()=>{ const s = document.querySelector('#model'); s.value = 'gyde-1-pro'; s.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()`);
+    const antes = await avaliar(`document.querySelectorAll('.msg.assistant').length`);
+    await digitar('Explique em detalhes como funciona a recursão em javascript e quando usar');
+    await avaliar(`document.querySelector('#input').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))`);
+    const texto = `[...document.querySelectorAll('.msg.assistant')].at(-1)?.textContent ?? ''`;
+    ok('no Pro aparece o nome do modelo que conferiu', await esperar(`document.querySelectorAll('.msg.assistant').length > ${antes} && /conferida por (?!um 2º)[a-z]/.test(${texto})`, 15000), (await avaliar(texto)).slice(-160));
+  }
+
   // Fase 1: o Gyde roda o código da resposta antes de entregar; deu erro, pede a correção e avisa em uma linha
   {
     await api.pedir('PUT', '/api/ia/preferencias', { modo: 'equilibrado' });

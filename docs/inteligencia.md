@@ -65,7 +65,7 @@ modo escolhido. Modelo que respondeu e errou todas as vezes numa categoria sai d
 Falha num papel de apoio nunca derruba a resposta: a pessoa recebe o melhor que existir até ali. A colaboração inteira tem
 prazo de 150 s; se estourar antes de mostrar algo, um modelo só responde.
 
-**Sem falsa colaboração:** o selo "conferida por um 2º modelo" só aparece se outro modelo real revisou. Dois apelidos que
+**Sem falsa colaboração:** o selo "conferida por" (com o nome do modelo) só aparece se outro modelo real revisou. Dois apelidos que
 caem no mesmo modelo não contam.
 
 **Por que um modelo só é o padrão:** as medições não mostraram ganho da colaboração nestas tarefas, e ela custa cerca de 3

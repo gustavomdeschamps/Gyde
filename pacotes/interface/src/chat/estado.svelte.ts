@@ -285,8 +285,10 @@ export async function enviar({ mode = 'new', messageId, content, attachments }: 
           const consumo = ev.consumo as Consumo | undefined;
           if (consumo) { // modelo que respondeu de verdade e tokens, como o provedor informou
             registrarUltima(consumo);
-            const orq = ev.orquestracao as { estrategia: string; revisada: boolean } | null | undefined;
-            const selo = !orq?.revisada ? '' : orq.estrategia === 'comparada' ? 'comparada entre 2 modelos' : 'conferida por um 2º modelo';
+            const orq = ev.orquestracao as { estrategia: string; revisada: boolean; modelos: string[] } | null | undefined;
+            // quem mais participou, pelo nome: a pessoa vê quais modelos se juntaram
+            const outros = [...new Set(orq?.modelos.map(nomeModelo))].filter((n) => n && n !== nomeModelo(consumo.modelo)).join(' e ') || 'um 2º modelo';
+            const selo = !orq?.revisada ? '' : orq.estrategia === 'comparada' ? `junta respostas com ${outros}` : orq.estrategia === 'especialistas' ? `análise e conferência: ${outros}` : `conferida por ${outros}`;
             const partes = [nomeModelo(consumo.modelo), consumo.tokens?.total != null ? `${numero(consumo.tokens.total)} tokens` : '', selo, consumo.provedor === 'offline' ? 'modelo local, sem internet' : ''].filter(Boolean);
             if (partes.length) chat.metaExtra[m.id] = partes.join(' · ');
             // troca automática para o modelo local muda a qualidade: avisa em vez de trocar em silêncio
