@@ -44,7 +44,7 @@
       {:else}
         <dl class="config-dl">
           {#if lim}<div><dt>Pedidos por minuto no FreeLLMAPI</dt><dd>{numero(lim.restante)} de {numero(lim.total)} livres{lim.renovaEm ? ` · renova às ${horaCurta(lim.renovaEm)}` : ''}<span class="uso-barra" role="img" aria-label="{pctLivre}% livres"><i style="width:{pctLivre}%"></i></span></dd></div>{/if}
-          <div><dt>NVIDIA, Google e Groq</dt><dd>Cada um tem um limite grátis próprio, que eles podem mudar e não informam aqui. Quando um modelo chega ao limite, o Gyde troca de modelo sozinho.</dd></div>
+          <div><dt>NVIDIA, Google, Groq e OpenRouter</dt><dd>Cada um tem um limite grátis próprio, que eles podem mudar e não informam aqui. Quando um modelo chega ao limite, o Gyde troca de modelo sozinho.</dd></div>
           {#if d.mes}
             <div><dt>No mês, na conta do FreeLLMAPI</dt><dd>{numero(d.mes.pedidos)} pedidos · {numero(d.mes.tokens)} tokens<small class="uso-sub">Conta tudo que usa a chave do FreeLLMAPI (não só o Gyde). Zera em {dataHora(d.mes.renovaEm)}.</small></dd></div>
             <div><dt>Limite mensal</dt><dd>{comLimite.length ? comLimite.map((k) => `${k.provedor}: ${k.limitePedidos ? `${numero(k.limitePedidos)} pedidos` : `${numero(k.limiteTokens)} tokens`}`).join(' · ') : 'Limite não informado (nenhum definido no FreeLLMAPI)'}</dd></div>

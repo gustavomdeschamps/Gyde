@@ -16,9 +16,9 @@ try {
   await nav.entrar(servidor.base, conta);
   await nav.ir(`${servidor.base}/?r=1#/`, 2500);
 
-  ok('saudação com o primeiro nome', await esperar(`document.querySelector('#greeting')?.textContent === 'Bora programar, Clara?'`));
-  ok('quatro sugestões e botão Enviar desligado', await avaliar(`document.querySelectorAll('#suggestions button').length === 4 && document.querySelector('#sendBtn').disabled`));
-  await avaliar(`document.querySelectorAll('#suggestions button')[2].click()`);
+  ok('saudação com o primeiro nome', await esperar(`document.querySelector('#greeting')?.textContent === 'O que vamos fazer, Clara?'`));
+  ok('cinco sugestões e botão Enviar desligado', await avaliar(`document.querySelectorAll('#suggestions button').length === 5 && document.querySelector('#sendBtn').disabled`));
+  await avaliar(`document.querySelectorAll('#suggestions button')[4].click()`);
   ok('sugestão preenche o campo e liga o Enviar', await esperar(`/lógica de programação/.test(document.querySelector('#input').value) && !document.querySelector('#sendBtn').disabled`, 2000));
   ok('seletor de modelo só com as opções do Gyde', await avaliar(`document.querySelector('#model').value === 'gyde-1' && [...document.querySelectorAll('#model option')].every((o) => /^gyde-/.test(o.value)) && document.querySelectorAll('#model option').length >= 2`), String(await avaliar(`[...document.querySelectorAll('#model option')].map((o) => o.value).join(',')`)));
 
@@ -150,7 +150,7 @@ try {
     const antes = ia.pedidos.length;
     const conv = await (await api.pedir('POST', '/api/conversations', {})).json();
     const sse = await (await api.pedir('POST', `/api/conversations/${conv.id}/messages`, { mode: 'new', content: 'corrija este bug no meu código python', attachments: [], model: 'gyde-1', kind: 'chat' })).text();
-    ok('modo padrão: pergunta de código usa uma chamada de resposta', ia.pedidos.slice(antes).filter((p) => p.stream).length === 1 && !ia.pedidos.slice(antes).some((p) => /revisor técnico/.test(JSON.stringify(p.mensagens[0]))));
+    ok('modo padrão: pergunta de código usa uma chamada de resposta', ia.pedidos.slice(antes).filter((p) => p.stream).length === 1 && !ia.pedidos.slice(antes).some((p) => /revisor independente/.test(JSON.stringify(p.mensagens[0]))));
     ok('modo padrão: a resposta conta a estratégia usada', /"estrategia":"direta"/.test(sse));
     const pref = await (await api.pedir('PUT', '/api/ia/preferencias', { modo: 'capricho' })).json();
     ok('preferência de modo salva', pref.modo === 'capricho' && pref.especialistas === false);
@@ -158,7 +158,7 @@ try {
     const meio = ia.pedidos.length;
     const sse2 = await (await api.pedir('POST', `/api/conversations/${conv.id}/messages`, { mode: 'new', content: 'corrija este outro bug no meu código python', attachments: [], model: 'gyde-1', kind: 'chat' })).text();
     const novos = ia.pedidos.slice(meio);
-    ok('capricho: um segundo modelo revisa', novos.some((p) => /revisor técnico/.test(JSON.stringify(p.mensagens[0]))) && /"estrategia":"revisada"/.test(sse2) && /"revisada":true/.test(sse2));
+    ok('capricho: um segundo modelo revisa', novos.some((p) => /revisor independente/.test(JSON.stringify(p.mensagens[0]))) && /"estrategia":"revisada"/.test(sse2) && /"revisada":true/.test(sse2));
     ok('capricho: a pessoa acompanha o que está acontecendo', /Conferindo com outro modelo/.test(sse2));
     await nav.ir(`${servidor.base}/?r=10#/c/${conv.id}`, 2000);
     const dados = await (await api.pedir('GET', '/api/ia/modelos')).json();
@@ -175,7 +175,7 @@ try {
     await avaliar(`document.querySelector('dialog.config').close()`);
     const meio2 = ia.pedidos.length;
     await (await api.pedir('POST', `/api/conversations/${conv.id}/messages`, { mode: 'new', content: 'esse outro bug é importante, corrija meu código python que vai para produção', attachments: [], model: 'gyde-1', kind: 'chat' })).text();
-    ok('rápido: nem pedido importante chama um segundo modelo', !ia.pedidos.slice(meio2).some((p) => /revisor técnico/.test(JSON.stringify(p.mensagens[0]))));
+    ok('rápido: nem pedido importante chama um segundo modelo', !ia.pedidos.slice(meio2).some((p) => /revisor independente/.test(JSON.stringify(p.mensagens[0]))));
   }
   // Fase 1: o Gyde roda o código da resposta antes de entregar; deu erro, pede a correção e avisa em uma linha
   {

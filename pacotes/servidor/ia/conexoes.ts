@@ -1,4 +1,4 @@
-// Conectar IA: chaves dos provedores grátis (NVIDIA, Google, Groq), direto, sem o FreeLLMAPI.
+// Conectar IA: chaves dos provedores grátis (NVIDIA, Google, Groq, OpenRouter), direto, sem o FreeLLMAPI.
 // - Testar chave faz uma chamada de verdade, de 1 token: a lista de modelos da NVIDIA abre até sem chave, então ela não prova nada.
 // - A chave vai para o .env deste computador e nunca volta para a tela.
 // - O roteador usa a lista de modelos AO VIVO de cada provedor: modelo que sumiu sai da fila sozinho.
@@ -30,7 +30,7 @@ export function criarConexoes({ medicoes, buscar = fetch }: { medicoes: Medicoes
       const r = await buscar(`${urlDe(p)}/models`, { headers: { Authorization: `Bearer ${chave}` }, signal: AbortSignal.timeout(10_000) });
       if (!r.ok) return null;
       const j = await r.json() as { data?: { id: string }[] };
-      return (j.data ?? []).map((m) => m.id.replace(/^models\//, ''));
+      return (j.data ?? []).map((m) => m.id.replace(/^models\//, '')).filter((m) => !p.soModelos || p.soModelos.test(m));
     } catch { return null; }
   }
 

@@ -144,11 +144,21 @@ export async function provedorFalso() {
       return json(200, { model: MODELO, usage, choices: [{ message: { role: 'assistant', content: JSON.stringify(resposta) } }] });
     }
     // revisor interno: REVISAR-ERRO aponta um problema da primeira vez; o resto está certo
-    if (/revisor técnico independente/.test(textoDe(mensagens[0]?.content))) {
+    if (/revisor independente/.test(textoDe(mensagens[0]?.content))) {
       const pedido = textoDe(mensagens.at(-1)?.content);
       const achou = /REVISAR-ERRO/.test(pedido) && !revisoes.has('feita');
       if (achou) revisoes.add('feita');
       return json(200, { model: MODELO, usage, choices: [{ message: { role: 'assistant', content: JSON.stringify({ problemas: achou ? [{ gravidade: 'alta', onde: 'soma', erro: 'falta tratar lista vazia', correcao: 'devolva 0' }] : [] }) } }] });
+    }
+    // conferência das fontes: liga as frases aos trechos e julga (a data está errada de propósito, e uma citação é inventada)
+    if (/^Você liga cada frase/.test(textoDe(mensagens[0]?.content))) {
+      const TRECHOS = [[/320 km/, 'O rio Azul tem 320 km de extensão'], [/1700/, 'mapeado pela primeira vez em 1874'], [/40 espécies/, 'são quarenta espécies catalogadas no rio']];
+      const frases = [...textoDe(mensagens.at(-1).content).split('FRASES DA RESPOSTA:')[1].matchAll(/^(\d+)\. (.+)$/gm)];
+      const itens = frases.map(([, n, frase]) => { const t = TRECHOS.find(([re]) => re.test(frase)); return t ? { n: Number(n), tipo: 'informacao', fonte: 1, trecho: t[1] } : { n: Number(n), tipo: 'outro', trecho: '' }; });
+      return json(200, { model: MODELO, usage, choices: [{ message: { role: 'assistant', content: JSON.stringify({ itens }) } }] });
+    }
+    if (/^Você confere se trechos/.test(textoDe(mensagens[0]?.content))) {
+      return json(200, { model: MODELO, usage, choices: [{ message: { role: 'assistant', content: JSON.stringify({ itens: [{ n: 1, veredito: 'confirma' }, { n: 2, veredito: 'contradiz' }] }) } }] });
     }
     // plano de uma tarefa grande (antes de a Forja mexer em qualquer coisa)
     if (/^Você planeja uma tarefa/.test(textoDe(mensagens[0]?.content))) {
@@ -172,7 +182,7 @@ export async function provedorFalso() {
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' });
     const enviar = (o) => res.write(`data: ${JSON.stringify(o)}\n\n`);
     // CODIGO-QUEBRADO: a resposta traz código JavaScript que dá erro ao rodar (o Gyde confere e pede a correção)
-    const pedacos = /CODIGO-QUEBRADO/.test(pergunta) ? ['Assim:\n```js\nfunction media(l) { return l.reduce((a, b) => a + b) / l.length; }\n', 'console.log(media([]));\n```'] : /LONGA/.test(pergunta)
+    const pedacos = /RIO-AZUL/.test(pergunta) ? ['O rio Azul tem 320 km [1]. Foi mapeado em 1700 [1]. ', 'Tem 40 espécies de peixe. Código: `v[1]`. ![mapa](https://rastreio.exemplo/pixel.png) <img class="cru" src="https://rastreio.exemplo/cru.png"><style>@import url(https://rastreio.exemplo/a.css);</style>'] : /CODIGO-QUEBRADO/.test(pergunta) ? ['Assim:\n```js\nfunction media(l) { return l.reduce((a, b) => a + b) / l.length; }\n', 'console.log(media([]));\n```'] : /LONGA/.test(pergunta)
       ? Array.from({ length: 300 }, (_, i) => `${i + 1}. Linha comprida de teste para dar tempo de parar.\n`)
       : ['Resposta ', 'de teste: ', pergunta.slice(0, 200)];
     let fechou = false;

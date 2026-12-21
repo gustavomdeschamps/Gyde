@@ -6,9 +6,11 @@ import type { AsyncRoute, Db, ErroGyde, MensagemIA, Router, Usuario } from './ti
 import { consulta, comoErro } from './tipos.ts';
 import { cadeiaDe, CADEIAS, completar, textoDoConteudo } from './motor.ts';
 import { redigir } from './seguranca.ts';
-import { classificar } from './ia/classificar.ts';
+import { classificar, SOFTWARE } from './ia/classificar.ts';
 import { selecionarHistorico, tamanhoDe, type Anexo } from './ia/contexto.ts';
 import { PROMPT_RESUMO, sistemaDoChat } from './ia/prompts.ts';
+import { pedePesquisa, PESQUISA_DESLIGADA, SEM_PESQUISA, textoDasFontes, type Achado, type Pesquisa } from './ia/pesquisa.ts';
+import { conferirFontes, type PesquisaDaResposta } from './ia/conferir-fontes.ts';
 import { limparResposta } from './ia/filtro.ts';
 import { conferirResposta } from './ia/conferir-resposta.ts';
 import { respostaCortada, type Orquestrador } from './ia/orquestrador.ts';
@@ -25,8 +27,8 @@ import { registrarErro } from './diagnostico.ts';
 
 // Formatos guardados no banco
 interface Conversa { id: string; user_id: string | null; title: string; model: string; pinned: number; created_at: number; updated_at: number; resumo: string; resumo_ate: number }
-interface LinhaMensagem { id: string; conversation_id: string; role: 'user' | 'assistant'; content: string; attachments: string; model: string | null; created_at: number }
-type Mensagem = Omit<LinhaMensagem, 'attachments'> & { attachments: Anexo[] };
+interface LinhaMensagem { id: string; conversation_id: string; role: 'user' | 'assistant'; content: string; attachments: string; model: string | null; created_at: number; pesquisa: string | null }
+type Mensagem = Omit<LinhaMensagem, 'attachments' | 'pesquisa'> & { attachments: Anexo[]; pesquisa?: PesquisaDaResposta | null };
 // Resposta de chat do provedor (formato OpenAI), sem streaming
 interface RespostaChat { choices?: { message?: { content?: unknown } }[] }
 
@@ -45,12 +47,12 @@ export const limparAnexos = (lista: unknown): Anexo[] => (Array.isArray(lista) ?
 
 interface Opcoes {
   router: Router; uso: Uso; imagens: Imagens; asyncRoute: AsyncRoute; preferencias: Preferencias;
-  orquestrador: Orquestrador; preferenciasIA: (userId: string) => PreferenciasIA;
+  orquestrador: Orquestrador; pesquisa: Pesquisa; preferenciasIA: (userId: string) => PreferenciasIA;
   skills: { activeFor: (userId: string, texto: string) => { ativas: SkillAtiva[]; sugestao: SkillListada | null } };
   memoria: { promptFor: (userId: string) => string; learnFrom: (user: Usuario, historico: Mensagem[], resposta: string) => unknown };
 }
 
-export function setupChat(app: Express, db: Db, { router, uso, imagens, asyncRoute, preferencias, skills, memoria, orquestrador, preferenciasIA }: Opcoes) {
+export function setupChat(app: Express, db: Db, { router, uso, imagens, asyncRoute, preferencias, skills, memoria, orquestrador, preferenciasIA, pesquisa }: Opcoes) {
   // Modelo direto (sem "raciocínio em voz alta") para tarefas internas: títulos e prompts de imagem.
   const UTIL_MODEL = process.env.UTIL_MODEL || 'mistral-code';
   const { getSetting } = preferencias;
@@ -67,20 +69,20 @@ export function setupChat(app: Express, db: Db, { router, uso, imagens, asyncRou
     deleteConv: db.prepare('DELETE FROM conversations WHERE id = ? AND user_id = ?'),
     getMessages: consulta<LinhaMensagem>(db, 'SELECT * FROM messages WHERE conversation_id = ? ORDER BY created_at, rowid'),
     getMessage: consulta<LinhaMensagem>(db, 'SELECT * FROM messages WHERE id = ? AND conversation_id = ?'),
-    insertMessage: db.prepare(`INSERT INTO messages (id, conversation_id, role, content, attachments, model, created_at)
-                               VALUES (?, ?, ?, ?, ?, ?, ?)`),
+    insertMessage: db.prepare(`INSERT INTO messages (id, conversation_id, role, content, attachments, model, created_at, pesquisa)
+                               VALUES (?, ?, ?, ?, ?, ?, ?, ?)`),
     deleteFrom: db.prepare('DELETE FROM messages WHERE conversation_id = ? AND (created_at > ? OR (created_at = ? AND rowid >= ?))'),
     rowidOf: consulta<{ r: number; created_at: number }>(db, 'SELECT rowid AS r, created_at FROM messages WHERE id = ? AND conversation_id = ?'),
   };
-  const parseMessage = (m: LinhaMensagem): Mensagem => ({ ...m, attachments: JSON.parse(m.attachments) as Anexo[] });
+  const parseMessage = (m: LinhaMensagem): Mensagem => ({ ...m, attachments: JSON.parse(m.attachments) as Anexo[], pesquisa: m.pesquisa ? JSON.parse(m.pesquisa) as PesquisaDaResposta : null });
   // created_at precisa ser estritamente crescente dentro de uma conversa.
   let lastTs = 0;
   const now = () => (lastTs = Math.max(Date.now(), lastTs + 1));
 
   // Partes da memória do Gyde que valem para todo modelo desta conversa.
-  function extrasDoSistema(user: Usuario, activeSkills: SkillAtiva[], nota: string): string[] {
+  function extrasDoSistema(user: Usuario, activeSkills: SkillAtiva[], nota: string, programacao: boolean): string[] {
     const extras: string[] = [];
-    const profile = profileSummary(user);
+    const profile = profileSummary(user, programacao);
     const about = getSetting(user.id, 'about_user');
     const style = getSetting(user.id, 'response_style');
     if (profile) extras.push(`Perfil do usuário:\n${profile}`);
@@ -114,7 +116,7 @@ export function setupChat(app: Express, db: Db, { router, uso, imagens, asyncRou
       const { texto } = await completar(router, {
         cadeia: comReserva(reserva), max_tokens: 24, tempoLimite: 20_000,
         messages: [
-          { role: 'system', content: 'Dê um título de 2 a 6 palavras, em português, que diga o assunto concreto desta conversa (o erro, a linguagem, o conceito). Exemplos bons: "Erro de índice em Python", "Centralizar div com CSS", "Recursão para iniciantes". Ruins: "Dúvida de programação", "Ajuda com código", "Pergunta". Responda só com o título, sem aspas nem ponto final.' },
+          { role: 'system', content: 'Dê um título de 2 a 6 palavras, em português, que diga o assunto concreto desta conversa (o lugar, o tema, o erro, o conceito). Exemplos bons: "Roteiro de cinco dias em Salvador", "Diferença entre MEI e ME", "Erro de índice em Python". Ruins: "Dúvida", "Ajuda com código", "Pergunta". Responda só com o título, sem aspas nem ponto final.' },
           { role: 'user', content: firstUserText.slice(0, 2000) },
         ],
       });
@@ -209,7 +211,7 @@ export function setupChat(app: Express, db: Db, { router, uso, imagens, asyncRou
 
   /**
    * Envia uma mensagem e devolve a resposta em streaming (Server-Sent Events).
-   * body: { content, attachments, model, mode: 'new' | 'regenerate' | 'edit' | 'retry', messageId, kind: 'chat' | 'image' }
+   * body: { content, attachments, model, mode: 'new' | 'regenerate' | 'edit' | 'retry', messageId, kind: 'chat' | 'image', pesquisar: boolean }
    */
   // Parar: quem corta é o servidor. Ele grava o que já foi escrito e manda o "done" pela conexão que já está aberta, então
   // a tela recebe a resposta parcial junto com o fim (sem precisar recarregar e sem corrida com a gravação).
@@ -235,6 +237,8 @@ export function setupChat(app: Express, db: Db, { router, uso, imagens, asyncRou
     let isImage = req.body?.kind === 'image';
     // "Gerar de novo" numa imagem gera outra imagem.
     if (mode === 'regenerate' && messageId) isImage ||= /^!\[/.test(q.getMessage.get(messageId, conv.id)?.content || '');
+    // e numa resposta com pesquisa, pesquisa de novo
+    const querPesquisa = req.body?.pesquisar === true || (mode === 'regenerate' && Boolean(messageId && q.getMessage.get(messageId, conv.id)?.pesquisa));
     // conversas antigas (ou pedidos de fora) com um modelo avulso passam a usar o Gyde 1: a escolha do modelo é do roteador
     const pedido = String(model || conv.model || DEFAULT_MODEL).replace(/^bugo-/, 'gyde-');
     const chosenModel = GYDE_MODELS[pedido] ? pedido : DEFAULT_MODEL;
@@ -249,7 +253,7 @@ export function setupChat(app: Express, db: Db, { router, uso, imagens, asyncRou
       if (i === -1) return res.status(400).json({ error: 'Mensagem de referência inválida.' });
       history = history.slice(0, i);
     }
-    const gravarPergunta = (m: { id: string; content: string; created_at: number }) => q.insertMessage.run(m.id, conv.id, 'user', m.content, JSON.stringify(attachments), null, m.created_at);
+    const gravarPergunta = (m: { id: string; content: string; created_at: number }) => q.insertMessage.run(m.id, conv.id, 'user', m.content, JSON.stringify(attachments), null, m.created_at, null);
     let userMessage: { id: string; role: 'user'; content: string; attachments: Anexo[]; created_at: number } | null = null;
     if (mode === 'new' || mode === 'edit') {
       if (!String(content).trim() && attachments.length === 0) return res.status(400).json({ error: 'Mensagem vazia.' });
@@ -281,6 +285,7 @@ export function setupChat(app: Express, db: Db, { router, uso, imagens, asyncRou
     let servedModel = chosenModel;
     let consumo: Awaited<ReturnType<Orquestrador['executar']>>['consumo'] = null; // informados pelo provedor
     let orquestracao: { estrategia: string; revisada: boolean; mudou: boolean; chamadas: number; modelos: string[] } | null = null;
+    let conferencia: PesquisaDaResposta | null = null;
     let failure: ErroGyde | null = null;
     let cortadas = 0;
     let cadeiaDaResposta: string[] = []; // reserva para o título e o resumo quando os modelos utilitários não estão disponíveis
@@ -306,7 +311,19 @@ export function setupChat(app: Express, db: Db, { router, uso, imagens, asyncRou
         // agente especializado: só quando o pedido precisa (regras, sem chamada a mais) e sem skill do mesmo assunto ativa
         const agente = activeSkills.length || comImagem ? null : escolherAgente(ultima.content, classificacao);
         if (agente) send({ type: 'agente', agente: { id: agente.id, nome: agente.nome, fazendo: agente.fazendo } });
-        const extras = [...extrasDoSistema(req.user, activeSkills, selecao.nota), ...(agente ? [textoDoAgente(agente)] : [])];
+        // "não entendi" no meio de uma conversa de código ainda é sobre código: valem as últimas perguntas
+        const programacao = history.filter((m) => m.role === 'user').slice(-3).some((m) => SOFTWARE.has(classificar(m.content).tarefa));
+        const extras = [...extrasDoSistema(req.user, activeSkills, selecao.nota, programacao), ...(agente ? [textoDoAgente(agente)] : [])];
+        let achado: Achado | null = null;
+        if (ultima.content.trim() && !comImagem && (querPesquisa || pedePesquisa(ultima.content))) {
+          if (!pesquisa.permitida()) extras.push(PESQUISA_DESLIGADA);
+          else {
+            send({ type: 'status', text: 'Pesquisando na internet…' });
+            achado = await pesquisa.pesquisar(ultima.content, controller.signal, history.slice(0, -1).filter((m) => m.role === 'user').slice(-2).map((m) => m.content));
+            extras.push(achado ? textoDasFontes(achado, ultima.content) : SEM_PESQUISA);
+            send({ type: 'status', text: achado ? `Lendo ${achado.fontes.length === 1 ? 'uma página' : `${achado.fontes.length} páginas`}…` : 'A pesquisa não funcionou agora. Respondendo sem ela…' });
+          }
+        }
         const mensagens: MensagemIA[] = [{ role: 'system', content: sistemaDoChat({ tarefa: classificacao.tarefa, extras }) }, ...selecao.mensagens];
         const prefs = preferenciasIA(req.user.id);
         const plano = await orquestrador.planejar(classificacao, {
@@ -327,12 +344,17 @@ export function setupChat(app: Express, db: Db, { router, uso, imagens, asyncRou
         if (answer && !controller.signal.aborted) {
           const conferida = await conferirResposta({
             texto: answer, mensagens, router, cadeia: plano.principal, signal: controller.signal,
-            verificar: !respostaCortada(answer) && ['codigo', 'sql', 'frontend', 'backend'].includes(classificacao.tarefa),
+            verificar: !respostaCortada(answer) && SOFTWARE.has(classificacao.tarefa),
             aoStatus: (texto) => send({ type: 'status', text: texto }),
           });
           if (conferida.texto !== answer) { answer = conferida.texto; send({ type: 'substituir', text: answer }); }
         }
         consumo = r.consumo;
+        if (achado && answer && !controller.signal.aborted) {
+          send({ type: 'status', text: 'Conferindo as fontes com outro modelo…' });
+          const cadeia = await orquestrador.cadeiaDeConferencia({ autor: r.modelo, desligados: prefs.desligados, tamanho: 25_000 });
+          conferencia = await conferirFontes({ resposta: answer, achado, pergunta: ultima.content, router, cadeia, autor: r.modelo, signal: controller.signal });
+        } else if (achado && answer) conferencia = { onde: achado.onde, fontes: achado.fontes.map(({ id, titulo, url }) => ({ id, titulo, url })), afirmacoes: [], conferidaPor: null, faltaram: 0 };
         orquestracao = { estrategia: r.estrategia, revisada: r.revisadaPorOutro, mudou: r.mudou, chamadas: r.chamadas, modelos: r.modelos };
       }
     } catch (e) {
@@ -344,13 +366,13 @@ export function setupChat(app: Express, db: Db, { router, uso, imagens, asyncRou
     if (!q.getConv.get(conv.id, req.user.id)) return void res.end(); // a conversa foi excluída durante a resposta
 
     if (answer) {
-      const assistant = { id: randomUUID(), role: 'assistant', content: answer, attachments: [], model: servedModel, created_at: now() };
+      const assistant = { id: randomUUID(), role: 'assistant', content: answer, attachments: [], model: servedModel, created_at: now(), pesquisa: conferencia };
       db.exec('BEGIN');
       try {
         const alvo = troca && q.rowidOf.get(messageId!, conv.id);
         if (alvo) q.deleteFrom.run(conv.id, alvo.created_at, alvo.created_at, alvo.r);
         if (troca && userMessage) gravarPergunta(userMessage);
-        q.insertMessage.run(assistant.id, conv.id, 'assistant', answer, '[]', servedModel, assistant.created_at);
+        q.insertMessage.run(assistant.id, conv.id, 'assistant', answer, '[]', servedModel, assistant.created_at, conferencia ? JSON.stringify(conferencia) : null);
         db.exec('COMMIT');
       } catch (e) { db.exec('ROLLBACK'); throw e; }
       q.touchConv.run(Date.now(), conv.id);

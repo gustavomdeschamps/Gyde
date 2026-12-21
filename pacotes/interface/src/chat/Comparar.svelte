@@ -50,7 +50,7 @@
 
   <form class="comparar-pergunta" onsubmit={gerar}>
     <label for="compararTexto" class="sr-only">Pergunta</label>
-    <textarea id="compararTexto" rows="2" placeholder="Escreva uma pergunta de programação ou de estudo" bind:value={pergunta}></textarea>
+    <textarea id="compararTexto" rows="2" placeholder="Escreva uma pergunta sobre qualquer assunto" bind:value={pergunta}></textarea>
     <button class="btn primary" type="submit" disabled={gerando || !pergunta.trim()}>{@html svgIcone('columns-2')}{gerando ? 'Gerando as duas…' : 'Gerar duas respostas'}</button>
   </form>
   {#if !atual && !gerando}<p class="comparar-exemplos">Exemplos: {#each EXEMPLOS as ex}<button type="button" onclick={() => (pergunta = ex)}>{ex}</button>{/each}</p>{/if}

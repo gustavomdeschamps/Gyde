@@ -10,7 +10,7 @@
 
   let { onpergunta }: { onpergunta: (texto: string) => void } = $props();
   const CHAVE = 'gyde-primeiros-passos';
-  const EXEMPLO = 'Me explica o que é uma variável, com um exemplo curto em Python.';
+  const EXEMPLO = 'Me explique por que o céu é azul, com um exemplo simples.';
 
   let fechado = $state(true);
   let carregado = $state(false);
@@ -41,7 +41,7 @@
   });
   const passos = $derived([
     { id: 'conta', titulo: 'Criar sua conta', feito: true, texto: 'Pronto: suas conversas ficam só neste computador.' },
-    { id: 'ia', titulo: 'Conectar a IA', feito: iaPronta, texto: 'Uma chave grátis (NVIDIA ou Groq). O Gyde testa a chave antes de usar.' },
+    { id: 'ia', titulo: 'Conectar a IA', feito: iaPronta, texto: 'Uma chave grátis (NVIDIA ou Google). O Gyde testa a chave antes de usar.' },
     ...(pessoal ? [{ id: 'pasta', titulo: 'Conectar a pasta de um projeto', feito: temPasta, texto: 'Na Forja, o Gyde lê, corrige e testa o código de verdade.' }] : []),
     { id: 'pergunta', titulo: 'Fazer a primeira pergunta', feito: fezPergunta, texto: 'Pode começar por um exemplo.' },
   ]);

@@ -84,9 +84,9 @@ test('rotas: testar salva só se funcionar, a chave nunca volta na resposta, apa
   const post = (rota, corpo) => fetch(base + rota, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
 
   const inicio = await (await fetch(`${base}/api/ia/conexoes`)).json();
-  assert.deepEqual(inicio.provedores.map((p) => [p.id, p.papel]), [['nvidia', 'inicial'], ['google', 'inicial'], ['groq', 'opcional']], 'Mistral não aparece');
+  assert.deepEqual(inicio.provedores.map((p) => [p.id, p.papel]), [['nvidia', 'inicial'], ['google', 'inicial'], ['groq', 'opcional'], ['openrouter', 'opcional']], 'Mistral não aparece');
   assert.match(inicio.avisoIdade, /18 anos/);
-  assert.equal(inicio.provedores.find((p) => p.id === 'groq').descricao, 'Deixa o chat mais rápido e serve de reserva.');
+  assert.equal(inicio.provedores.find((p) => p.id === 'groq').descricao, 'Deixa o chat mais rápido, serve de reserva e é quem faz a pesquisa na internet.');
   assert.match(inicio.provedores.find((p) => p.id === 'google').avisos.join(' '), /pessoas podem ler/);
   assert.match(inicio.provedores.find((p) => p.id === 'nvidia').avisos.join(' '), /teste grátis.*pode encerrar/);
 
@@ -106,4 +106,17 @@ test('rotas: testar salva só se funcionar, a chave nunca volta na resposta, apa
   assert.equal(apagou.provedores.find((p) => p.id === 'nvidia').conectado, false);
   assert.equal(gravado.NVIDIA_API_KEY, null);
   srv.close();
+});
+
+test('OpenRouter: só modelos grátis e de conversa entram na fila; os pagos nunca', async () => {
+  const p = PROVEDORES_GRATIS.find((x) => x.id === 'openrouter');
+  assert.ok(p.formatoChave.test(`${p.prefixo}${'a1'.repeat(32)}`));
+  const lista = ['openai/gpt-pago', 'z-ai/glm-5.3:free', '~z-ai/glm-latest:free', 'scaledown/toolcall-fast:free', 'liquid/lfm-3-1.7b:free', 'google/gemma-4-31b-it:free', 'nvidia/nemotron-3-ultra-550b-a55b:free'];
+  const buscar = async () => new Response(JSON.stringify({ data: lista.map((id) => ({ id })) }));
+  process.env[p.chaveEnv] = 'x';
+  try {
+    const c = criarConexoes({ medicoes, buscar });
+    await c.atualizar();
+    assert.deepEqual(c.extras().find((e) => e.id === 'openrouter').modelos.map((m) => m.id), ['z-ai/glm-5.3:free', 'google/gemma-4-31b-it:free', 'nvidia/nemotron-3-ultra-550b-a55b:free']);
+  } finally { delete process.env[p.chaveEnv]; }
 });

@@ -10,8 +10,9 @@ Atualizado a cada etapa. Se a sessão parar, "continue" retoma daqui.
   .vsix e .zip, gerados da main depois do merge. Tutorial animado, site e README com perguntas e limitações, GitHub
   Pages ligado, revisão crítica com as 12 correções, limpeza e relatório (relatorio-da-sessao.md).
 
-- 2.11.0: correções de segurança e de perda de dados, e melhorias da interface (veja o CHANGELOG).
+- 2.11.0: correções de segurança e de perda de dados, e melhorias da interface (veja o CHANGELOG). PR #15.
+- 2.12.0: qualquer assunto, pesquisa com as fontes conferidas e OpenRouter opcional.
 
 ## Situação
-Todas as fases da sessão longa estão publicadas. Em andamento: 2.12.0 (perguntas de qualquer assunto e pesquisa na
-internet com as fontes conferidas).
+Todas as fases da sessão longa estão publicadas. Próximo passo: medir a conferência das fontes com páginas de
+verdade e deixá-la mais rápida.

@@ -104,7 +104,7 @@
       <Cartao {direcao}>
         <div class="quiz-progress" aria-hidden="true"><span style="width:{barra}%"></span></div>
         <p class="quiz-step">{q.kind === 'knowledge' ? 'Mini desafio' : 'Sobre você'} · {i + 1} de {perguntas.length}</p>
-        {#if i === 0}<p class="gate-sub">Oi, {nome}! Responda rapidinho para o Gyde explicar do seu jeito.</p>{/if}
+        {#if i === 0}<p class="gate-sub">Oi, {nome}! Estas perguntas ajudam o Gyde a explicar programação do seu jeito.{podePular ? ' Se você não vai programar, pode pular.' : ''}</p>{/if}
         {#if i === primeiraDeCodigo}<p class="gate-note">Agora umas perguntas de código em <b>{NOME_LINGUAGEM[linguagem]}</b>. Sem pressão: "Não sei ainda" também é resposta — isso ajuda o Gyde a saber por onde começar.</p>{/if}
         <h1 class="quiz-title">{q.title}</h1>
         {#if codigo}<div class="quiz-code"><span class="code-lang">{NOME_LINGUAGEM[linguagem]}</span><pre><code class="hljs">{@html hljs.highlight(codigo, { language: linguagem }).value}</code></pre></div>{/if}

@@ -5,7 +5,7 @@
 // Medição por resultado (17/11/2026, docs/avaliacao/README.md): Depurador, Testador, Revisor de segurança, Explicador
 // para iniciantes, Documentador e Designer não melhoraram o resultado das tarefas (o modelo já acertava sem eles, ou
 // piorou) e saíram. O Planejador fica: não há tarefa de resultado objetivo para medi-lo, e a tela diz isso.
-import type { Classificacao } from './classificar.ts';
+import { SOFTWARE, type Classificacao } from './classificar.ts';
 
 export interface Agente {
   id: string;
@@ -33,7 +33,7 @@ export const AGENTES: Agente[] = [
 
 /** Escolhe no máximo um agente para o pedido (o primeiro da lista que serve), ou nenhum. */
 export function escolherAgente(texto: string, c: Classificacao, ligados: Set<string> = new Set(AGENTES.map((a) => a.id))): Agente | null {
-  if (c.tarefa === 'conversa' || c.tarefa === 'escrita' || c.tarefa === 'visao') return null;
+  if (!SOFTWARE.has(c.tarefa)) return null;
   return AGENTES.find((a) => ligados.has(a.id) && a.quando(texto, c)) ?? null;
 }
 

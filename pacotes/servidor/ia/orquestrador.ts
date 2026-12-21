@@ -12,7 +12,7 @@ import type { Provedores } from '../provedores.ts';
 import type { Catalogo, ModoResposta } from './catalogo.ts';
 import { mesmoModeloReal } from './catalogo.ts';
 import type { Desempenho } from './desempenho.ts';
-import type { Classificacao, Tarefa } from './classificar.ts';
+import { SOFTWARE, type Classificacao, type Tarefa } from './classificar.ts';
 import { textoRecente } from './contexto.ts';
 import { criarFiltro, limparResposta } from './filtro.ts';
 import { ajusteDoModelo, PROMPT_ANALISTA, PROMPT_REESCRITA, PROMPT_REVISOR, PROMPT_SINTESE } from './prompts.ts';
@@ -33,9 +33,8 @@ interface Execucao {
 export const CATEGORIAS: Record<Tarefa, string[]> = {
   conversa: ['conversa', 'contexto'], objetiva: ['objetiva'], raciocinio: ['raciocinio'],
   codigo: ['codigo', 'tutor'], sql: ['sql', 'codigo'], frontend: ['frontend', 'codigo'], backend: ['backend', 'codigo'],
-  escrita: ['escrita'], analise: ['analise'], etapas: ['etapas', 'instrucoes'], visao: ['visao'],
+  escrita: ['escrita'], analise: ['analise'], etapas: ['etapas', 'instrucoes'], visao: ['visao'], geral: ['raciocinio', 'objetiva', 'instrucoes'],
 };
-const SOFTWARE = new Set<Tarefa>(['codigo', 'sql', 'frontend', 'backend']);
 const NOMES: Record<Estrategia, number> = { direta: 1, revisada: 3, comparada: 3, especialistas: 4 }; // chamadas que cada estratégia precisa
 
 const PRAZO_PRIMEIRO_TEXTO = 45_000, PRAZO_DEPOIS_DE_DEMORA = 20_000, PRAZO_ENTRE_PEDACOS = 60_000, PRAZO_APOIO = 60_000, PRAZO_RASCUNHO = 120_000;
@@ -55,7 +54,7 @@ export function decidirEstrategia(c: Classificacao, { modo, especialistas = fals
   let pedida: { estrategia: Estrategia; motivo: string } | null = null;
   if (modo === 'capricho') {
     if (especialistas && c.complexidade === 3 && SOFTWARE.has(c.tarefa)) pedida = { estrategia: 'especialistas', motivo: 'sistema grande: análise, implementação e verificação' };
-    else if (c.incerta || c.tarefa === 'raciocinio') pedida = { estrategia: 'comparada', motivo: 'dúvida ou raciocínio: duas respostas independentes' };
+    else if (c.incerta || c.tarefa === 'raciocinio' || c.tarefa === 'geral' || c.tarefa === 'analise') pedida = { estrategia: 'comparada', motivo: 'pergunta aberta, dúvida ou raciocínio: duas respostas independentes' };
     else if (c.complexidade >= 2 || SOFTWARE.has(c.tarefa) || c.importante) pedida = { estrategia: 'revisada', motivo: 'modo capricho: revisão independente' };
   } else if (c.importante && c.complexidade >= 2) {
     pedida = { estrategia: 'revisada', motivo: 'a pessoa disse que é importante' };
@@ -232,7 +231,7 @@ export function criarOrquestrador({ router, provedores, catalogo, desempenho }: 
 
   async function comparada(plano: Plano, mensagens: MensagemIA[], ex: Execucao, conta: { chamadas: number; modelos: string[] }) {
     ex.aoStatus?.('Consultando dois modelos…');
-    const segundo = [...plano.principal.slice(1), ...plano.apoio].filter((m) => m !== plano.principal[0] && m !== 'auto');
+    const segundo = [...plano.principal.slice(1), ...plano.apoio].filter((m) => !mesmoModeloReal(m, plano.principal[0]) && m !== 'auto');
     const [a, b] = await Promise.allSettled([
       chamarInterno(plano.principal.slice(0, 1).concat(plano.principal.at(-1) === 'auto' ? ['auto'] : []), mensagens, ex, conta, { prazo: PRAZO_RASCUNHO }),
       chamarInterno(segundo.slice(0, 2), mensagens, ex, conta, { prazo: PRAZO_RASCUNHO }),
@@ -323,6 +322,13 @@ export function criarOrquestrador({ router, provedores, catalogo, desempenho }: 
     return revisar(plano, [{ role: 'user', content: tarefa }], mudancas, modeloAutor, { mensagens: [], signal, registro, aoEscrever: () => {} }, { chamadas: 0, modelos: [] });
   }
 
-  return { planejar, executar, revisarTrabalho };
+  // Fila para conferir as fontes: quem não escreveu a resposta vai na frente; quem escreveu fica no fim (só liga os trechos)
+  async function cadeiaDeConferencia({ autor, desligados, tamanho }: { autor: string | null; desligados: string[]; tamanho: number }): Promise<string[]> {
+    if (await provedores.ativo() === 'offline') return [];
+    await catalogo.atualizar();
+    return catalogo.cadeia(['revisao', 'instrucoes'], { desligados, tamanho, max: 4, reserva: CADEIAS['gyde-1'] ?? [], ...(autor ? { excluir: [autor] } : {}) }).filter((m) => m !== 'auto');
+  }
+
+  return { planejar, executar, revisarTrabalho, cadeiaDeConferencia };
 }
 export type Orquestrador = ReturnType<typeof criarOrquestrador>;

@@ -25,10 +25,12 @@ export function criarPreferencias(db: Db) {
 export type Preferencias = ReturnType<typeof criarPreferencias>;
 
 // Resumo do perfil (vindo do questionário) para o modelo adaptar as respostas.
-export function profileSummary(user: Usuario): string {
+// O nível em programação só entra quando o assunto é programação: numa pergunta de receita ou de história ele atrapalha.
+export function profileSummary(user: Usuario, programacao = true): string {
   let p: Perfil;
   try { p = JSON.parse(user.profile || '{}') as Perfil; } catch { p = {}; }
   if (!p.level) return '';
+  if (!programacao) return [`Nome: ${user.name}.`, p.style ? `Prefere explicações: ${p.style}.` : ''].filter(Boolean).join(' ');
   const parts = [
     `Nome: ${user.name}.`,
     `Nível estimado em programação: ${p.levelLabel} (acertou ${p.score} de ${p.total} perguntas do quiz).`,

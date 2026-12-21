@@ -82,7 +82,7 @@
     <Cartao {direcao}>
       {#if tela === 'login'}
         <h1>Entrar</h1>
-        <p class="gate-sub">Bem-vindo de volta! Bora programar?</p>
+        <p class="gate-sub">Que bom ter você de volta.</p>
         <form class="gate-form" novalidate onsubmit={entrar}>
           <label>E-mail<input name="email" type="email" autocomplete="email" required bind:value={email} disabled={ocupado}></label>
           <label>Senha<input name="password" type="password" autocomplete="current-password" required bind:value={senha} disabled={ocupado}></label>
@@ -98,7 +98,7 @@
         {/if}
       {:else if tela === 'cadastro'}
         <h1>Criar conta</h1>
-        <p class="gate-sub">Seu guia na programação, em português.</p>
+        <p class="gate-sub">IA em português para pesquisar, aprender, escrever e construir.</p>
         {#if pessoal}<p class="gate-note">Modo pessoal: sua conta e suas conversas ficam só neste computador. O e-mail serve apenas para entrar — pode ser qualquer um, e nada é enviado.</p>
         {:else if modoEmail === 'off'}<p class="gate-note">{@html svgIcone('triangle-alert')}O envio de e-mail ainda não foi configurado neste computador. Quem cuida deste servidor precisa rodar o <b>configurar-email.bat</b> (pasta <b>ferramentas</b> do projeto) antes de criar contas.</p>{/if}
         <form class="gate-form" novalidate onsubmit={cadastrar}>

@@ -2,11 +2,11 @@
   <img src="docs/imagens/banner.jpg" alt="Gyde" width="100%">
 </p>
 
-<h3 align="center">O tutor de programação com IA que ensina em vez de só entregar a resposta.</h3>
+<h3 align="center">A IA grátis, em português, que pesquisa e mostra o que a fonte confirma.</h3>
 
 <p align="center">
-  Chat que explica o erro antes de corrigir · agente que programa sozinho no seu projeto · o projeto ligado ao vivo e
-  visto como uma cidade em 3D · app de desktop e extensões para VS Code e Chrome. Em português, de graça, rodando no seu computador.
+  Pergunte sobre qualquer assunto e veja o que a fonte confirma · agente que constrói sozinho no seu projeto · o projeto
+  ligado ao vivo e visto como uma cidade em 3D · app de desktop e extensões para VS Code e Chrome. De graça, no seu computador.
 </p>
 
 <p align="center">
@@ -36,8 +36,11 @@
 
 ## Por que o Gyde existe
 
-Quem está começando a programar trava num erro, cola numa IA, recebe o código pronto e... não aprende nada.
-O **Gyde** foi feito para o contrário: ele **mostra onde está o erro, explica o porquê e só depois corrige**,
+Uma IA responde com a mesma segurança quando acerta e quando erra, e quem pergunta não tem como saber. Numa pesquisa, o
+**Gyde** mostra as páginas que leu e diz, frase por frase, se **a fonte confirma**, **diz outra coisa**, **não basta** ou se ficou
+**sem fonte**.
+
+Ele nasceu para quem está aprendendo a programar, e isso continua: em vez de só entregar o código pronto, ele **mostra onde está o erro, explica o porquê e só depois corrige**,
 no nível de quem está aprendendo. E quando você já sabe o que quer, a **Forja** (o agente de código do Gyde)
 abre o seu projeto e faz o trabalho sozinha, como um desenvolvedor: escreve, testa, corrige e documenta.
 
@@ -46,7 +49,30 @@ cria em 2 minutos. Suas conversas ficam só com você; só a pergunta vai para o
 
 ## O que o Gyde faz
 
-### Chat de tutor
+### Pesquisa com as fontes conferidas
+Clique em **Pesquisar** (ou escreva "pesquise na internet..."). O Gyde lê páginas, responde com números que abrem a
+página usada e mostra um quadro embaixo da resposta:
+
+- **A fonte confirma**, com o trecho da página;
+- **A fonte diz outra coisa**, com o trecho para você comparar;
+- **A fonte não basta**: a página fala do assunto, mas falta alguma parte;
+- **Sem fonte**: o Gyde não achou essa frase nas páginas que leu.
+
+O trecho mostrado precisa existir na página (isso é conferido por programa, não pela IA), e quem julga se ele basta é um
+modelo diferente do que escreveu. Só as 14 primeiras frases são conferidas, conselhos e opiniões ficam de fora, e a tela diz
+quantas frases ficaram sem conferência. A conferência é feita por IA e
+**também pode errar**: para algo importante, abra a fonte. Num teste pequeno, com 36 frases sobre páginas inventadas, nenhuma das
+20 erradas ou sem base foi confirmada
+([medição](docs/avaliacao/README.md#conferência-das-fontes-21122026)). Sem um segundo modelo disponível, aparecem só as páginas, sem julgamento.
+
+A pesquisa na internet usa a chave grátis do **Groq**. Sem ela, ou quando o limite dela acaba, o Gyde pesquisa só na
+Wikipédia e avisa. Ele também pesquisa sozinho em perguntas curtas sobre o que muda (versão atual, notícia, cotação). Vão
+para a busca a sua pergunta e as duas anteriores da conversa, sem as chaves e senhas que o Gyde reconhece. No modo "Só offline" não há pesquisa: nada sai do computador.
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/imagens/pesquisa-escuro.jpg"><img src="docs/imagens/pesquisa.jpg" alt="Resposta do Gyde sobre a população de Curitiba, com as páginas do IBGE e as afirmações conferidas" width="88%"></picture></p>
+
+### Chat para qualquer assunto
+Estudar, escrever, planejar, decidir, programar: o Gyde reconhece o tipo de pedido e escolhe o modelo para ele.
 Cole um erro ou um código. O Gyde aponta a linha, explica a causa e mostra a correção. Os blocos de Python e
 JavaScript têm o botão **Executar**, que roda o código ali mesmo.
 
@@ -220,7 +246,7 @@ flowchart LR
     V["Você"] --> N["App de desktop ou navegador<br/>(chat, Forja, Cidade, Ao vivo)"]
     VS["VS Code / Chrome"] --> G
     N --> G["Gyde<br/>(no seu computador)"]
-    G --> P["Modelos grátis<br/>NVIDIA, Google, Groq"]
+    G --> P["Modelos grátis<br/>NVIDIA, Google, Groq, OpenRouter"]
     G -. opcional .-> O["Ollama<br/>(modelo no seu PC)"]
     G --> D[("Seus dados<br/>só no seu PC")]
 ```
@@ -261,7 +287,9 @@ chave está no [COMO-INSTALAR.md](COMO-INSTALAR.md#4-conectar-a-ia-2-minutos).
 - A chave precisa ser criada por alguém com **18 anos ou mais** (regra dessas empresas).
 - No plano grátis do Google, o que você envia pode ser usado para melhorar os produtos dele: não mande dados pessoais.
 - O teste grátis da NVIDIA pode mudar as regras e os limites.
-- **Groq** é opcional: deixa o chat mais rápido e serve de reserva.
+- **Groq** é opcional: deixa o chat mais rápido, serve de reserva e é quem faz a pesquisa na internet.
+- **OpenRouter** é opcional: mais uma reserva. O Gyde usa só os modelos grátis dele (50 pedidos por dia sem comprar
+  créditos, conferido em 21/12/2026).
 - Quem já usa o **[FreeLLMAPI](https://github.com/tashfeenahmed/freellmapi)** continua podendo usar, em **Conectar IA > Avançado**.
 
 **Limites:** cada serviço grátis tem o próprio limite e pode mudar sem aviso. Quando um modelo chega ao limite, o Gyde
@@ -277,7 +305,7 @@ O Gyde pode usar um modelo que roda no seu computador pelo [Ollama](https://olla
 
 | Funciona sem internet | Funciona offline depois de instalar o Ollama e baixar um modelo | Precisa de internet |
 |---|---|---|
-| App, contas, histórico, rodar código e passo a passo, skills, memória salva | Chat, Forja e títulos de conversa (com o modelo local) | Modelos online (NVIDIA, Google, Groq), gerar imagens (Cloudflare), extensão do Chrome no modo agente |
+| App, contas, histórico, rodar código e passo a passo, skills, memória salva | Chat, Forja e títulos de conversa (com o modelo local) | Modelos online (NVIDIA, Google, Groq, OpenRouter), pesquisa, gerar imagens (Cloudflare), extensão do Chrome no modo agente |
 
 Modelos locais pequenos são bem mais simples e lentos que os online, principalmente em tarefas grandes de programação.
 Num computador com 8 GB de RAM e sem placa de vídeo, use modelos de até 3 bilhões de parâmetros.
@@ -401,7 +429,7 @@ projeto). Achou uma falha de segurança? Siga o [SECURITY.md](SECURITY.md). O qu
 ## Perguntas frequentes
 
 **É grátis mesmo?**
-Sim. O Gyde é grátis e usa os planos grátis dos serviços de IA (NVIDIA, Google e, se quiser, Groq), com chaves que
+Sim. O Gyde é grátis e usa os planos grátis dos serviços de IA (NVIDIA, Google e, se quiser, Groq e OpenRouter), com chaves que
 você mesmo cria.
 
 **Precisa de internet?**
@@ -409,7 +437,7 @@ Para os modelos online, sim. Sem internet, dá para usar um modelo local pelo Ol
 
 **Meus dados vão para algum lugar?**
 Sua conta e suas conversas ficam na pasta `data` do seu computador (no app de desktop, em `%APPDATA%\Gyde`).
-As mensagens vão só para o serviço de IA que responde.
+As mensagens vão só para o serviço de IA que responde. Numa pesquisa, a pergunta vai para o Groq ou para a Wikipédia.
 
 **E quando o limite grátis acabar?**
 O Gyde troca de modelo sozinho quando um chega ao limite. Ter duas chaves (por exemplo NVIDIA e Groq) ajuda. Se

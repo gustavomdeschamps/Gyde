@@ -7,6 +7,31 @@ geral. Os modelos grátis e o roteamento do FreeLLMAPI mudam de um dia para o ou
 **Nada aqui compara o Gyde com ChatGPT, Claude, Gemini ou Grok.** Isso exigiria testes independentes e comparáveis, que não
 foram feitos. Como a inteligência funciona: [inteligencia.md](../inteligencia.md).
 
+## Conferência das fontes (21/12/2026)
+
+Seis páginas inventadas, 36 frases, uma rodada de cada tipo só com os modelos grátis da NVIDIA
+(`ferramentas/avaliar-conferencia.mjs`, dados em [conferencia-2026-12-21.json](conferencia-2026-12-21.json)).
+
+Páginas curtas:
+
+| Frase | Total | Confirma | Diz outra coisa | Não basta | Sem fonte | Sem conferência |
+|---|---|---|---|---|---|---|
+| Certa | 16 | 16 | 0 | 0 | 0 | 0 |
+| Errada (número, data, nome ou sentido trocado) | 14 | 0 | 12 | 0 | 2 | 0 |
+| Que a página não traz | 6 | 0 | 0 | 0 | 6 | 0 |
+
+Páginas longas (`--longas`: o texto certo no meio de outros assuntos):
+
+| Frase | Total | Confirma | Diz outra coisa | Não basta | Sem fonte | Sem conferência |
+|---|---|---|---|---|---|---|
+| Certa | 16 | 16 | 0 | 0 | 0 | 0 |
+| Errada (número, data, nome ou sentido trocado) | 14 | 0 | 13 | 0 | 1 | 0 |
+| Que a página não traz | 6 | 0 | 0 | 0 | 6 | 0 |
+
+Nas duas rodadas, as 16 certas foram confirmadas e nenhuma das 20 erradas ou sem base ganhou "a fonte confirma". Em duas
+rodadas anteriores do mesmo dia, uma das seis páginas ficou sem conferência porque um modelo não respondeu a tempo; nesse
+caso a tela avisa que não deu para conferir. Amostra pequena, com frases simples: páginas de verdade são mais difíceis.
+
 ## Desempenho (18/11/2026)
 
 `ferramentas/medir-desempenho.mjs --repeticoes 5` ([resultado](desempenho-2026-11-18.json)), servidor de teste com IA

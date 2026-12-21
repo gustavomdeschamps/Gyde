@@ -2,7 +2,7 @@
 
 Cole estes textos no painel de desenvolvedor da Chrome Web Store, na aba **Listagem da loja**.
 
-**Nome:** Gyde — seu guia na programação
+**Nome:** Gyde: pergunte, pesquise e construa
 
 **Resumo (até 132 caracteres):**
 Converse com o Gyde num painel lateral: ele lê a página, a seleção ou um print e, no modo agente, faz o que você pedir na aba.

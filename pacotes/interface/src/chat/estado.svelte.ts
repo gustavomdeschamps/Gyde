@@ -21,7 +21,7 @@ export interface AgenteAtivo { id: string; nome: string; fazendo: string }
 export interface SkillInstalada { comando: string; nome: string; descricao: string; icone: string }
 type Opcao = { id: string; label: string; hint: string };
 type Modo = 'new' | 'regenerate' | 'edit' | 'retry';
-interface Envio { mode: Modo; messageId?: string; content?: string; attachments?: Anexo[]; model: string; kind: 'chat' | 'image' }
+interface Envio { mode: Modo; messageId?: string; content?: string; attachments?: Anexo[]; model: string; kind: 'chat' | 'image'; pesquisar: boolean }
 
 export const chat = $state({
   nome: '', // primeiro nome de quem está usando (saudação)
@@ -47,6 +47,7 @@ export const chat = $state({
   modelos: [] as Opcao[],
   modelo: MODELO_PADRAO,
   modoImagem: false,
+  modoPesquisa: false, // a próxima pergunta vai com pesquisa na internet
   imagensAtivas: false,
   skills: [] as SkillInstalada[],
   rolar: 0, // incrementa para pedir "descer até o fim" (forçado)
@@ -233,8 +234,9 @@ export async function enviar({ mode = 'new', messageId, content, attachments }: 
     const i = chat.mensagens.findIndex((m) => m.id === messageId);
     if (i !== -1) chat.mensagens = chat.mensagens.slice(0, i);
   }
-  const envio: Envio = { mode, messageId, content, attachments, model: chat.modelo, kind: mode === 'new' && chat.modoImagem ? 'image' : 'chat' };
+  const envio: Envio = { mode, messageId, content, attachments, model: chat.modelo, kind: mode === 'new' && chat.modoImagem ? 'image' : 'chat', pesquisar: mode !== 'regenerate' && chat.modoPesquisa };
   if (envio.kind === 'image') chat.modoImagem = false;
+  if (envio.pesquisar) chat.modoPesquisa = false;
   // a resposta pertence a esta conversa: se a pessoa abrir outra (ou "Nova conversa"), o que ainda chegar é ignorado,
   // senão uma mensagem da conversa antiga aparece na nova
   const minhaConversa = chat.convId;
@@ -336,6 +338,7 @@ export async function enviar({ mode = 'new', messageId, content, attachments }: 
 export function tentarDeNovo() {
   const envio = chat.resposta?.envio;
   chat.resposta = null;
+  if (envio?.pesquisar) chat.modoPesquisa = true; // a pesquisa pedida vale também na nova tentativa
   const troca = envio?.mode === 'edit' || envio?.mode === 'regenerate';
   if (!troca && chat.mensagens.at(-1)?.role === 'user') enviar({ mode: 'retry' });
   else if (envio) { chat.temporaria = null; enviar({ mode: envio.mode, messageId: envio.messageId, content: envio.content, attachments: envio.attachments }); }

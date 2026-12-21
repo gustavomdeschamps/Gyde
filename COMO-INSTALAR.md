@@ -10,7 +10,7 @@ administrador do computador nem saber usar o terminal.
 ## 1. Baixar o instalador
 
 1. Abra a página **[Releases do Gyde](https://github.com/gustavomdeschamps/Gyde/releases/latest)**.
-2. Na parte **Assets** (no fim da versão mais nova), clique em **`Gyde-Setup-2.11.0.exe`** (o número pode ser maior,
+2. Na parte **Assets** (no fim da versão mais nova), clique em **`Gyde-Setup-2.12.0.exe`** (o número pode ser maior,
    se houver uma versão mais nova). O download começa.
 
 ## 2. Instalar
@@ -59,14 +59,20 @@ empresa dá de graça, parecido com uma senha, só que para programas. **Uma cha
 
 ![Cartão da NVIDIA mostrando Conectado depois de testar a chave](docs/imagens/conectar-ia-conectado.jpg)
 
-**Opcional:** uma chave do **Groq** ([console.groq.com/keys](https://console.groq.com/keys)) deixa o chat mais rápido e
-serve de reserva. Já usa o **FreeLLMAPI**? Ele continua em **Conectar IA > Avançado**.
+**Quer mais limite?** Cada empresa conectada soma o limite grátis dela, e o Gyde troca sozinho quando uma chega ao fim:
+- **Groq** ([console.groq.com/keys](https://console.groq.com/keys)): respostas rápidas e a **pesquisa na internet**. Sem ele,
+  o botão **Pesquisar** usa só a Wikipédia.
+- **OpenRouter** ([openrouter.ai/settings/keys](https://openrouter.ai/settings/keys)): mais uma reserva, com 50 pedidos grátis
+  por dia (conferido em 21/12/2026).
+
+Uma chave por empresa basta: várias contas na mesma empresa não são uma opção no Gyde. Já usa o **FreeLLMAPI**? Ele continua em **Conectar IA > Avançado**.
 
 ## 5. A primeira conversa
 
 Escreva uma dúvida ou cole um erro, por exemplo um código Python que não funciona. O Gyde mostra onde está o erro,
 explica o porquê e só depois corrige. No topo, **Gyde 1** escolhe o modelo certo para cada pedido; o **Gyde 1 Pro** pede
-para um segundo modelo conferir a resposta (mais lento). Embaixo de cada resposta aparece o modelo que respondeu.
+para um segundo modelo conferir a resposta (mais lento). Em **Pesquisar**, ele lê páginas da internet e mostra, frase por
+frase, o que a fonte confirma. Embaixo de cada resposta aparece o modelo que respondeu.
 
 ![Chat do Gyde explicando um erro de Python](docs/imagens/chat.jpg)
 
