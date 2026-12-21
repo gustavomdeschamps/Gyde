@@ -1,5 +1,8 @@
 # Novidades
 
+## 2.11.0 (junto com o Gyde 2.11.0)
+- DOMPurify atualizado, a biblioteca que limpa o HTML das respostas. O resto acompanha o app.
+
 ## 2.10.0 (junto com o Gyde 2.10.0)
 
 - Sem mudanças na extensão: a versão acompanha o app.

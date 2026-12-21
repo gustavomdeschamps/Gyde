@@ -93,19 +93,31 @@
   const outros = $derived(recentes.filter((r) => r.id !== sessao?.id).slice(0, 6));
 
   const relogio = setInterval(() => { if (trabalhando) agora = Date.now(); }, 1000); // o relógio do turno mostra segundos: 1 vez por segundo basta
-  onDestroy(() => clearInterval(relogio));
+  // tarefa rodando em outra aba (ou antes de recarregar): acompanha até ela terminar
+  const acompanhar = setInterval(async () => {
+    if (!sessao?.trabalhando || trabalhando || !id) return;
+    try { mostrar(await pedir(`/api/codigo/sessoes/${id}`, C.SessaoForja)); } catch { /* tenta de novo no próximo */ }
+  }, 2000);
+  onDestroy(() => { clearInterval(relogio); clearInterval(acompanhar); });
+  function mostrar(s: TSessaoForja) {
+    if (s.id !== id || trabalhando) return;
+    const lista: Item[] = [];
+    for (const ev of s.eventos) aplicar(lista, ev as Evento);
+    if (!s.trabalhando) fecharPendentes(lista, s.updated_at);
+    sessao = s; itens = lista; agora = Date.now();
+  }
 
   async function descer() { await tick(); if (rolagem) rolagem.scrollTop = rolagem.scrollHeight; }
+  // quem subiu para ler um passo não é puxado de volta a cada novidade: aparece o botão "Ir para o fim"
+  let longeDoFim = $state(false);
+  const distanciaDoFim = () => (rolagem ? rolagem.scrollHeight - rolagem.scrollTop - rolagem.clientHeight : 0);
+  const medirFim = () => { longeDoFim = distanciaDoFim() > 160; };
 
   async function carregar() {
     erro = ''; itens = [];
     if (!id) { sessao = null; return; }
     try {
-      const s = await pedir(`/api/codigo/sessoes/${id}`, C.SessaoForja);
-      const lista: Item[] = [];
-      for (const ev of s.eventos) aplicar(lista, ev as Evento);
-      fecharPendentes(lista, s.updated_at);
-      sessao = s; itens = lista;
+      mostrar(await pedir(`/api/codigo/sessoes/${id}`, C.SessaoForja));
       await descer();
       campo?.focus();
       if (pendente.__forjaPendente) { texto = pendente.__forjaPendente; pendente.__forjaPendente = null; await tick(); enviarTarefa(); }
@@ -200,7 +212,7 @@
 
   // ---------- enviar uma tarefa e acompanhar ao vivo ----------
   async function enviarTarefa() {
-    if (controle) { controle.abort(); return; } // o botão vira "parar" enquanto trabalha
+    if (controle) return;
     if (!id) { // sem projeto: guarda o pedido e abre a escolha de pasta
       const t = texto.trim(); if (!t) return;
       pendente.__forjaPendente = t; toast('Escolha a pasta do projeto para a Forja trabalhar.');
@@ -208,12 +220,15 @@
       return;
     }
     const t = texto.trim(); if (!t && !anexos.length) return;
+    const anexosEnviados = anexos;
     const lista = anexos.map(({ nome, tipo, dataUrl, texto: conteudo }) => ({ nome, tipo, dataUrl, texto: conteudo }));
     texto = ''; anexos = []; await tick(); ajustarAltura();
     controle = new AbortController(); trabalhando = true; ontrabalho(true); agora = Date.now();
+    let aceita = false;
     try {
       const res = await fetch(`/api/codigo/sessoes/${id}/tarefa`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-gyde': '1' }, body: JSON.stringify({ texto: t, anexos: lista }), signal: controle.signal });
       if (!res.ok || !res.body) throw new Error((await res.json().catch(() => ({})) as { error?: string }).error || `Erro ${res.status}`);
+      aceita = true;
       const leitor = res.body.pipeThrough(new TextDecoderStream()).getReader();
       let buf = '';
       for (;;) {
@@ -223,10 +238,11 @@
           const linha = buf.slice(0, i); buf = buf.slice(i + 2);
           if (!linha.startsWith('data: ')) continue;
           const ev = JSON.parse(linha.slice(6)) as Evento;
+          const pertoDoFim = distanciaDoFim() < 160 || ev.tipo === 'tarefa' || ev.tipo === 'confirmar'; // a confirmação espera a pessoa: sempre aparece
           if (ev.tipo === 'fim') { if (sessao) sessao.podeDesfazer = Boolean(ev.podeDesfazer); } else aplicar(itens, ev, true);
           if (ev.tipo === 'resultado' && ev.ok && MUDA_ARQUIVO.has(String(ev.nome))) recarregarPrevia();
           { const sinal = sinalDoEvento(ev); if (sinal) avisarCidade(sinal); } // a Cidade (se aberta) acende o prédio
-          descer();
+          if (pertoDoFim) descer(); else tick().then(medirFim);
         }
       }
     } catch (e) {
@@ -234,9 +250,10 @@
       const msg = parado ? 'Parado por você.' : mensagemDe(e);
       if (itens.some((x) => x.tipo === 'turno' && !x.fim)) aplicar(itens, { tipo: 'erro', texto: msg });
       else toast(msg);
+      if (!aceita && !texto && !anexos.length) { texto = t; anexos = anexosEnviados; await tick(); ajustarAltura(); } // a tarefa nem começou: o pedido volta para o campo
     }
     fecharPendentes(itens, Date.now());
-    controle = null; trabalhando = false; ontrabalho(false); campo?.focus(); descer();
+    controle = null; trabalhando = false; ontrabalho(false); campo?.focus({ preventScroll: true });
   }
 
   const sugestoes = $derived(sessao ? ['Explique como este projeto funciona', 'Analise o projeto e corrija os erros que encontrar',
@@ -244,7 +261,12 @@
     'Explique o que você pretende mudar antes de começar a melhorar o visual'] : []);
 </script>
 
-<svelte:window onclick={(e) => { if (!(e.target as Element).closest?.('.forja-proj')) menuAberto = false; }} />
+<svelte:window onclick={(e) => { if (!(e.target as Element).closest?.('.forja-proj')) menuAberto = false; }}
+  onkeydown={(e) => { // Esc para a tarefa, como no chat (menu aberto ou diálogo têm a vez)
+    if (e.key !== 'Escape' || e.defaultPrevented) return;
+    if (menuAberto) menuAberto = false;
+    else if (controle && vista === 'conversa' && !document.querySelector('dialog[open]')) { e.preventDefault(); controle.abort(); }
+  }} />
 
 <div class="forja-area" class:com-previa={aoVivoAberto}>
 <div class="forja-chat">
@@ -271,8 +293,8 @@
     {/if}
     {#if sessao}
       <span class="forja-acoes">
-        <button type="button" class="btn small ghost" class:ativo={aoVivoAberto} aria-pressed={aoVivoAberto} title="Liga o projeto (site, servidor ou programa) e mostra ao lado; pede permissão antes de rodar qualquer comando" onclick={alternarPrevia}>{@html ic.aovivo}Ao vivo</button>
-        {#if sessao.podeDesfazer}<button type="button" class="btn small ghost" title="Volta os arquivos ao que eram antes da última tarefa da Forja" onclick={() => desfazer()}>{@html ic.desfazer}Desfazer</button>{/if}
+        <button type="button" class="btn small ghost" class:ativo={aoVivoAberto} aria-pressed={aoVivoAberto} title="Liga o projeto (site, servidor ou programa) e mostra ao lado; pede permissão antes de rodar qualquer comando" onclick={alternarPrevia}>{@html ic.aovivo}<span>Ao vivo</span></button>
+        {#if sessao.podeDesfazer}<button type="button" class="btn small ghost" title="Volta os arquivos ao que eram antes da última tarefa da Forja" onclick={() => desfazer()}>{@html ic.desfazer}<span>Desfazer</span></button>{/if}
         <button type="button" class="icon-btn" title="Arquivos que a Forja pode ver" aria-label="Arquivos do projeto" aria-expanded={arvore.aberta} onclick={alternarArvore}>{@html ic.arquivos}</button>
         <button type="button" class="icon-btn" title="Apagar esta conversa (os arquivos do projeto ficam)" aria-label="Apagar esta conversa" onclick={apagarConversa}>{@html ic.lixo}</button>
       </span>
@@ -311,7 +333,7 @@
   {#if vista === 'cidade' && id && sessao?.pastaEstado.ok}
   <div class="forja-rolagem" id="painelForja" role="tabpanel" aria-labelledby="abaCidade"><Cidade {id} segundoPlano={aoVivoAberto} onpedirForja={pedirConserto} /></div>
   {:else}
-  <div class="forja-rolagem" bind:this={rolagem} id="painelForja" role={sessao ? 'tabpanel' : undefined} aria-labelledby={sessao ? 'abaConversa' : undefined}><div class="messages">
+  <div class="forja-rolagem" bind:this={rolagem} onscroll={medirFim} id="painelForja" role={sessao ? 'tabpanel' : undefined} aria-labelledby={sessao ? 'abaConversa' : undefined}><div class="messages">
     {#if !id}
       <div class="ag-vazio"><span class="forja-marca grande">{@html ic.forja}</span>
         <h2>Forja: o Gyde trabalhando no seu projeto</h2>
@@ -328,6 +350,7 @@
         <h2>Projeto conectado: {nomeDaPasta(sessao.pasta)}</h2>
         <p>{#if sessao.projeto}{sessao.projeto.arquivos} arquivos{#if sessao.projeto.tecnologias.length}{' · '}{sessao.projeto.tecnologias.join(', ')}{/if}{#if sessao.projeto.testes}{' · testes: '}<code>{sessao.projeto.testes}</code>{:else}{' · nenhum comando de testes encontrado'}{/if}.{/if} O que a Forja deve fazer?</p>
         <div class="ag-sugestoes">{#each sugestoes as s}<button type="button" onclick={() => { texto = s; enviarTarefa(); }}>{s}</button>{/each}</div>
+        <p class="ag-dica">No campo abaixo, <kbd>@</kbd> cita um arquivo e <kbd>/</kbd> mostra os comandos.</p>
       </div>
     {/if}
     {#each itens as it (it.chave)}
@@ -340,9 +363,9 @@
         <div class="forja-desfeito" role="status">{@html ic.pasta}<span><b>Pasta reconectada</b> {it.para}</span></div>
       {/if}
     {/each}
-  </div></div>
+  </div>{#if itens.length && longeDoFim}<button type="button" class="ir-fim" onclick={descer} aria-label="Ir para o fim da conversa">{@html ic.baixo}</button>{/if}</div>
 
-  <form class="composer forja-composer" class:dragging={arrastando} onsubmit={(e) => { e.preventDefault(); enviarTarefa(); }}
+  <form class="composer forja-composer" class:dragging={arrastando} onsubmit={(e) => { e.preventDefault(); if (controle) controle.abort(); else enviarTarefa(); }}
     ondragover={(e) => { if (!id) return; e.preventDefault(); arrastando = true; }}
     ondragleave={(e) => { if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node)) arrastando = false; }}
     ondrop={(e) => { if (!id) return; e.preventDefault(); arrastando = false; anexar([...(e.dataTransfer?.files ?? [])]); }}>
@@ -370,12 +393,13 @@
           onchange={(e) => { const el = e.currentTarget as HTMLInputElement; anexar([...(el.files ?? [])]); el.value = ''; }}>
       {/if}
       <textarea rows="1" bind:this={campo} bind:value={texto} aria-label="Mensagem para a Forja"
-        placeholder={id ? 'Peça algo para este projeto. @ cita um arquivo, / mostra os comandos' : 'Diga o que fazer. Ao enviar, você escolhe a pasta do projeto.'}
+        placeholder={id ? 'Peça algo para este projeto' : 'Diga o que a Forja deve fazer'}
         oninput={() => { ajustarAltura(); lerCursor(); }} onclick={lerCursor} onkeyup={(e) => { if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) lerCursor(); }}
         role="combobox" aria-autocomplete="list" aria-expanded={Boolean(menuCampo)} aria-controls="forjaMenuCampo" aria-activedescendant={menuCampo ? `forjaMenuItem${ativo}` : undefined}
         onkeydown={teclaNoCampo}
         onpaste={(e) => { const fs = [...(e.clipboardData?.files ?? [])]; if (fs.length && id) { e.preventDefault(); anexar(fs); } }}></textarea>
-      <button type="submit" class="send" class:streaming={trabalhando} aria-label={trabalhando ? 'Parar' : 'Enviar'}>{@html ic.enviar}</button>
+      <button type="submit" class="send" class:streaming={trabalhando} disabled={!trabalhando && !texto.trim() && !anexos.length} title={trabalhando ? 'Parar (Esc)' : 'Enviar (Enter)'} aria-label={trabalhando ? 'Parar' : 'Enviar'}
+        onclick={(e) => { if (e.detail > 1) e.preventDefault(); }}>{@html ic.enviar}</button>
     </div>
   </form>
   {/if}

@@ -42,6 +42,10 @@ for (const tema of ['light', 'dark']) {
       await nav.esperar(`document.querySelector('.skeleton') === null`, 5000);
       await auditar(nav, `${nome} (tema ${tema === 'light' ? 'claro' : 'escuro'})`);
     }
+    if (await nav.avaliar(`(()=>{ const b = document.querySelector('.forja-ver'); b?.click(); return !!b; })()`)) { // última tela da lista: Forja com tarefa feita
+      await nav.esperar(`document.querySelector('.forja-vendo .ag-diff') !== null`, 2000);
+      await auditar(nav, `Forja com a diferença aberta (tema ${tema === 'light' ? 'claro' : 'escuro'})`);
+    }
     // Comparar respostas, já com as duas respostas e depois do voto (o diálogo inteiro)
     await nav.ir(`${servidor.base}/?r=${Date.now()}#/`, 2500);
     await nav.avaliar(`document.querySelector('.comparar-abrir').click()`);

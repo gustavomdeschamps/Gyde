@@ -4,7 +4,7 @@ import { mount } from 'svelte';
 import * as C from '$contratos';
 import { pedir, enviar as api, corpo } from './api.ts';
 import { toast, copiarTexto } from './util.ts';
-import { renderMarkdown } from './markdown.ts';
+import { renderMarkdown, tratarCliqueNaResposta } from './markdown.ts';
 import { tocarAbertura, aberturaJaVista } from './abertura.ts';
 import { mostrarLogin, mostrarQuestionario, esconderEntrada } from './entrada.ts';
 import { createSkillsPage } from './skills.svelte.ts';
@@ -38,6 +38,8 @@ mount(ListaConversas, { target: $('#convList') });
 // ---------- telas ----------
 const skills = createSkillsPage({ root: $('#skillsView'), renderMarkdown });
 const forja = createAgentePage({ root: $('#agenteView'), toast, renderMarkdown });
+
+document.addEventListener('click', tratarCliqueNaResposta);
 
 // ---------- rotas ----------
 async function rota() {

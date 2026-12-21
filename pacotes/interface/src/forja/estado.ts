@@ -26,7 +26,6 @@ export type Item = Turno | { tipo: 'desfeito'; chave: number; texto: string } | 
 export type Evento = { tipo: string; em?: number; [campo: string]: unknown };
 
 const MUDA = new Set(['escrever', 'editar', 'apagar']);
-let proximaChave = 1;
 
 function ultimoTurno(itens: Item[]): Turno | undefined {
   for (let i = itens.length - 1; i >= 0; i--) { const it = itens[i]; if (it?.tipo === 'turno') return it; }
@@ -54,12 +53,13 @@ function fechar(turno: Turno, ev: Evento, estado: FimTurno['estado'], agora: num
 }
 
 // Aplica um evento à lista de itens (altera a lista; o Svelte reage às mudanças).
+// a chave é a posição (a lista só cresce): refazer a lista a partir dos eventos não remonta os turnos nem fecha o que está aberto
 export function aplicar(itens: Item[], ev: Evento, aoVivo = false, agora = Date.now()): void {
-  if (ev.tipo === 'desfeito') { itens.push({ tipo: 'desfeito', chave: proximaChave++, texto: String(ev.texto ?? '') }); return; }
-  if (ev.tipo === 'reconectado') { itens.push({ tipo: 'reconectado', chave: proximaChave++, para: String(ev.para ?? '') }); return; }
+  if (ev.tipo === 'desfeito') { itens.push({ tipo: 'desfeito', chave: itens.length, texto: String(ev.texto ?? '') }); return; }
+  if (ev.tipo === 'reconectado') { itens.push({ tipo: 'reconectado', chave: itens.length, para: String(ev.para ?? '') }); return; }
   if (ev.tipo === 'tarefa') {
     const inicio = aoVivo ? agora : Number(ev.inicio ?? ev.em ?? agora);
-    itens.push({ tipo: 'turno', chave: proximaChave++, texto: String(ev.texto ?? ''), anexos: (ev.anexos as AnexoSalvo[]) ?? [], inicio, etapas: [], pensando: false, fim: null });
+    itens.push({ tipo: 'turno', chave: itens.length, texto: String(ev.texto ?? ''), anexos: (ev.anexos as AnexoSalvo[]) ?? [], inicio, etapas: [], pensando: false, fim: null });
     return;
   }
   const turno = ultimoTurno(itens);

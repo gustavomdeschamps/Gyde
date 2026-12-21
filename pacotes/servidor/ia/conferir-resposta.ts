@@ -34,6 +34,7 @@ export async function conferirResposta({ texto, mensagens, router, cadeia, signa
           content: `Rodei o código ${e.linguagem} da sua resposta e deu este erro: ${e.erro}\nCorrija e mande a resposta completa de novo, no mesmo formato e no mesmo tom, sem comentar esta mensagem nem pedir desculpas.`,
         }],
       });
+      if (r.cortado) break; // correção pela metade não troca uma resposta inteira
       const novo = acabamento(limparResposta(r.texto));
       const v2 = await verificarCodigo(novo);
       if (v2.rodou && !v2.erros.length) {

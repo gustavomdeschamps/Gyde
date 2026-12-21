@@ -41,7 +41,7 @@
 .trace-head .icon-btn { margin-left: auto; }
 .trace-body { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
 .trace-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 14px; min-height: 0; }
-.trace-code { border: 1px solid var(--border); border-radius: 14px; background: var(--code-bg); padding: 10px 0; overflow: auto; max-height: 52vh; font: 14px/1.7 var(--mono); }
+.trace-grid .trace-code { border: 1px solid var(--border); border-radius: 14px; background: var(--code-bg); padding: 10px 0; overflow: auto; max-height: 52vh; font: 14px/1.7 var(--mono); }
 .tl { display: flex; align-items: baseline; padding: 0 12px 0 0; position: relative; transition: background-color var(--t2) var(--ease); }
 .tl .ln { width: 40px; flex: none; text-align: right; padding-right: 12px; color: var(--text-faint); user-select: none; }
 .tl code.hljs { background: transparent; padding: 0; white-space: pre; font: inherit; }
@@ -107,7 +107,7 @@
 @keyframes mem-pisca { 0% { background: color-mix(in srgb, var(--accent) 34%, transparent); } 100% { background: transparent; } }
 @keyframes mem-entra { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .mem .mudou { animation: none; outline: 2px solid var(--accent); outline-offset: -2px; } .mem-caixa.nova, .mem-quadro.novo { animation: none; } }
-@media (max-width: 760px) { .trace-grid { grid-template-columns: 1fr; } .trace-code, .trace-side { max-height: 34vh; } }
+@media (max-width: 760px) { .trace-grid { grid-template-columns: 1fr; } .trace-grid .trace-code, .trace-side { max-height: 34vh; } }
 @media (max-width: 760px) { .trace-dialog.largo .trace-grid { grid-template-columns: 1fr; } .mem { grid-template-columns: 1fr; gap: 16px; } }
 
 /* "Mostrar o erro" num print enviado */

@@ -2,6 +2,8 @@
 // Usado pelo chat (botão Executar e Passo a passo).
 
 const RUN_TIMEOUT_MS = 6000;
+const CARGA_MAXIMA_MS = 90_000; // o Python vem da internet na primeira vez; passou disso, avisa em vez de esperar para sempre
+const SEM_PYTHON = 'Não consegui carregar o Python. Ele precisa de internet na primeira vez: confira a conexão e tente de novo.';
 export type Linguagem = 'python' | 'javascript';
 export interface ResultadoExecucao { ok?: boolean; timeout?: boolean; error?: string; logs?: string[]; [k: string]: unknown }
 export interface PedidoExecucao { mode: 'run' | 'check' | 'trace'; code: string; fn?: string; tests?: unknown[] }
@@ -12,9 +14,15 @@ const workers: Partial<Record<Linguagem, { w: Worker; ready: Promise<void> }>> =
 function getWorker(lang: Linguagem) {
   if (!workers[lang]) {
     const w = new Worker(`/runners/${lang === 'python' ? 'py' : 'js'}-worker.js`);
-    workers[lang] = { w, ready: lang !== 'python' ? Promise.resolve() : new Promise<void>((res) => {
-      const onReady = (e: MessageEvent) => { if (e.data?.type === 'ready') { w.removeEventListener('message', onReady); res(); } };
+    workers[lang] = { w, ready: lang !== 'python' ? Promise.resolve() : new Promise<void>((res, falha) => {
+      const desistir = () => { clearTimeout(prazo); w.terminate(); delete workers[lang]; falha(new Error(SEM_PYTHON)); }; // o próximo clique tenta do zero
+      const prazo = setTimeout(desistir, CARGA_MAXIMA_MS);
+      const onReady = (e: MessageEvent) => {
+        if (e.data?.type === 'falhou') desistir();
+        if (e.data?.type === 'ready') { clearTimeout(prazo); w.removeEventListener('message', onReady); w.removeEventListener('error', desistir); res(); }
+      };
       w.addEventListener('message', onReady);
+      w.addEventListener('error', desistir);
     }) };
   }
   return workers[lang]!;
@@ -24,8 +32,7 @@ export async function execute(lang: Linguagem, payload: PedidoExecucao, onLoadin
   const entry = getWorker(lang);
   let loaded = false;
   setTimeout(() => { if (!loaded) onLoading?.(); }, 150);
-  await entry.ready;
-  loaded = true;
+  try { await entry.ready; } catch (e) { return { ok: false, error: (e as Error).message, logs: [] }; } finally { loaded = true; }
   return new Promise((resolve) => {
     const timer = setTimeout(() => {
       entry.w.terminate();

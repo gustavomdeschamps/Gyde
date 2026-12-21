@@ -38,7 +38,7 @@ export const CATEGORIAS: Record<Tarefa, string[]> = {
 const SOFTWARE = new Set<Tarefa>(['codigo', 'sql', 'frontend', 'backend']);
 const NOMES: Record<Estrategia, number> = { direta: 1, revisada: 3, comparada: 3, especialistas: 4 }; // chamadas que cada estratégia precisa
 
-const PRAZO_PRIMEIRO_TEXTO = 45_000, PRAZO_ENTRE_PEDACOS = 60_000, PRAZO_APOIO = 60_000, PRAZO_RASCUNHO = 120_000;
+const PRAZO_PRIMEIRO_TEXTO = 45_000, PRAZO_DEPOIS_DE_DEMORA = 20_000, PRAZO_ENTRE_PEDACOS = 60_000, PRAZO_APOIO = 60_000, PRAZO_RASCUNHO = 120_000;
 const MAX_TENTATIVAS = 6; // nunca fica trocando de modelo para sempre
 const MAX_SIMULTANEAS = 8;
 const PRAZO_COLABORACAO = 150_000; // a colaboração inteira; passou disso, um modelo só responde
@@ -85,7 +85,18 @@ function criarFila(max: number) {
   };
 }
 
-interface PedacoStream { error?: { message?: string }; model?: string; usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number }; choices?: { delta?: { content?: unknown } }[] }
+// Resposta que parou no meio: o aviso vai para a tela e fica salvo junto (com o bloco de código fechado antes dele).
+// cerca de código ainda aberta no fim do texto (três ou mais crases ou ~), ou vazio
+const cercaAberta = (texto: string) => texto.split('\n').reduce((aberta, linha) => {
+  const m = /^\s*(`{3,}|~{3,})(.*)$/.exec(linha);
+  if (!m) return aberta;
+  if (!aberta) return m[1]!.startsWith('`') && m[2]!.includes('`') ? '' : m[1]!;
+  return m[1]!.startsWith(aberta) && !m[2]!.trim() ? '' : aberta;
+}, '');
+const avisoDeCorte = (texto: string, motivo: string) => `${cercaAberta(texto) ? `\n${cercaAberta(texto)}` : ''}\n\n*(${motivo} Peça para continuar.)*`;
+const POR_TAMANHO = 'A resposta chegou ao limite de tamanho do modelo e parou aqui.';
+export const respostaCortada = (texto: string) => /\*\([^()]* Peça para continuar\.\)\*\s*$/.test(texto);
+interface PedacoStream { error?: { message?: string }; model?: string; usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number }; choices?: { finish_reason?: string | null; delta?: { content?: unknown } }[] }
 
 export function criarOrquestrador({ router, provedores, catalogo, desempenho }: { router: Router; provedores: Provedores; catalogo: Catalogo; desempenho?: Desempenho }) {
   const fila = criarFila(MAX_SIMULTANEAS);
@@ -114,12 +125,13 @@ export function criarOrquestrador({ router, provedores, catalogo, desempenho }: 
   async function transmitir(cadeia: string[], mensagens: MensagemIA[], ex: Execucao, conta: { chamadas: number; modelos: string[] }): Promise<{ texto: string; modelo: string | null; consumo: Consumo | null }> {
     if (!cadeia.length) throw erroGyde('A IA ainda não está conectada. Abra Configurações > Conectar IA e cole uma chave grátis.', { status: 503, final: true });
     let ultimoErro: Error = erroGyde('Nenhum modelo respondeu.', { status: 502 });
+    let demorou = false; // um modelo já ficou mudo: os próximos têm menos tempo, para a pessoa não esperar minutos
     for (const modelo of cadeia.slice(0, MAX_TENTATIVAS)) {
       const prazo = new AbortController();
-      let relogio = setTimeout(() => prazo.abort(erroGyde('O modelo demorou demais para começar a responder.', { status: 504 })), PRAZO_PRIMEIRO_TEXTO);
+      let relogio = setTimeout(() => prazo.abort(erroGyde('O modelo demorou demais para começar a responder.', { status: 504 })), demorou ? PRAZO_DEPOIS_DE_DEMORA : PRAZO_PRIMEIRO_TEXTO);
       const sinal = AbortSignal.any([ex.signal, prazo.signal]);
       const filtro = criarFiltro();
-      let texto = '', mostrou = false;
+      let texto = '', mostrou = false, limite = false;
       const fim: { consumo: Consumo | null } = { consumo: null };
       const mostrar = (s: string) => { if (s) { texto += s; mostrou = true; ex.aoEscrever(s); } };
       try {
@@ -146,23 +158,26 @@ export function criarOrquestrador({ router, provedores, catalogo, desempenho }: 
               if (json.error) throw erroGyde(json.error.message || 'Erro no provedor.', { status: 502 });
               if (json.model && !consumo.modelo) consumo.modelo = json.model;
               if (json.usage) { consumo.tokens = provedores.tokensDe(json.usage); ex.registro?.tokens(json.usage); }
+              if (json.choices?.[0]?.finish_reason === 'length') limite = true;
               const delta = textoDoConteudo(json.choices?.[0]?.delta?.content);
               if (delta) mostrar(filtro.passar(delta));
             }
           }
           mostrar(filtro.terminar());
+          if (limite && texto.trim()) mostrar(avisoDeCorte(texto, POR_TAMANHO));
           fim.consumo = consumo;
         });
         clearTimeout(relogio);
         if (texto.trim()) { conta.modelos.push(fim.consumo?.modelo ?? modelo); return { texto, modelo: fim.consumo?.modelo ?? modelo, consumo: fim.consumo }; }
-        ultimoErro = erroGyde(`${modelo} respondeu vazio`, { status: 502 });
+        ultimoErro = erroGyde('A IA respondeu vazio. Tente de novo.', { status: 502 });
       } catch (e) {
         clearTimeout(relogio);
         const err = comoErro(e);
         // o que já apareceu na tela não some: fica como resposta (cortada) em vez de recomeçar com outro modelo
-        if (mostrou && !ex.signal.aborted) { conta.modelos.push(modelo); return { texto: `${texto}\n\n*(A resposta foi interrompida pelo provedor. Peça para continuar.)*`, modelo, consumo: null }; }
+        if (mostrou && !ex.signal.aborted) { mostrar(avisoDeCorte(texto, 'A resposta foi interrompida pelo provedor.')); conta.modelos.push(modelo); return { texto, modelo, consumo: null }; }
         if (ex.signal.aborted || err.name === 'AbortError' && !prazo.signal.aborted || err.final || err.status === 429) throw err;
-        ultimoErro = err;
+        demorou ||= prazo.signal.aborted;
+        ultimoErro = /^(terminated|fetch failed)$/.test(err.message) ? erroGyde('A conexão com a IA caiu no meio da resposta. Tente de novo.', { status: 502 }) : err;
       }
     }
     throw ultimoErro;
@@ -176,7 +191,7 @@ export function criarOrquestrador({ router, provedores, catalogo, desempenho }: 
       tempoLimite: opcoes.prazo ?? PRAZO_APOIO, ...(opcoes.valida ? { valida: opcoes.valida } : {}),
     }));
   }
-  const entregar = (ex: Execucao, texto: string) => { const limpo = limparResposta(texto); ex.aoEscrever(limpo); return limpo; };
+  const entregar = (ex: Execucao, texto: string, cortado: boolean) => { const limpo = limparResposta(texto), final = cortado ? limpo + avisoDeCorte(limpo, POR_TAMANHO) : limpo; ex.aoEscrever(final); return final; };
 
   // pede a um segundo modelo real que procure erros. null = sem revisão válida (a resposta segue sem o selo de revisada)
   async function revisar(plano: Plano, mensagens: MensagemIA[], rascunho: string, modeloRascunho: string | null, ex: Execucao, conta: { chamadas: number; modelos: string[] }): Promise<{ problemas: Problema[]; modelo: string } | null> {
@@ -204,14 +219,14 @@ export function criarOrquestrador({ router, provedores, catalogo, desempenho }: 
     const rev = await revisar(plano, mensagens, rascunho, r.modelo, ex, conta);
     // só problema grave reescreve: nas avaliações, apontamentos menores do revisor chegaram a estragar respostas certas
     const graves = rev?.problemas.filter((p) => p.gravidade === 'alta') ?? [];
-    if (!graves.length) return { texto: entregar(ex, rascunho), modelo: r.modelo, revisadaPorOutro: Boolean(rev), mudou: false };
+    if (!graves.length) return { texto: entregar(ex, rascunho, r.cortado), modelo: r.modelo, revisadaPorOutro: Boolean(rev), mudou: false };
     ex.aoStatus?.('Corrigindo o que a revisão encontrou…');
     try {
       const final = await transmitir(plano.principal, [...mensagens, { role: 'assistant', content: rascunho }, { role: 'user', content: `${PROMPT_REESCRITA}\n\nPROBLEMAS APONTADOS:\n${formatarProblemas(graves)}` }], ex, conta);
       return { texto: final.texto, modelo: final.modelo, revisadaPorOutro: true, mudou: true };
     } catch (e) {
       if (ex.signal.aborted) throw e;
-      return { texto: entregar(ex, rascunho), modelo: r.modelo, revisadaPorOutro: false, mudou: false }; // correção falhou: fica o rascunho, sem o selo
+      return { texto: entregar(ex, rascunho, r.cortado), modelo: r.modelo, revisadaPorOutro: false, mudou: false }; // correção falhou: fica o rascunho, sem o selo
     }
   }
 
@@ -226,16 +241,16 @@ export function criarOrquestrador({ router, provedores, catalogo, desempenho }: 
     const ok = [a, b].flatMap((x) => (x.status === 'fulfilled' ? [x.value] : []));
     if (!ok.length) return { ...(await transmitirDireta(plano, mensagens, ex, conta)), revisadaPorOutro: false, mudou: false };
     for (const r of ok) conta.modelos.push(r.modelo);
-    const [ra, rb] = ok.map((r) => ({ ...r, texto: limparResposta(r.texto) })) as [{ texto: string; modelo: string }, { texto: string; modelo: string } | undefined];
+    const [ra, rb] = ok.map((r) => ({ ...r, texto: limparResposta(r.texto) })) as [{ texto: string; modelo: string; cortado: boolean }, { texto: string; modelo: string; cortado: boolean } | undefined];
     // só um respondeu, ou os dois são o mesmo modelo real: não existe comparação para fazer
-    if (!rb || mesmoModeloReal(ra.modelo, rb.modelo) || ra.texto === rb.texto) return { texto: entregar(ex, ra.texto), modelo: ra.modelo, revisadaPorOutro: false, mudou: false };
+    if (!rb || mesmoModeloReal(ra.modelo, rb.modelo) || ra.texto === rb.texto) return { texto: entregar(ex, ra.texto, ra.cortado), modelo: ra.modelo, revisadaPorOutro: false, mudou: false };
     ex.aoStatus?.('Comparando as respostas…');
     try {
       const final = await transmitir(plano.principal, [...mensagens, { role: 'user', content: `${PROMPT_SINTESE}\n\n<resposta_1>\n${ra.texto.slice(0, 16_000)}\n</resposta_1>\n\n<resposta_2>\n${rb.texto.slice(0, 16_000)}\n</resposta_2>` }], ex, conta);
       return { texto: final.texto, modelo: final.modelo, revisadaPorOutro: true, mudou: true };
     } catch (e) {
       if (ex.signal.aborted) throw e;
-      return { texto: entregar(ex, ra.texto), modelo: ra.modelo, revisadaPorOutro: false, mudou: false };
+      return { texto: entregar(ex, ra.texto, ra.cortado), modelo: ra.modelo, revisadaPorOutro: false, mudou: false };
     }
   }
 

@@ -37,6 +37,15 @@ function forja(mensagens) {
     ];
     return roteiro[Math.min(passo, roteiro.length - 1)];
   }
+  // DIFF-LINHAS: lê algumas vezes (dá tempo de rolar a tela), muda parte de um trecho e responde com código para copiar
+  if (/DIFF-LINHAS/.test(tarefa)) {
+    const roteiro = [
+      ...Array.from({ length: 4 }, () => ({ pensamento: 'Leio com calma.', acoes: [{ ferramenta: 'ler', args: { caminho: 'soma.js' } }, { ferramenta: 'listar', args: { caminho: '.' } }] })),
+      { pensamento: 'Corrijo.', acoes: [{ ferramenta: 'editar', args: { caminho: './soma.js', procurar: 'function soma(a, b) {\n  return a - b;\n}', substituir: 'function soma(a, b) {\n  // devolve o total\n  return a + b;\n}' } }, { ferramenta: 'executar', args: { comando: 'npm test' } }] },
+      { pensamento: 'Pronto.', resposta: '**O que fiz**\nCorrigi a soma.\n\n**Como usar**\n\n```js\nconst dobro = [1, 2, 3].map((n) => soma(n, n));\nconsole.log(dobro.join(", "));\n```' },
+    ];
+    return roteiro[Math.min(passo, roteiro.length - 1)];
+  }
   // PREGUICA: pedido de correção que o modelo tenta encerrar sem agir; depois da cobrança, lê, corrige e testa
   if (/PREGUICA/.test(tarefa)) {
     const roteiro = [
@@ -148,13 +157,18 @@ export async function provedorFalso() {
     if (/Você é a Forja/.test(textoDe(mensagens[0]?.content))) {
       // CIDADE-AO-VIVO anda devagar, para dar tempo de a Cidade abrir e mostrar cada passo
       if (/CIDADE-AO-VIVO/.test(mensagens.map((m) => textoDe(m.content)).join(' '))) await new Promise((r) => setTimeout(r, 2500));
+      if (/DIFF-LINHAS/.test(mensagens.map((m) => textoDe(m.content)).join(' '))) await new Promise((r) => setTimeout(r, 700));
       return json(200, { model: MODELO, usage, choices: [{ message: { role: 'assistant', content: ((r) => (typeof r === 'string' ? r : JSON.stringify(r)))(forja(mensagens)) } }] });
     }
     const pergunta = textoDe(mensagens.filter((m) => m.role === 'user').at(-1)?.content).trim();
     // o Gyde rodou o código da resposta, deu erro e pediu a correção: devolve a versão que roda
     if (!corpo.stream && /^Rodei o código/.test(pergunta)) return json(200, { model: MODELO, usage, choices: [{ message: { role: 'assistant', content: ['Assim:', '```js', 'function media(l) { return l.length ? l.reduce((a, b) => a + b, 0) / l.length : 0; }', 'console.log(media([]));', '```'].join('\n') } }] });
+    // TITULO-LENTO: o título da conversa demora (a resposta já chegou)
+    if (!corpo.stream && /TITULO-LENTO/.test(pergunta)) await espera(6000);
     if (!corpo.stream) return json(200, { model: MODELO, usage, choices: [{ message: { role: 'assistant', content: 'Conversa de teste' } }] });
 
+    // QUEDA-DA-IA: nenhum modelo responde (a conversa não pode perder o que já tinha)
+    if (/QUEDA-DA-IA/.test(pergunta)) return json(500, { error: { message: 'fora do ar' } });
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' });
     const enviar = (o) => res.write(`data: ${JSON.stringify(o)}\n\n`);
     // CODIGO-QUEBRADO: a resposta traz código JavaScript que dá erro ao rodar (o Gyde confere e pede a correção)

@@ -3,6 +3,41 @@
 As extensões seguem a versão do app desde a 2.1.0. Histórico da extensão do VS Code:
 [pacotes/extensao-vscode/CHANGELOG.md](pacotes/extensao-vscode/CHANGELOG.md).
 
+## 2.11.0
+
+### Segurança (atualize)
+- O Gyde do seu computador só atende por 127.0.0.1 ou localhost. Antes, um site malicioso aberto no navegador podia
+  apontar o próprio endereço para o seu computador e falar com o Gyde.
+- A Forja roda sem perguntar só comandos conhecidos de testar, compilar, conferir e ler. O resto pede o seu OK (antes
+  passavam direto `npx`, `git checkout .`, `git stash`, `copy /y` e gravações disfarçadas em arquivo).
+- O `.env` não pode mais ser lido por outros nomes do mesmo arquivo no Windows.
+- Modo público: refazer o cadastro pendente de outra pessoa não troca mais a senha que ela confirma.
+- Dependências atualizadas (Electron 45.8.2, Vite 6.4.6): nenhum problema conhecido no que vai no app. Restam avisos em
+  duas ferramentas usadas só para gerar o instalador, ainda sem versão corrigida compatível.
+
+### Seu trabalho não se perde
+- "Gerar de novo" e "Editar" só trocam a resposta antiga quando a nova existe. Se a IA falhar, a conversa volta como estava.
+- Desfazer não apaga mais o que você escreveu nos arquivos enquanto a Forja trabalhava. Arquivo com mais de 2 MB, que
+  não cabe no Desfazer, pede o seu OK antes.
+- A Forja não estraga mais os acentos de arquivos antigos (Windows-1252): ela recusa e explica o que fazer.
+
+### Correções
+- Resposta que para no meio (queda ou limite de tamanho do modelo) sai com aviso, e o aviso fica salvo.
+- Código comum, como `senha = campo.value`, não vira mais "[segredo removido]" para o modelo.
+- Comando que deixa um programa ligado em segundo plano não prende mais a tarefa.
+- Num computador ocupado, código certo não é mais acusado de "não terminou em 3 segundos".
+- Executar Python sem internet explica o motivo em vez de carregar para sempre.
+- Arquivos do projeto em pastas chamadas `users` ou `windows` não bloqueiam mais os comandos.
+- Um endereço malformado no Ao vivo não derruba mais o Gyde, nem um cookie estragado de outro programa.
+
+### Interface
+- Copiar, Executar e Passo a passo funcionam também nos blocos de código da Forja e das Skills. Botão novo para quebrar
+  linhas longas.
+- A Forja mostra quantas linhas entraram e saíram de cada arquivo e abre a diferença com um clique.
+- Subir para ler enquanto a Forja trabalha não puxa mais a tela para o fim. Esc para a tarefa.
+- Sem IA conectada, o rodapé avisa (antes dizia "Online").
+- No celular, o nome do projeto, os botões do código e a aba escolhida nas Configurações não ficam mais cortados.
+
 ## 2.10.0
 
 Inclui a 2.9.0 (Cidade e Ao vivo, abaixo), que não teve instalador próprio: a revisão crítica achou problemas de

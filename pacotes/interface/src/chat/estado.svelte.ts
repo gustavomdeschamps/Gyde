@@ -11,6 +11,7 @@ import { lerEventos } from './sse.ts';
 export const MODELO_PADRAO = 'gyde-1';
 const LADO_MAX_IMAGEM = 1600;
 const MAX_ARQUIVO = 25 * 1024 * 1024;
+const MAX_ANEXOS = 20; // o mesmo limite do servidor
 
 export type Anexo = { kind: 'image' | 'file'; name: string; dataUrl?: string; text?: string };
 export type Pendente = Anexo & { carregando: boolean; sub?: string };
@@ -51,7 +52,14 @@ export const chat = $state({
   rolar: 0, // incrementa para pedir "descer até o fim" (forçado)
 });
 
-let controle: AbortController | null = null;
+// respostas chegando agora, uma por conversa: abrir outra conversa não corta a resposta nem trava o campo da que foi aberta
+interface Fluxo { controle: AbortController; resposta: NonNullable<typeof chat.resposta>; temporaria: typeof chat.temporaria }
+// eslint-disable-next-line svelte/prefer-svelte-reactivity -- não é para a tela reagir: quem reage é o estado "chat"
+const fluxos = new Map<string, Fluxo>();
+const fluxoAtual = () => (chat.convId ? fluxos.get(chat.convId) : undefined);
+// o que a pessoa escreveu volta para o campo quando o envio não é aceito, mesmo que a tela recarregue (sessão expirada)
+const RASCUNHO = 'gyde-rascunho';
+try { chat.texto = sessionStorage.getItem(RASCUNHO) ?? ''; sessionStorage.removeItem(RASCUNHO); } catch { /* sem storage */ }
 const salvo = () => { try { return (localStorage.getItem('model') || MODELO_PADRAO).replace(/^bugo-/, 'gyde-'); } catch { return MODELO_PADRAO; } };
 // embaixo da resposta: o nome do modelo que respondeu (respostas antigas podem ter guardado só "Gyde 1")
 export const rotuloModelo = (id: string | null | undefined) => chat.marcas.find((m) => m.id === id)?.label ?? (id === 'auto' ? 'Automático' : nomeModelo(id));
@@ -74,7 +82,8 @@ export async function abrirConversa(id: string, { manterRolagem = false } = {}) 
     const c = await pedir(`/api/conversations/${id}`, C.Conversa);
     if (esta !== ultimaAbertura) return;
     chat.convId = c.id; chat.titulo = c.title === 'Nova conversa' ? '' : c.title; chat.modeloConversa = c.model;
-    chat.mensagens = c.messages ?? []; chat.resposta = null; chat.temporaria = null;
+    const vivo = fluxos.get(c.id);
+    chat.mensagens = c.messages ?? []; chat.resposta = vivo?.resposta ?? null; chat.temporaria = null; chat.transmitindo = Boolean(vivo);
     chat.modelo = c.model.replace(/^bugo-/, 'gyde-');
     document.title = c.title === 'Nova conversa' ? 'Gyde' : `${c.title} · Gyde`;
     if (!manterRolagem) chat.rolar++;
@@ -88,8 +97,7 @@ export async function abrirConversa(id: string, { manterRolagem = false } = {}) 
 
 export function novaConversa() {
   ultimaAbertura++;
-  controle?.abort();
-  Object.assign(chat, { convId: null, titulo: '', modeloConversa: null, mensagens: [], resposta: null, temporaria: null });
+  Object.assign(chat, { transmitindo: false, convId: null, titulo: '', modeloConversa: null, mensagens: [], resposta: null, temporaria: null });
   chat.modelo = salvo();
   try { localStorage.setItem('model', chat.modelo); } catch { /* sem storage */ }
   document.title = 'Gyde';
@@ -160,6 +168,7 @@ export const adicionarZip = (arquivo: File) => adicionarProjeto(arquivo.name, ()
 
 export async function adicionarArquivos(arquivos: File[]) {
   for (const arquivo of arquivos) {
+    if (chat.pendentes.length >= MAX_ANEXOS) { toast(`No máximo ${MAX_ANEXOS} anexos por mensagem.`); break; }
     if (arquivo.size > MAX_ARQUIVO) { toast(`${arquivo.name} passa de 25 MB`); continue; }
     if (/\.zip$/i.test(arquivo.name)) { await adicionarZip(arquivo); continue; }
     chat.pendentes.push({ name: arquivo.name, carregando: true, kind: arquivo.type.startsWith('image/') ? 'image' : 'file' });
@@ -170,7 +179,11 @@ export async function adicionarArquivos(arquivos: File[]) {
         const r = await enviarApi<{ text: string; pages: number }>('/api/extract', { method: 'POST', body: arquivo });
         if (!r.text) throw new Error(`O PDF ${arquivo.name} não tem texto selecionável.`);
         item.text = r.text; item.sub = `PDF · ${r.pages} pág.`;
-      } else { item.text = await arquivo.text(); item.sub = 'Texto'; }
+      } else {
+        const conteudo = await arquivo.text();
+        if (conteudo.includes('\0')) throw new Error(`${arquivo.name} não é um arquivo de texto, então o Gyde não consegue ler.`);
+        item.text = conteudo; item.sub = 'Texto';
+      }
       item.carregando = false;
     } catch (e) {
       chat.pendentes.splice(chat.pendentes.indexOf(item), 1);
@@ -186,51 +199,62 @@ export const podeEnviar = () => chat.transmitindo || Boolean(chat.texto.trim()) 
 // mesma hora; se a recarga chegasse antes de o servidor gravar, a resposta parcial sumia (e o teste falhava às vezes).
 // Se o servidor não confirmar, corta aqui mesmo (e recarrega, como antes).
 export async function parar() {
-  const c = controle, id = chat.convId;
-  if (!c || !id) { c?.abort(); return; }
+  const fluxo = fluxoAtual(), id = chat.convId;
+  if (!fluxo || !id) return;
+  const c = fluxo.controle;
   let parado = false;
   try { parado = (await pedir(`/api/conversations/${id}/parar`, C.Parada, { method: 'POST' })).parado; } catch { /* servidor sem resposta */ }
   if (!parado) c.abort();
-  else setTimeout(() => { if (controle === c) c.abort(); }, 5000); // garantia: se o fim não chegar, não fica preso
+  else setTimeout(() => { if (fluxos.get(id) === fluxo) c.abort(); }, 5000); // garantia: se o fim não chegar, não fica preso
 }
 
 export async function enviar({ mode = 'new', messageId, content, attachments }: { mode?: Modo; messageId?: string; content?: string; attachments?: Anexo[] } = {}) {
   if (chat.transmitindo) return;
   if (!chat.convId) {
+    const abertura = ultimaAbertura;
+    chat.transmitindo = true; // dois Enter juntos não criam duas conversas
     try {
       const c = await pedir('/api/conversations', C.Conversa, corpo({ model: chat.modelo }));
+      if (abertura !== ultimaAbertura) return; // a pessoa abriu outra conversa enquanto esta era criada
       chat.convId = c.id; chat.modeloConversa = c.model;
       history.replaceState(null, '', `#/c/${c.id}`);
-    } catch (e) { toast(mensagemDe(e)); return; }
+    } catch (e) { toast(mensagemDe(e)); return; } finally { if (abertura === ultimaAbertura) chat.transmitindo = false; }
   }
+  const pendentes = chat.pendentes;
   if (mode === 'new' && content === undefined) {
     content = chat.texto;
     attachments = chat.pendentes.filter((a) => !a.carregando).map(({ kind, name, dataUrl, text }) => ({ kind, name, dataUrl, text }));
     if (!content.trim() && !attachments.length) return;
     chat.texto = ''; chat.pendentes = [];
   }
-  // tira do estado local o que o servidor também vai apagar
-  if (mode === 'regenerate' || mode === 'edit') {
+  // tira da tela o que a resposta nova vai substituir; o servidor só apaga quando ela existe, então se der erro tudo volta
+  const antes = mode === 'regenerate' || mode === 'edit' ? chat.mensagens : null;
+  if (antes) {
     const i = chat.mensagens.findIndex((m) => m.id === messageId);
     if (i !== -1) chat.mensagens = chat.mensagens.slice(0, i);
   }
   const envio: Envio = { mode, messageId, content, attachments, model: chat.modelo, kind: mode === 'new' && chat.modoImagem ? 'image' : 'chat' };
   if (envio.kind === 'image') chat.modoImagem = false;
-  controle = new AbortController();
   // a resposta pertence a esta conversa: se a pessoa abrir outra (ou "Nova conversa"), o que ainda chegar é ignorado,
   // senão uma mensagem da conversa antiga aparece na nova
   const minhaConversa = chat.convId;
+  const abertura = ultimaAbertura; // reabrir a mesma conversa também recarrega as mensagens
   const atual = () => chat.convId === minhaConversa;
   chat.transmitindo = true;
   chat.temporaria = mode === 'new' || mode === 'edit' ? { content: content ?? '', attachments: attachments ?? [] } : null;
   chat.resposta = { texto: '', status: '', skills: [], agente: null, sugestao: null, erro: null, envio };
   chat.rolar++;
+  const resposta = chat.resposta; // continua recebendo o texto mesmo com outra conversa na tela
+  const fluxo: Fluxo = { controle: new AbortController(), resposta, temporaria: chat.temporaria };
+  fluxos.set(minhaConversa, fluxo);
+  const terminou = () => { if (fluxos.get(minhaConversa) !== fluxo) return; fluxos.delete(minhaConversa); if (atual()) chat.transmitindo = false; };
+  let aceita = mode === 'retry' || mode === 'regenerate'; // o servidor já guardou a pergunta
 
   // o texto chega em pedaços: junta e desenha no máximo uma vez por quadro
   let acumulado = '', quadro = 0;
-  const desenhar = () => { quadro = 0; if (chat.resposta) chat.resposta.texto = acumulado; };
+  const desenhar = () => { quadro = 0; resposta.texto = acumulado; };
   try {
-    const res = await fetch(`/api/conversations/${chat.convId}/messages`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-gyde': '1' }, body: JSON.stringify(envio), signal: controle.signal });
+    const res = await fetch(`/api/conversations/${minhaConversa}/messages`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-gyde': '1' }, body: JSON.stringify(envio), signal: fluxo.controle.signal });
     if (!res.ok || !res.body) throw new Error((await res.json().catch(() => ({})) as { error?: string }).error || `Erro ${res.status}`);
     const leitor = res.body.pipeThrough(new TextDecoderStream()).getReader();
     let buffer = '';
@@ -240,15 +264,19 @@ export async function enviar({ mode = 'new', messageId, content, attachments }: 
       const lidos = lerEventos(buffer + value);
       buffer = lidos.resto;
       for (const ev of lidos.eventos) {
-        if (!atual()) break;
-        if (ev.type === 'user') { chat.mensagens.push(C.Mensagem.parse(ev.message)); chat.temporaria = null; }
-        else if (ev.type === 'skills' && chat.resposta) chat.resposta.skills = ev.skills as SkillAtiva[];
-        else if (ev.type === 'sugestao-skill' && chat.resposta) chat.resposta.sugestao = ev.skill as SugestaoSkill;
-        else if (ev.type === 'agente' && chat.resposta) chat.resposta.agente = ev.agente as AgenteAtivo;
-        else if (ev.type === 'status' && chat.resposta) chat.resposta.status = String(ev.text);
-        else if (ev.type === 'delta') { acumulado += String(ev.text); if (chat.resposta?.status) chat.resposta.status = ''; if (!quadro) quadro = requestAnimationFrame(desenhar); }
+        if (ev.type === 'user') {
+          aceita = true;
+          const m = C.Mensagem.parse(ev.message);
+          if (atual() && !chat.mensagens.some((x) => x.id === m.id)) chat.mensagens.push(m);
+          if (atual()) chat.temporaria = null;
+        }
+        else if (ev.type === 'skills') resposta.skills = ev.skills as SkillAtiva[];
+        else if (ev.type === 'sugestao-skill') resposta.sugestao = ev.skill as SugestaoSkill;
+        else if (ev.type === 'agente') resposta.agente = ev.agente as AgenteAtivo;
+        else if (ev.type === 'status') resposta.status = String(ev.text);
+        else if (ev.type === 'delta') { acumulado += String(ev.text); if (resposta.status) resposta.status = ''; if (!quadro) quadro = requestAnimationFrame(desenhar); }
         // versão final do servidor (acabamento, código conferido e corrigido): troca o texto que chegou aos pedaços
-        else if (ev.type === 'substituir') { acumulado = String(ev.text); if (chat.resposta) chat.resposta.status = ''; if (!quadro) quadro = requestAnimationFrame(desenhar); }
+        else if (ev.type === 'substituir') { acumulado = String(ev.text); resposta.status = ''; if (!quadro) quadro = requestAnimationFrame(desenhar); }
         else if (ev.type === 'done') {
           cancelAnimationFrame(quadro);
           const m = C.Mensagem.parse(ev.message);
@@ -263,13 +291,13 @@ export async function enviar({ mode = 'new', messageId, content, attachments }: 
             if (consumo.provedor === 'offline' && uso.dados?.modo === 'auto') toast('O FreeLLMAPI não respondeu: esta resposta veio do modelo local, que é mais simples.');
             atualizarUso();
           }
-          if (chat.resposta?.skills.length) chat.metaSkills[m.id] = chat.resposta.skills;
-          if (chat.resposta?.agente) chat.metaAgente[m.id] = chat.resposta.agente;
-          if (chat.resposta?.sugestao) chat.metaSugestao[m.id] = chat.resposta.sugestao;
-          chat.mensagens.push(m);
-          chat.resposta = null;
+          if (resposta.skills.length) chat.metaSkills[m.id] = resposta.skills;
+          if (resposta.agente) chat.metaAgente[m.id] = resposta.agente;
+          if (resposta.sugestao) chat.metaSugestao[m.id] = resposta.sugestao;
+          if (atual()) { if (!chat.mensagens.some((x) => x.id === m.id)) chat.mensagens.push(m); chat.resposta = null; }
+          terminou(); // a conexão segue aberta só para o título: o campo já pode ser usado
         } else if (ev.type === 'title') {
-          chat.titulo = String(ev.title); document.title = `${ev.title} · Gyde`;
+          if (atual()) { chat.titulo = String(ev.title); document.title = `${ev.title} · Gyde`; }
           carregarConversas();
         } else if (ev.type === 'error') throw new Error(String(ev.error));
       }
@@ -278,23 +306,38 @@ export async function enviar({ mode = 'new', messageId, content, attachments }: 
     cancelAnimationFrame(quadro);
     if (e instanceof DOMException && e.name === 'AbortError') {
       // parado pelo usuário: o servidor salva o que já chegou; recarrega para ficar em sincronia
-      chat.transmitindo = false; controle = null;
-      if (atual()) await abrirConversa(chat.convId!, { manterRolagem: true });
-    } else if (chat.resposta && atual()) {
-      chat.resposta.erro = mensagemDe(e); chat.rolar++;
+      terminou();
+      if (atual()) await abrirConversa(minhaConversa, { manterRolagem: true });
+      // parada antes do primeiro texto, a edição não foi gravada: o texto volta para o campo
+      if (mode === 'edit' && atual() && !chat.texto && !chat.mensagens.some((m) => m.role === 'user' && m.content === content)) chat.texto = content ?? '';
+    } else if (fluxos.get(minhaConversa) === fluxo) {
+      if (!aceita && mode === 'new') { // o servidor nem recebeu: o texto e os anexos voltam para o campo
+        try { sessionStorage.setItem(RASCUNHO, content ?? ''); } catch { /* sem storage */ }
+        toast(mensagemDe(e));
+        if (!chat.texto) { chat.texto = content ?? ''; chat.pendentes = pendentes; }
+        if (atual()) { chat.resposta = null; chat.temporaria = null; }
+      } else if (atual()) {
+        // a resposta antiga volta; se a conversa foi reaberta no meio, a lista já veio inteira do servidor
+        if (antes && abertura === ultimaAbertura) { chat.mensagens = antes; chat.temporaria = null; }
+        resposta.erro = mensagemDe(e); chat.rolar++;
+        // caiu a conexão no meio da troca: o servidor pode já ter gravado o pedaço, e a cópia da tela não vale mais
+        if (antes && e instanceof TypeError) { terminou(); await new Promise((r) => setTimeout(r, 500)); if (atual() && !chat.transmitindo) { await abrirConversa(minhaConversa, { manterRolagem: true }); toast(mensagemDe(e)); } }
+      } else toast(`A resposta da outra conversa falhou: ${mensagemDe(e)}`);
     }
   } finally {
-    controle = null;
-    chat.transmitindo = false;
+    terminou();
+    if (aceita) { try { sessionStorage.removeItem(RASCUNHO); } catch { /* sem storage */ } }
     carregarConversas();
   }
 }
 
-// "Tentar de novo" depois de um erro: se a pergunta já foi salva, pede só uma resposta nova; senão, reenvia tudo
+// "Tentar de novo" depois de um erro: se a pergunta já foi salva, pede só uma resposta nova; senão (ou se era uma edição ou
+// "Gerar de novo", que deixam a conversa como estava), reenvia tudo
 export function tentarDeNovo() {
   const envio = chat.resposta?.envio;
   chat.resposta = null;
-  if (chat.mensagens.at(-1)?.role === 'user') enviar({ mode: 'retry' });
+  const troca = envio?.mode === 'edit' || envio?.mode === 'regenerate';
+  if (!troca && chat.mensagens.at(-1)?.role === 'user') enviar({ mode: 'retry' });
   else if (envio) { chat.temporaria = null; enviar({ mode: envio.mode, messageId: envio.messageId, content: envio.content, attachments: envio.attachments }); }
 }
 

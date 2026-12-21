@@ -43,6 +43,8 @@
   }
   // ao trocar de aba, busca os dados dela (untrack: o carregamento escreve estado e não pode reativar o efeito)
   $effect(() => { const a = aba; untrack(() => { if (a === 'uso' || a === 'ia') atualizarUso(); if (a === 'ia') carregarChave(); }); });
+  // no celular as abas rolam para o lado: a escolhida precisa aparecer inteira
+  $effect(() => { dialogo?.querySelector(`[data-aba="${aba}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
 
   const salvar = async (dados: Partial<C.TPreferencias>) => {
     try { pref = await pedir('/api/settings', C.Preferencias, { method: 'PUT', body: JSON.stringify(dados) }); toast('Salvo'); } catch (e) { toast(mensagemDe(e)); }

@@ -7,7 +7,7 @@ import globals from 'globals';
 import svelteConfig from './pacotes/interface/svelte.config.js';
 
 export default ts.config(
-  { ignores: ['**/dist/**', 'dist-desktop/**', 'node_modules/**', 'pacotes/interface/public/runners/**', 'pacotes/extensao-vscode/media/marked.esm.js', 'pacotes/extensao-vscode/media/purify.es.mjs', 'pacotes/extensao-chrome/vendor/**'] },
+  { ignores: ['.claude/**', '**/dist/**', 'dist-desktop/**', 'node_modules/**', 'pacotes/interface/public/runners/**', 'pacotes/extensao-vscode/media/marked.esm.js', 'pacotes/extensao-vscode/media/purify.es.mjs', 'pacotes/extensao-chrome/vendor/**'] },
   js.configs.recommended,
   ...ts.configs.recommended,
   ...svelte.configs.recommended,
