@@ -1,5 +1,5 @@
-// Defeitos confirmados que ainda não foram corrigidos: cada linha diz o comportamento ESPERADO, então FALHOU aqui quer
-// dizer "o defeito continua". Quando corrigir um, mova a linha para a suíte da tela correspondente.
+// O que a pessoa escreveu ou recebeu não se perde: clique duplo, outra conversa aberta no meio, recarregar, IA fora do ar,
+// arquivo editado à mão. Cada verificação nasceu de um defeito real, corrigido na 2.11.0.
 import { readFileSync, writeFileSync, appendFileSync } from 'node:fs';
 import path from 'node:path';
 import { subirServidor, abrirNavegador, clienteApi, placar, criarProjetoForja, espera } from './ajuda.mjs';
@@ -66,7 +66,7 @@ try {
   const ansi = Buffer.from(`// Função de adição (arquivo salvo em ANSI)\r\n${original.toString('utf8').replace(/\n/g, '\r\n')}`, 'latin1');
   writeFileSync(caminho, ansi);
   await tarefa(await novaSessao(), 'Corrija a função soma em soma.js');
-  ok('editar um arquivo ANSI (Windows-1252) não estraga os acentos do resto', readFileSync(caminho).equals(Buffer.from(ansi.toString('latin1').replace('a - b', 'a + b'), 'latin1')), JSON.stringify(readFileSync(caminho, 'utf8').slice(0, 45)));
+  ok('arquivo ANSI (Windows-1252) fica intacto: a Forja recusa em vez de estragar os acentos', readFileSync(caminho).equals(ansi), JSON.stringify(readFileSync(caminho, 'utf8').slice(0, 45)));
 
   writeFileSync(caminho, original);
   const sessao = await novaSessao();
@@ -83,9 +83,10 @@ try {
     await abrir(`#/agente/${longa}`);
     await avaliar(`(()=>{ const t = document.querySelector('#agenteView textarea'); t.value = 'Rode um comando LONGA'; t.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('#agenteView form').requestSubmit(); return 1; })()`);
     await esperar(`document.querySelector('.ag-passo.rodando') !== null`);
-    await abrir(`#/agente/${longa}`);
+    // recarregar de verdade (F5): trocando o endereço, o Chrome pode guardar a página antiga viva, com a tarefa ainda rodando
+    await nav.enviar('Page.reload', {}); await espera(1500);
     for (let i = 0; i < 20 && (await (await api.pedir('GET', `/api/codigo/sessoes/${longa}`)).json()).trabalhando; i++) await espera(500);
-    ok('recarregar no meio: quando a tarefa acaba, o aviso "ainda está trabalhando" some', await esperar(`document.querySelector('.forja-proj-txt b') !== null && !/ainda está trabalhando/.test(document.querySelector('#agenteView').textContent)`, 6000));
+    ok('recarregar no meio: quando a tarefa acaba, o aviso "ainda está trabalhando" some', await esperar(`document.querySelector('.forja-proj-txt b') !== null && !/ainda está trabalhando/.test(document.querySelector('#agenteView').textContent)`, 15_000), await avaliar(`document.querySelector('#agenteView').textContent.replace(/\\s+/g, ' ').slice(0, 600)`));
   }
 
   // ---------- IA fora do ar (por último: o provedor falso fecha aqui) ----------

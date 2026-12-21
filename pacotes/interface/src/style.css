@@ -548,3 +548,6 @@ label.btn.desligado { opacity: .6; pointer-events: none; }
 .diagnostico li.ok .diag-ic svg { color: var(--success); }
 .diagnostico li.aviso .diag-ic svg { color: var(--text-soft); }
 .diagnostico li.erro .diag-ic svg { color: var(--danger); }
+
+/* sem mouse não existe "passar por cima": as ações ficam visíveis */
+@media (hover: none) { .msg-actions { opacity: 1; transform: none; } }
