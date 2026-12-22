@@ -3,7 +3,7 @@
 // - A chave vai para o .env deste computador e nunca volta para a tela.
 // - O roteador usa a lista de modelos AO VIVO de cada provedor: modelo que sumiu sai da fila sozinho.
 import type { Express, Response } from 'express';
-import type { AsyncRoute } from '../tipos.ts';
+import { comoErro, type AsyncRoute } from '../tipos.ts';
 import * as C from '../../compartilhado/contratos.ts';
 import { responder } from '../contratos-servidor.ts';
 import { redigir } from '../seguranca.ts';
@@ -12,6 +12,7 @@ import type { Medicoes } from './catalogo.ts';
 import { AVISO_IDADE, PROVEDORES_GRATIS, urlDe, type ProvedorGratis } from './provedores-gratis.ts';
 
 const VALE_LISTA = 10 * 60_000;
+const PRAZO_TESTE = 15_000; // por modelo; são até 3
 // o que não é modelo de conversa (embeddings, moderação, voz, imagem...) nunca entra na fila
 const NAO_CONVERSA = /(embed|guard|safety|moderation|whisper|tts|transcri|ocr|parse|reward|clip|translate|live|audio|image|vision-detector|fim|rerank|retriever)/i;
 
@@ -55,29 +56,41 @@ export function criarConexoes({ medicoes, buscar = fetch }: { medicoes: Medicoes
 
   const extras = (): ProvedorExtraLido[] => conectados().map((p) => ({ id: p.id, url: urlDe(p), chaveEnv: p.chaveEnv, modelos: modelosDe(p).map((id) => ({ id })) }));
 
-  // Chamada de 1 token com a chave: a única prova de que ela funciona.
+  // tempo médio nas medições (sem medição, vai para o fim da fila do teste)
+  const rapidez = (p: ProvedorGratis, modelo: string) => {
+    const ms = Object.values(medicoes.modelos[`${p.id}:${modelo}`]?.categorias ?? {}).flatMap((c) => c.ms ?? []);
+    return ms.length ? ms.reduce((a, b) => a + b, 0) / ms.length : Number.MAX_SAFE_INTEGER;
+  };
+
+  // Chamada de 1 token com a chave: a única prova de que ela funciona. Do modelo mais rápido para o mais lento: um
+  // modelo travado passa a vez, em vez de reprovar uma chave boa.
   async function testar(p: ProvedorGratis, chave: string): Promise<ResultadoTeste> {
     if (!p.formatoChave.test(chave)) {
-      return { ok: false, mensagem: p.prefixo ? `Isso não parece uma chave ${p.de}: ela começa com "${p.prefixo}". Copie a chave inteira, sem espaços.` : `Isso não parece uma chave ${p.de}.` };
+      return { ok: false, mensagem: p.prefixo ? `Isso não parece uma chave ${p.de}: ela começa com "${p.prefixo}"${p.prefixoAntigo ? ` (as mais antigas, com "${p.prefixoAntigo}")` : ''}. Copie a chave inteira, sem espaços.` : `Isso não parece uma chave ${p.de}.` };
     }
     const vivos = await listar(p, chave);
-    const tentar = [...new Set([...medidosDe(p).filter((m) => !vivos || vivos.includes(m)), ...(vivos ?? []).filter((m) => !NAO_CONVERSA.test(m))])].slice(0, 3);
+    const medidos = medidosDe(p).filter((m) => !vivos || vivos.includes(m)).sort((a, b) => rapidez(p, a) - rapidez(p, b));
+    const tentar = [...new Set([...medidos, ...(vivos ?? []).filter((m) => !NAO_CONVERSA.test(m))])].slice(0, 3);
     if (!tentar.length) return { ok: false, mensagem: `Não consegui falar com ${p.artigo}. Confira a internet e tente de novo.` };
     let ultimo = '';
     for (const modelo of tentar) {
       let r: globalThis.Response;
       try {
         r = await buscar(`${urlDe(p)}/chat/completions`, {
-          method: 'POST', signal: AbortSignal.timeout(30_000),
+          method: 'POST', signal: AbortSignal.timeout(PRAZO_TESTE),
           headers: { Authorization: `Bearer ${chave}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({ model: modelo, max_tokens: 1, messages: [{ role: 'user', content: 'Responda só: ok' }] }),
         });
-      } catch { return { ok: false, mensagem: `Não consegui falar com ${p.artigo}. Confira a internet e tente de novo.` }; }
+      } catch (e) {
+        if (comoErro(e).name !== 'TimeoutError') return { ok: false, mensagem: `Não consegui falar com ${p.artigo}. Confira a internet e tente de novo.` };
+        ultimo = `${maiuscula(p.artigo)} demorou demais para responder.`;
+        continue;
+      }
       if (r.ok) return { ok: true, mensagem: `Funcionou! O Gyde já pode usar ${p.artigo}.`, modelo };
       const corpo = redigir(await r.text().catch(() => ''));
       if (r.status === 429) return { ok: true, mensagem: `A chave funciona. ${maiuscula(p.artigo)} disse que o limite deste minuto acabou: o Gyde espera e usa quando liberar.`, modelo };
       if (r.status === 401 || r.status === 403 || (r.status === 400 && /api.?key|invalid|unauthori/i.test(corpo))) {
-        return { ok: false, mensagem: `${maiuscula(p.artigo)} recusou essa chave. Confira se copiou ela inteira, sem espaços, ou crie uma nova no site.` };
+        return { ok: false, mensagem: `${maiuscula(p.artigo)} recusou essa chave. Confira se copiou ela inteira, sem espaços, ou crie uma nova no site.${p.dicaRecusa ? ` ${p.dicaRecusa}` : ''}` };
       }
       ultimo = `${maiuscula(p.artigo)} respondeu com erro ${r.status}.`; // modelo fora do ar ou que sumiu: tenta o próximo
     }

@@ -10,6 +10,8 @@ export interface ProvedorGratis {
   descricao: string;
   avisos: string[];
   naoAceita?: string[];
+  prefixoAntigo?: string; // como começam as chaves de antes, que ainda valem
+  dicaRecusa?: string; // o que mais pode ter acontecido quando a empresa recusa a chave
   soModelos?: RegExp; // provedor que também vende modelos: só estes entram na fila e no teste da chave
 }
 
@@ -24,7 +26,10 @@ export const PROVEDORES_GRATIS: ProvedorGratis[] = [
   },
   {
     id: 'google', nome: 'Google AI Studio', artigo: 'o Google', de: 'do Google', url: 'https://generativelanguage.googleapis.com/v1beta/openai', chaveEnv: 'GEMINI_API_KEY',
-    linkChave: 'https://aistudio.google.com/apikey', formatoChave: /^AIza[0-9A-Za-z_-]{30,}$/, prefixo: 'AIza', naTela: true, papel: 'inicial',
+    linkChave: 'https://aistudio.google.com/apikey', naTela: true, papel: 'inicial',
+    // desde 28/05/2026 toda chave criada no AI Studio é do tipo novo, que leva até um minuto para valer (aistudio.google.com/docs/api-key)
+    formatoChave: /^(AQ\.|AIza)[0-9A-Za-z_-]{30,}$/, prefixo: 'AQ.', prefixoAntigo: 'AIza',
+    dicaRecusa: 'Se você acabou de criar a chave, espere um minuto e teste de novo: ela demora um pouco para valer.',
     descricao: 'Usa a sua conta Google e funcionou bem nos nossos testes, inclusive na Forja.',
     avisos: ['Privacidade: no plano grátis, o Google pode usar o que você envia para melhorar os produtos dele, e pessoas podem ler essas conversas. Não mande dados pessoais nem confidenciais.'],
   },

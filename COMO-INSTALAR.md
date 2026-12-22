@@ -50,8 +50,9 @@ empresa dá de graça, parecido com uma senha, só que para programas. **Uma cha
      conta (ou crie uma, é grátis) e crie uma chave. Ela começa com `nvapi-`. É um teste grátis da NVIDIA: as regras e
      os limites podem mudar.
    - **Google:** abra [aistudio.google.com/apikey](https://aistudio.google.com/apikey), entre com a sua conta Google e
-     crie uma chave. Ela começa com `AIza`. No plano grátis, o Google pode usar o que você envia para melhorar os
-     produtos dele: não mande dados pessoais nem confidenciais.
+     crie uma chave. Ela começa com `AQ.` (as mais antigas, com `AIza`) e pode levar um minuto para começar a valer. No
+     plano grátis, o Google pode usar o que você envia para melhorar os produtos dele: não mande dados pessoais nem
+     confidenciais.
 3. Copie a chave, cole no cartão da empresa que você escolheu e clique em **Testar chave**.
 4. Apareceu **Conectado**? Pronto. Por segurança, a chave não aparece mais na tela depois de salva.
 

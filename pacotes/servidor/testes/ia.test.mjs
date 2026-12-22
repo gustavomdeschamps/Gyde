@@ -47,6 +47,7 @@ function provedorFalso(comportamento) {
       if (r.status) { res.writeHead(r.status, cab); return res.end(JSON.stringify(r.erro ?? { error: { message: 'falso' } })); }
       res.writeHead(200, cab);
       if (r.travar) return; // nunca termina
+      if (r.pensar) { res.write(`data: ${JSON.stringify({ choices: [{ delta: { reasoning_content: 'pensando' } }] })}\n\n`); await new Promise((ok) => setTimeout(ok, r.pensar)); }
       if (!corpo.stream) return res.end(JSON.stringify({ usage: { total_tokens: 5 }, choices: [{ message: { content: r.texto, ...(r.raciocinio ? { reasoning: r.raciocinio } : {}) } }] }));
       for (const p of r.pedacos ?? [r.texto]) res.write(`data: ${JSON.stringify({ choices: [{ delta: { content: p } }] })}\n\n`);
       if (r.quebrar) return setTimeout(() => res.destroy(), 30);
@@ -230,11 +231,28 @@ test('E (troca): nenhum modelo responde: erro claro, com número limitado de ten
   ctx.srv.close();
 });
 
+test('aprende com o uso: conta o tempo até a pessoa ver texto e descansa quem aceita o pedido mas não escreve nada', async () => {
+  const ctx = await montar(() => ({ pensar: 300, pedacos: ['Resposta depois de pensar, com texto suficiente para a pessoa ler.'] }));
+  await rodar(ctx, CLASSE('codigo'));
+  const visto = ctx.desempenho.estatistica('bom');
+  assert.ok(visto.ms >= 290, `contou só ${visto.ms} ms`);
+  assert.equal(visto.chamadas, 1, 'cada pedido conta uma vez');
+  assert.equal(visto.taxaOk, 1);
+  ctx.srv.close();
+  const mudo = await montar((c) => (c.model === 'bom' ? { pedacos: [] } : { texto: 'Veio do reserva, com texto suficiente para passar do filtro.' }));
+  const { tela } = await rodar(mudo, CLASSE('codigo'));
+  assert.ok(tela.startsWith('Veio do reserva'));
+  assert.equal(mudo.desempenho.disponivel('bom'), false, 'aceitou e não escreveu: descansa');
+  assert.equal(mudo.desempenho.estatistica('bom').taxaOk, 0);
+  mudo.srv.close();
+});
+
 test('direta: provedor que cai no meio mantém o que já apareceu e não recomeça com outro modelo', async () => {
   const ctx = await montar(() => ({ pedacos: ['Parte que já foi para a tela antes de o provedor cair sem avisar ninguém.'], quebrar: true }));
   const { tela } = await rodar(ctx, CLASSE('codigo'));
   assert.ok(tela.startsWith('Parte que já foi'));
   assert.equal(ctx.pedidos.length, 1);
+  assert.equal(ctx.desempenho.disponivel('bom'), false, 'quem corta no meio descansa');
   ctx.srv.close();
 });
 

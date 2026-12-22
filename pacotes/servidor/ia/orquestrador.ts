@@ -132,13 +132,18 @@ export function criarOrquestrador({ router, provedores, catalogo, desempenho }: 
       const filtro = criarFiltro();
       let texto = '', mostrou = false, limite = false;
       const fim: { consumo: Consumo | null } = { consumo: null };
-      const mostrar = (s: string) => { if (s) { texto += s; mostrou = true; ex.aoEscrever(s); } };
+      let inicio = Date.now();
+      let aceitou = false; // recusa antes disso já foi anotada por quem fez a chamada (provedores.ts)
+      const anotar = (ok: boolean) => { if (aceitou) desempenho?.observar({ modelo, ok, tipo: ok ? null : 'indisponivel', ms: Date.now() - inicio, tamanho: 0 }); };
+      const mostrar = (s: string) => { if (s) { if (!mostrou) anotar(true); texto += s; mostrou = true; ex.aoEscrever(s); } };
       try {
         conta.chamadas++;
         await fila(async () => {
+          inicio = Date.now(); // a espera na fila do Gyde não é culpa do modelo
           const r = await router('/v1/chat/completions', { method: 'POST', signal: sinal, registro: ex.registro, body: JSON.stringify({ model: modelo, stream: true, messages: paraModelo(mensagens, modelo) }) });
           if (!r.body) throw erroGyde('O provedor respondeu sem conteúdo.', { status: 502 });
           const consumo: Consumo = { provedor: await provedores.ativo(), modelo: r.headers.get('x-routed-via'), tokens: null };
+          aceitou = consumo.provedor !== 'offline';
           const decoder = new TextDecoder();
           let buffer = '';
           for await (const chunk of r.body) {
@@ -168,10 +173,12 @@ export function criarOrquestrador({ router, provedores, catalogo, desempenho }: 
         });
         clearTimeout(relogio);
         if (texto.trim()) { conta.modelos.push(fim.consumo?.modelo ?? modelo); return { texto, modelo: fim.consumo?.modelo ?? modelo, consumo: fim.consumo }; }
+        anotar(false);
         ultimoErro = erroGyde('A IA respondeu vazio. Tente de novo.', { status: 502 });
       } catch (e) {
         clearTimeout(relogio);
         const err = comoErro(e);
+        if (!ex.signal.aborted) anotar(false);
         // o que já apareceu na tela não some: fica como resposta (cortada) em vez de recomeçar com outro modelo
         if (mostrou && !ex.signal.aborted) { mostrar(avisoDeCorte(texto, 'A resposta foi interrompida pelo provedor.')); conta.modelos.push(modelo); return { texto, modelo, consumo: null }; }
         if (ex.signal.aborted || err.name === 'AbortError' && !prazo.signal.aborted || err.final || err.status === 429) throw err;

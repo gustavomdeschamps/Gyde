@@ -6,7 +6,7 @@ Gyde: tutor de programação com IA, em português. Leia o [CONTRIBUTING.md](CON
 
 - Responda e escreva em português simples, sem emojis. Diga só o que foi confirmado (nada de modelos, limites, preços
   ou resultados inventados).
-- Segredos nunca aparecem: nada de valores do `.env`, chaves (`nvapi-`, `gsk_`, `AIza`...) ou tokens no código, nos
+- Segredos nunca aparecem: nada de valores do `.env`, chaves (`nvapi-`, `gsk_`, `AIza`, `AQ.`...) ou tokens no código, nos
   commits, nos registros, nas capturas ou nas respostas.
 - Mudou algo que a pessoa vê: teste de navegador em `testes-e2e`. Mudou o banco: migração nova no fim de
   `pacotes/servidor/migracoes.ts`. Resposta nova da API: contrato em `pacotes/compartilhado/contratos.ts`.

@@ -80,9 +80,9 @@ test('segredos são removidos do texto', () => {
   assert.equal(redigir('const total = soma(a, b);'), 'const total = soma(a, b);');
 });
 test('chaves dos provedores somem: pelo formato (Groq, NVIDIA, Google) e pelo valor carregado do .env (Mistral não tem formato)', () => {
-  const groq = `gsk_${'a1B2'.repeat(10)}`, nvidia = `nvapi-${'Xy9_'.repeat(12)}`, google = `AIza${'Q'.repeat(35)}`;
-  const t = redigir(`erro com ${groq}, ${nvidia} e ${google}`);
-  for (const c of [groq, nvidia, google]) assert.ok(!t.includes(c), c.slice(0, 6));
+  const groq = `gsk_${'a1B2'.repeat(10)}`, nvidia = `nvapi-${'Xy9_'.repeat(12)}`, google = `AIza${'Q'.repeat(35)}`, googleNova = `AQ.${'Zz9-'.repeat(12)}`;
+  const t = redigir(`erro com ${groq}, ${nvidia}, ${google} e ${googleNova}`);
+  for (const c of [groq, nvidia, google, googleNova]) assert.ok(!t.includes(c), c.slice(0, 6));
   // 32 letras e números, sem prefixo: só o valor carregado denuncia. Montado na hora e repetitivo para nenhum scanner de
   // segredos (como o do GitHub) confundir com uma chave de verdade.
   const mistral = 'Mistral0'.repeat(4);

@@ -6,6 +6,12 @@ As extensões seguem a versão do app desde a 2.1.0. Histórico da extensão do 
 ## 2.13.0 (em preparo)
 - Quando mais de um modelo participa de uma resposta, o Gyde mostra o nome deles, e não só "um 2º modelo".
 
+### Correções
+- Conectar IA aceita as chaves novas do Google, que começam com `AQ.`. Antes o Gyde dizia que não era uma chave do Google.
+- Um modelo travado não reprova mais uma chave boa: o teste passa para o próximo modelo.
+- O Gyde conta o tempo até a pessoa ver texto e descansa o modelo que aceita o pedido e não escreve nada. Antes, bastava
+  ele aceitar para contar como rápido.
+
 ## 2.12.0
 
 ### Para qualquer assunto

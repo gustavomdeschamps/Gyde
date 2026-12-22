@@ -201,7 +201,7 @@ export function criarProvedores({ routerUrl, routerKey: chaveInicial, ollamaUrl,
       // nunca 401 para a tela: lá 401 quer dizer "sessão do Gyde expirou" e a página volta para o login
       throw erroGyde(adaptador.mensagemErro(res.status, detail), { status: 502, final: offline });
     }
-    observar(true, null, via);
+    if (!pedido?.stream) observar(true, null, via); // em streaming, aceitar não é responder: o orquestrador anota quando o texto aparece
     return res;
   }
 

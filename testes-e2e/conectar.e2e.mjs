@@ -35,6 +35,11 @@ try {
 
   await colar('nvidia', 'minha-chave-123');
   ok('formato errado: diz como a chave começa', await esperar(`/começa com "nvapi-"/.test(${resultado('nvidia')})`, 5000));
+  ok('Google: os passos mostram como a chave nova começa (AQ.)', await avaliar(`/começa com AQ\\./.test(${cartao('google')}.textContent)`));
+  await colar('google', `AQ.${'teste0'.repeat(8)}`);
+  ok('Google: a chave nova (AQ.) é aceita e conecta', await esperar(`/Funcionou! O Gyde já pode usar o Google/.test(${resultado('google')})`, 8000));
+  await avaliar(`([...${cartao('google')}.querySelectorAll('button')].find((b) => /Desconectar/.test(b.textContent)).click(), 1)`);
+  await esperar(`!/Conectado/.test(${cartao('google')}.textContent)`, 5000);
   await colar('nvidia', `nvapi-${'ruim00'.repeat(6)}`);
   ok('chave recusada pelo provedor: diz que foi recusada e o que fazer', await esperar(`/recusou essa chave.*copiou ela inteira/.test(${resultado('nvidia')})`, 8000));
   await colar('nvidia', CHAVE);
