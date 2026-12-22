@@ -10,6 +10,10 @@ As extensões seguem a versão do app desde a 2.1.0. Histórico da extensão do 
   tecla pula, e dá para rever em Configurações > Geral. O vídeo antigo, de 72 segundos e 13 MB, saiu.
 
 ### Respostas
+- Quando um modelo demora para começar, o Gyde chama outro ao mesmo tempo e fica com quem escrever primeiro. Antes você
+  esperava o primeiro desistir, o que levava até 45 segundos.
+- O mesmo modelo pode responder direto ou pensar antes. O Gyde usa o jeito que foi melhor nas medições de cada tipo de
+  pedido, e avisa na tela quando o modelo está pensando.
 - Quando mais de um modelo participa de uma resposta, o Gyde mostra o nome deles, e não só "um 2º modelo".
 
 ### Correções
@@ -17,8 +21,8 @@ As extensões seguem a versão do app desde a 2.1.0. Histórico da extensão do 
   do navegador. Antes eles só procuravam os modelos do FreeLLMAPI.
 - Modelos que raciocinam antes de responder não ficam mais mudos: o limite curto acabava no raciocínio, e o título e a
   revisão da resposta podiam voltar vazios.
-- O código que um modelo escreve no campo do raciocínio agora aparece como resposta. Antes o Gyde dizia "A IA respondeu
-  vazio" e trocava de modelo.
+- A resposta que um modelo escreve no campo do raciocínio agora aparece. Antes o Gyde dizia "A IA respondeu vazio", jogava
+  fora uma resposta certa e trocava de modelo.
 - Conectar IA aceita as chaves novas do Google, que começam com `AQ.`. Antes o Gyde dizia que não era uma chave do Google.
 - Um modelo travado não reprova mais uma chave boa: o teste passa para o próximo modelo.
 - O Gyde conta o tempo até a pessoa ver texto e descansa o modelo que aceita o pedido e não escreve nada. Antes, bastava

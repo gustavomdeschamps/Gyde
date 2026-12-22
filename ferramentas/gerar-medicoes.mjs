@@ -3,6 +3,7 @@
 // Só conta o que foi medido: nenhuma nota é escrita à mão.
 // - No mesmo dia as rodadas somam. Um dia mais novo substitui o antigo, modelo por modelo e categoria por categoria.
 // - O mesmo modelo no mesmo provedor vale pelos dois caminhos: medido direto, serve para o nome do FreeLLMAPI, e o contrário.
+// - "<modelo>#direto" (sem raciocinar antes) é medido à parte e também vale pelos dois caminhos.
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -30,6 +31,7 @@ export function juntarRodadas(rodadas) {
 
   const nomes = new Map([...rotasDe.keys()].map((id) => [id, unica(id)]));
   for (const rota of porRota.keys()) { const id = direto(rota); if (id && !nomes.has(id)) nomes.set(id, rota); }
+  for (const [id, rota] of [...nomes]) if (rota && porRota.has(`${rota}#direto`)) nomes.set(`${id}#direto`, `${rota}#direto`);
 
   const modelos = Object.fromEntries([...nomes].map(([id, rota]) => {
     const rs = rota ? porRota.get(rota) : resultados.filter((r) => r.modelo === id);
@@ -37,7 +39,7 @@ export function juntarRodadas(rodadas) {
       const respondidas = x.filter((r) => !r.erro);
       return [c, { acertos: respondidas.filter((r) => r.ok).length, respondidas: respondidas.length, semResposta: x.length - respondidas.length, ms: mediana(respondidas.map((r) => r.ms)) }];
     }));
-    return [id, { via: rota ? [rota] : rotasDe.get(id), categorias }];
+    return [id, { via: rota ? [rota.replace(/#direto$/, '')] : rotasDe.get(id), categorias }];
   }));
   return { em: rodadas.map((j) => j.em).sort().at(-1) ?? null, modelos };
 }

@@ -47,6 +47,7 @@ function provedorFalso(comportamento) {
       if (r.status) { res.writeHead(r.status, cab); return res.end(JSON.stringify(r.erro ?? { error: { message: 'falso' } })); }
       res.writeHead(200, cab);
       if (r.travar) return; // nunca termina
+      for (const p of r.raciocinios ?? []) res.write(`data: ${JSON.stringify({ choices: [{ delta: { reasoning_content: p } }] })}\n\n`);
       if (r.raciocinio && corpo.stream) res.write(`data: ${JSON.stringify({ choices: [{ delta: { reasoning_content: r.raciocinio } }] })}\n\n`);
       if (r.pensar) { res.write(`data: ${JSON.stringify({ choices: [{ delta: { reasoning_content: 'pensando' } }] })}\n\n`); await new Promise((ok) => setTimeout(ok, r.pensar)); }
       if (!corpo.stream) return res.end(JSON.stringify({ usage: { total_tokens: 5 }, choices: [{ finish_reason: r.fim ?? 'stop', message: { content: r.texto, ...(r.raciocinio ? { [r.campo ?? 'reasoning']: r.raciocinio } : {}) } }] }));
@@ -311,6 +312,24 @@ test('resposta que ficou no campo do raciocínio (NVIDIA): o código do fim é a
   await assert.rejects(completar(solto.provedores.router, { cadeia: ['bom'], messages: [], valida: () => true }), /vazio/);
   assert.equal((await completar(solto.provedores.router, { cadeia: ['bom'], messages: [] })).texto, codigo, 'sem formato pedido, o código é a resposta');
   solto.srv.close();
+});
+
+test('resposta escrita depois de </think>, ainda no campo do raciocínio (Nemotron Ultra): é a resposta, e aparece enquanto chega', async () => {
+  const resposta = 'A capital da Austrália é Camberra, e não Sydney, que é a maior cidade.';
+  const pensou = 'The user asks for the capital. Tags like "</think>" are not the end.';
+  const pedacos = [pensou, ' Answer now.</thi', 'nk>', resposta.slice(0, 50), resposta.slice(50)];
+  const ctx = await montar(() => ({ pedacos: [], raciocinios: pedacos, fim: 'stop' }));
+  const plano = await ctx.orq.planejar(CLASSE('codigo'), { modo: 'equilibrado', tamanho: 10, reserva: [] });
+  const vistos = [];
+  const r = await ctx.orq.executar(plano, { mensagens: [{ role: 'user', content: 'x' }], signal: new AbortController().signal, aoEscrever: (t) => vistos.push(t) });
+  assert.equal(r.texto, resposta);
+  assert.ok(vistos.length > 1, 'em partes, sem esperar o fim');
+  assert.equal(ctx.pedidos.length, 1, 'não precisou de outro modelo');
+  ctx.srv.close();
+  const semStream = await montar(() => ({ texto: null, campo: 'reasoning_content', raciocinio: pedacos.join(''), fim: 'stop' }));
+  assert.equal((await completar(semStream.provedores.router, { cadeia: ['bom'], messages: [] })).texto, resposta);
+  assert.equal((await completar(semStream.provedores.router, { cadeia: ['bom'], messages: [], valida: (t) => t === resposta })).texto, resposta, 'vale também para quem confere o formato');
+  semStream.srv.close();
 });
 
 test('pedidos internos deixam espaço para o modelo que raciocina antes de responder', async () => {

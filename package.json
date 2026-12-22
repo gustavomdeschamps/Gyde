@@ -20,7 +20,7 @@
     "dev:web": "npm run dev -w @gyde/interface",
     "build": "npm run build -w @gyde/interface",
     "check": "tsc -p . && npm run check -w @gyde/interface && eslint .",
-    "test": "npm run check && node --test pacotes/servidor/testes/*.test.mjs pacotes/interface/testes/*.test.mjs",
+    "test": "npm run check && node --test --test-force-exit pacotes/servidor/testes/*.test.mjs pacotes/interface/testes/*.test.mjs",
     "desktop": "npm run build && electron .",
     "dist:win": "npm run build && electron-builder --win --publish never",
     "extensoes": "npm run empacotar -w gyde -w @gyde/extensao-chrome",

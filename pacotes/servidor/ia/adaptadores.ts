@@ -24,15 +24,24 @@ export function tipoDoErro(status: number): TipoErroIA {
   return 'outro';
 }
 
-// streaming com o consumo real no fim (quem não aceita o parâmetro declara em naoAceita)
-const comUso = (j: CorpoChat): CorpoChat => (j.stream ? { ...j, stream_options: { include_usage: true } } : j);
+// "<modelo>#direto": o mesmo modelo, sem raciocinar antes de responder. É bem mais rápido e acerta menos em código, por isso
+// tem medição própria (medicoes.json). Só entra na fila para os modelos em que o parâmetro foi conferido.
+const DIRETO = '#direto';
+export const semVariante = (id: string): string => (id.endsWith(DIRETO) ? id.slice(0, -DIRETO.length) : id);
+
+// o que vale para todo provedor online: a variante vira parâmetro, e o streaming traz o consumo real no fim (quem não
+// aceita um parâmetro declara em naoAceita)
+const preparar = (j: CorpoChat): CorpoChat => ({
+  ...j, ...(j.model?.endsWith(DIRETO) ? { model: semVariante(j.model), reasoning_effort: 'none' } : {}),
+  ...(j.stream ? { stream_options: { include_usage: true } } : {}),
+});
 
 export function adaptadorFreeLLMAPI({ url, chave }: { url: string; chave: () => string }): Adaptador {
   return {
     id: 'freellmapi',
     url: (c) => url + c,
     cabecalhos: () => ({ Authorization: `Bearer ${chave()}` }),
-    corpo: comUso,
+    corpo: preparar,
     mensagemErro: (status, d) => (status === 401 ? 'O FreeLLMAPI recusou a chave. No ícone do FreeLLMAPI, clique em "Copy Key" e cole de novo em Configurações > IA e modelos.' : `FreeLLMAPI respondeu ${status}${d ? `: ${d}` : ''}`),
     temChave: () => Boolean(chave()),
   };
@@ -43,7 +52,7 @@ export function adaptadorOllama({ url, modelo }: { url: string; modelo: string }
     id: 'ollama',
     url: (c) => `${url}/v1${c.replace(/^\/v1/, '')}`,
     cabecalhos: () => ({}),
-    corpo: (j) => comUso({ ...j, model: modelo }), // no modo offline qualquer modelo pedido vira o modelo local
+    corpo: (j) => preparar({ ...j, model: modelo }), // no modo offline qualquer modelo pedido vira o modelo local
     mensagemErro: (status, d) => `O modelo local respondeu ${status}${d ? `: ${d}` : ''}`,
     temChave: () => true,
   };
@@ -57,7 +66,7 @@ export function adaptadorOpenAI({ id, url, chaveEnv, naoAceita = [] }: { id: str
     url: (c) => `${base}${c.replace(/^\/v1/, '')}`,
     cabecalhos: () => ({ Authorization: `Bearer ${process.env[chaveEnv] ?? ''}` }),
     corpo: (j) => {
-      const c = comUso({ ...j, ...(j.model ? { model: j.model.slice(id.length + 1) } : {}) });
+      const c = preparar({ ...j, ...(j.model ? { model: j.model.slice(id.length + 1) } : {}) });
       for (const campo of naoAceita) delete c[campo];
       return c;
     },

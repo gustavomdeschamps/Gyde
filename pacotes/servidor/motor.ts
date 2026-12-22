@@ -7,6 +7,7 @@
 
 import type { Router, Registro, MensagemIA } from './tipos.ts';
 import { comoErro, erroGyde } from './tipos.ts';
+import { semVariante } from './ia/adaptadores.ts';
 
 // Ordem medida com ferramentas/avaliar-modelos.mjs (resultados em docs/avaliacao/): qwen3.8-27b e gpt-oss-120b acertaram
 // código, correção de bug, explicação sem entregar a resposta e o formato da Forja, em menos de 1 s; os slots
@@ -34,6 +35,13 @@ export function textoDoConteudo(c: unknown): string {
   if (typeof c === 'string') return c;
   if (Array.isArray(c)) return c.map((p: { type?: string; text?: unknown }) => (p && p.type === 'text' && typeof p.text === 'string' ? p.text : '')).join('');
   return '';
+}
+
+// Às vezes o Nemotron (NVIDIA) fecha o raciocínio com </think> e escreve a resposta ali mesmo, no campo do raciocínio, com o
+// texto vazio. O que vem depois da marca é a resposta; marca citada entre aspas ou crases é assunto, não o fim.
+export function depoisDoRaciocinio(raciocinio: string): string | null {
+  const m = /(?<!["'`“‘])<\/think>/.exec(raciocinio);
+  return m ? raciocinio.slice(m.index + m[0].length) : null;
 }
 
 // Quando a resposta é só código, alguns modelos (Nemotron, na NVIDIA) a escrevem no campo do raciocínio e o texto vem vazio.
@@ -67,13 +75,15 @@ export async function completar(router: Router, { cadeia, messages, max_tokens =
       // pediu espera JSON (valida), o último objeto do raciocínio vale como resposta; o raciocínio em si nunca vai para a tela.
       const raciocinio = j.choices?.[0]?.message?.reasoning ?? j.choices?.[0]?.message?.reasoning_content;
       if (!texto.trim() && typeof raciocinio === 'string') {
-        const ultimo = valida ? extrairJson(raciocinio) : null;
-        if (ultimo) texto = JSON.stringify(ultimo);
+        texto = depoisDoRaciocinio(raciocinio) ?? '';
+        const ultimo = valida && !texto.trim() ? extrairJson(raciocinio) : null;
+        if (texto.trim()) texto = texto.trim();
+        else if (ultimo) texto = JSON.stringify(ultimo);
         else if (!valida && j.choices?.[0]?.finish_reason === 'stop') texto = codigoNoRaciocinio(raciocinio);
       }
       if (!texto.trim()) throw new Error(`${model} respondeu vazio`);
       if (valida && !valida(texto)) throw new Error(`${model} respondeu num formato inválido`);
-      return { texto, modelo: r.headers.get('x-routed-via') || model, cortado: j.choices?.[0]?.finish_reason === 'length' };
+      return { texto, modelo: r.headers.get('x-routed-via') || semVariante(model), cortado: j.choices?.[0]?.finish_reason === 'length' };
     } catch (e) {
       const err = comoErro(e);
       if (signal?.aborted || err.name === 'AbortError' || err.final || err.status === 429) throw err; // offline ou limite: outro modelo não resolve
