@@ -53,6 +53,61 @@ test('banco de antes das migrações: atualiza sem perder dados e acrescenta as 
   assert.equal(p.fails, 0, 'coluna nova com o valor padrão');
 });
 
+const DADOS_ANTIGOS = `
+  INSERT INTO conversations (id, title, created_at, updated_at) VALUES ('sem-dono', 'De antes do login', 1, 1), ('c1', 'Laços', 2, 2);
+  INSERT INTO messages (id, conversation_id, role, content, created_at) VALUES ('m1', 'c1', 'user', 'o que é uma função?', 3), ('m2', 'c1', 'assistant', 'um bloco com nome', 4);
+  INSERT INTO agente_sessoes VALUES ('s1', 'u1', 'C:/a', 'a', 1, 1), ('s2', 'u1', 'C:/b', 'b', 1, 1);
+  INSERT INTO agente_eventos (sessao_id, tipo, dados, created_at) VALUES ('s1', 'pedido', '{}', 1), ('s2', 'pedido', '{}', 1);
+  INSERT INTO agente_desfazer (id, sessao_id, dados, created_at) VALUES ('d1', 's1', '[]', 1), ('d2', 's2', '[]', 1), ('sobra', 'sessao-ja-apagada', '[]', 1);`;
+const esquema = (db) => db.prepare('SELECT type, name, sql FROM sqlite_master ORDER BY type, name').all().map((r) => ({ ...r }));
+const ids = (db, tabela) => db.prepare(`SELECT id FROM ${tabela} ORDER BY id`).all().map((r) => r.id);
+
+test('de cada versão antiga até a atual: fica igual a um banco novo e nenhuma conversa se perde', () => {
+  const novo = new DatabaseSync(':memory:');
+  migrar(novo);
+  for (let v = 1; v < MIGRACOES.length; v++) {
+    const db = new DatabaseSync(':memory:');
+    migrar(db, { migracoes: MIGRACOES.slice(0, v) });
+    db.exec(DADOS_ANTIGOS);
+    migrar(db);
+    assert.deepEqual(esquema(db), esquema(novo), `partindo do esquema ${v}`);
+    assert.deepEqual(ids(db, 'conversations'), ['c1', 'sem-dono'], `partindo do esquema ${v}`);
+    assert.deepEqual(ids(db, 'messages'), ['m1', 'm2'], `partindo do esquema ${v}`);
+    assert.deepEqual(ids(db, 'agente_sessoes'), ['s1', 's2'], `partindo do esquema ${v}`);
+  }
+});
+
+test('conversa da Forja apagada leva junto os eventos e as cópias do Desfazer; as cópias que sobraram de antes saem na atualização', () => {
+  const db = new DatabaseSync(':memory:');
+  db.exec('PRAGMA foreign_keys = ON');
+  migrar(db, { migracoes: MIGRACOES.slice(0, 6) });
+  db.exec(DADOS_ANTIGOS);
+  migrar(db);
+  assert.deepEqual(ids(db, 'agente_desfazer'), ['d1', 'd2'], 'só sai a cópia da conversa que já não existe');
+  db.exec("DELETE FROM agente_sessoes WHERE id = 's1'");
+  assert.deepEqual(ids(db, 'agente_desfazer'), ['d2']);
+  assert.deepEqual(db.prepare('SELECT DISTINCT sessao_id AS s FROM agente_eventos').all().map((r) => r.s), ['s2']);
+});
+
+test('as consultas de todo dia acham as linhas pelo índice, sem ler a tabela inteira nem ordenar à parte', () => {
+  const db = new DatabaseSync(':memory:');
+  db.exec('PRAGMA foreign_keys = ON');
+  migrar(db);
+  const plano = (sql) => db.prepare(`EXPLAIN QUERY PLAN ${sql}`).all().map((r) => r.detail).join(' > ');
+  for (const sql of [
+    'SELECT id, title, model, pinned, updated_at FROM conversations WHERE user_id = ? ORDER BY pinned DESC, updated_at DESC LIMIT 500',
+    'UPDATE conversations SET user_id = ? WHERE user_id IS NULL',
+    'SELECT id, pasta, titulo, updated_at FROM agente_sessoes WHERE user_id = ? ORDER BY updated_at DESC LIMIT 50',
+    'DELETE FROM agente_sessoes WHERE id = ? AND user_id = ?',
+    'SELECT tipo, dados, created_at FROM agente_eventos WHERE sessao_id = ? ORDER BY id',
+    'SELECT id, dados FROM agente_desfazer WHERE sessao_id = ? AND desfeito = 0 ORDER BY created_at DESC LIMIT 1',
+    'DELETE FROM sessions WHERE user_id = ?',
+    'SELECT COUNT(*) AS n FROM api_tokens WHERE user_id = ?',
+  ]) assert.doesNotMatch(plano(sql), /SCAN|TEMP B-TREE/, sql);
+  // saber se há o que desfazer não pode ler as cópias (arquivos inteiros do projeto)
+  assert.match(plano('SELECT COUNT(*) AS n FROM agente_desfazer WHERE sessao_id = ? AND desfeito = 0'), /COVERING INDEX/);
+});
+
 test('rodar de novo não faz nada', () => {
   const db = new DatabaseSync(':memory:');
   migrar(db);

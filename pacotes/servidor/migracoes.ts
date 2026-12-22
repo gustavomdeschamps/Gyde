@@ -215,4 +215,23 @@ export const MIGRACOES: Migracao[] = [
       db.exec('ALTER TABLE messages ADD COLUMN pesquisa TEXT;');
     },
   },
+  {
+    versao: 7,
+    nome: 'índices da Forja, da lista de conversas e dos acessos; as cópias do Desfazer somem junto com a conversa da Forja',
+    aplicar(db) {
+      // idx_convs_lista já entrega a ordem da tela (fixadas primeiro, depois as mais recentes) e cobre o que idx_convs_user
+      // fazia. "desfeito" entra em idx_desfazer_sessao para contar sem ler as cópias, que são arquivos inteiros.
+      db.exec(`CREATE INDEX idx_convs_lista ON conversations(user_id, pinned, updated_at);
+               DROP INDEX IF EXISTS idx_convs_user;
+               CREATE INDEX idx_sessoes_user ON agente_sessoes(user_id, updated_at);
+               CREATE INDEX idx_eventos_sessao ON agente_eventos(sessao_id);
+               CREATE INDEX idx_desfazer_sessao ON agente_desfazer(sessao_id, desfeito, created_at);
+               CREATE INDEX idx_sessions_user ON sessions(user_id);
+               CREATE INDEX idx_tokens_user ON api_tokens(user_id);`);
+      // cópias de conversas da Forja que a pessoa já apagou: nenhuma tela chega nelas
+      db.exec(`DELETE FROM agente_desfazer WHERE sessao_id NOT IN (SELECT id FROM agente_sessoes);
+               CREATE TRIGGER desfazer_some_com_a_sessao AFTER DELETE ON agente_sessoes
+               BEGIN DELETE FROM agente_desfazer WHERE sessao_id = old.id; END;`);
+    },
+  },
 ];
