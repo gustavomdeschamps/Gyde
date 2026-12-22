@@ -7,6 +7,12 @@ As extensões seguem a versão do app desde a 2.1.0. Histórico da extensão do 
 - Quando mais de um modelo participa de uma resposta, o Gyde mostra o nome deles, e não só "um 2º modelo".
 
 ### Correções
+- Só com chaves coladas em Conectar IA, sem o FreeLLMAPI, agora também funcionam a memória, o "Mostrar o erro" e o agente
+  do navegador. Antes eles só procuravam os modelos do FreeLLMAPI.
+- Modelos que raciocinam antes de responder não ficam mais mudos: o limite curto acabava no raciocínio, e o título e a
+  revisão da resposta podiam voltar vazios.
+- O código que um modelo escreve no campo do raciocínio agora aparece como resposta. Antes o Gyde dizia "A IA respondeu
+  vazio" e trocava de modelo.
 - Conectar IA aceita as chaves novas do Google, que começam com `AQ.`. Antes o Gyde dizia que não era uma chave do Google.
 - Um modelo travado não reprova mais uma chave boa: o teste passa para o próximo modelo.
 - O Gyde conta o tempo até a pessoa ver texto e descansa o modelo que aceita o pedido e não escreve nada. Antes, bastava

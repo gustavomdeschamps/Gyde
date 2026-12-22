@@ -7,7 +7,7 @@
 // melhor que existir até ali. Revisão só é anunciada se veio de outro modelo real (x-routed-via), não de outro apelido.
 import type { MensagemIA, Registro, Router } from '../tipos.ts';
 import { comoErro, erroGyde } from '../tipos.ts';
-import { CADEIAS, completar, extrairJson, textoDoConteudo } from '../motor.ts';
+import { CADEIAS, codigoNoRaciocinio, completar, extrairJson, textoDoConteudo } from '../motor.ts';
 import type { Provedores } from '../provedores.ts';
 import type { Catalogo, ModoResposta } from './catalogo.ts';
 import { mesmoModeloReal } from './catalogo.ts';
@@ -39,7 +39,7 @@ const NOMES: Record<Estrategia, number> = { direta: 1, revisada: 3, comparada: 3
 
 const PRAZO_PRIMEIRO_TEXTO = 45_000, PRAZO_DEPOIS_DE_DEMORA = 20_000, PRAZO_ENTRE_PEDACOS = 60_000, PRAZO_APOIO = 60_000, PRAZO_RASCUNHO = 120_000;
 const MAX_TENTATIVAS = 6; // nunca fica trocando de modelo para sempre
-const MAX_SIMULTANEAS = 8;
+export const MAX_SIMULTANEAS = 8;
 const PRAZO_COLABORACAO = 150_000; // a colaboração inteira; passou disso, um modelo só responde
 
 // A decisão é uma função pura: mesma entrada, mesma estratégia. Ver testes em testes/ia.test.mjs.
@@ -95,7 +95,7 @@ const cercaAberta = (texto: string) => texto.split('\n').reduce((aberta, linha) 
 const avisoDeCorte = (texto: string, motivo: string) => `${cercaAberta(texto) ? `\n${cercaAberta(texto)}` : ''}\n\n*(${motivo} Peça para continuar.)*`;
 const POR_TAMANHO = 'A resposta chegou ao limite de tamanho do modelo e parou aqui.';
 export const respostaCortada = (texto: string) => /\*\([^()]* Peça para continuar\.\)\*\s*$/.test(texto);
-interface PedacoStream { error?: { message?: string }; model?: string; usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number }; choices?: { finish_reason?: string | null; delta?: { content?: unknown } }[] }
+interface PedacoStream { error?: { message?: string }; model?: string; usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number }; choices?: { finish_reason?: string | null; delta?: { content?: unknown; reasoning?: unknown; reasoning_content?: unknown } }[] }
 
 export function criarOrquestrador({ router, provedores, catalogo, desempenho }: { router: Router; provedores: Provedores; catalogo: Catalogo; desempenho?: Desempenho }) {
   const fila = criarFila(MAX_SIMULTANEAS);
@@ -130,7 +130,7 @@ export function criarOrquestrador({ router, provedores, catalogo, desempenho }: 
       let relogio = setTimeout(() => prazo.abort(erroGyde('O modelo demorou demais para começar a responder.', { status: 504 })), demorou ? PRAZO_DEPOIS_DE_DEMORA : PRAZO_PRIMEIRO_TEXTO);
       const sinal = AbortSignal.any([ex.signal, prazo.signal]);
       const filtro = criarFiltro();
-      let texto = '', mostrou = false, limite = false;
+      let texto = '', raciocinio = '', mostrou = false, limite = false;
       const fim: { consumo: Consumo | null } = { consumo: null };
       let inicio = Date.now();
       let aceitou = false; // recusa antes disso já foi anotada por quem fez a chamada (provedores.ts)
@@ -163,11 +163,14 @@ export function criarOrquestrador({ router, provedores, catalogo, desempenho }: 
               if (json.model && !consumo.modelo) consumo.modelo = json.model;
               if (json.usage) { consumo.tokens = provedores.tokensDe(json.usage); ex.registro?.tokens(json.usage); }
               if (json.choices?.[0]?.finish_reason === 'length') limite = true;
-              const delta = textoDoConteudo(json.choices?.[0]?.delta?.content);
+              const pedaco = json.choices?.[0]?.delta;
+              const delta = textoDoConteudo(pedaco?.content);
               if (delta) mostrar(filtro.passar(delta));
+              else if (!mostrou) raciocinio += textoDoConteudo(pedaco?.reasoning_content ?? pedaco?.reasoning);
             }
           }
           mostrar(filtro.terminar());
+          if (!texto.trim() && !limite) mostrar(codigoNoRaciocinio(raciocinio));
           if (limite && texto.trim()) mostrar(avisoDeCorte(texto, POR_TAMANHO));
           fim.consumo = consumo;
         });
@@ -189,11 +192,11 @@ export function criarOrquestrador({ router, provedores, catalogo, desempenho }: 
     throw ultimoErro;
   }
   // chamada interna, sem streaming: o texto não vai direto para a tela
-  async function chamarInterno(cadeia: string[], mensagens: MensagemIA[], ex: Execucao, conta: { chamadas: number; modelos: string[] }, opcoes: { max_tokens?: number; prazo?: number; valida?: (t: string) => boolean; temperature?: number } = {}) {
+  async function chamarInterno(cadeia: string[], mensagens: MensagemIA[], ex: Execucao, conta: { chamadas: number; modelos: string[] }, opcoes: { prazo?: number; valida?: (t: string) => boolean; temperature?: number } = {}) {
     const lista = cadeia.slice(0, 4);
     return fila(() => completar(router, {
       aoTentar: () => { conta.chamadas++; },
-      cadeia: lista, messages: mensagens, max_tokens: opcoes.max_tokens ?? 4000, temperature: opcoes.temperature ?? 0.3, signal: ex.signal, registro: ex.registro,
+      cadeia: lista, messages: mensagens, temperature: opcoes.temperature ?? 0.3, signal: ex.signal, registro: ex.registro,
       tempoLimite: opcoes.prazo ?? PRAZO_APOIO, ...(opcoes.valida ? { valida: opcoes.valida } : {}),
     }));
   }
@@ -204,7 +207,7 @@ export function criarOrquestrador({ router, provedores, catalogo, desempenho }: 
     const pedido = [{ role: 'system' as const, content: PROMPT_REVISOR }, { role: 'user' as const, content: `CONVERSA:\n${textoRecente(mensagens, 3, 4000)}\n\nRASCUNHO DE RESPOSTA:\n${rascunho.slice(0, 16_000)}` }];
     for (const revisor of plano.apoio) {
       try {
-        const r = await chamarInterno([revisor], pedido, ex, conta, { max_tokens: 900, temperature: 0.1, valida: (t) => Boolean(lerRevisao(t)) });
+        const r = await chamarInterno([revisor], pedido, ex, conta, { temperature: 0.1, valida: (t) => Boolean(lerRevisao(t)) });
         if (mesmoModeloReal(r.modelo, modeloRascunho)) continue; // outro apelido, mesmo modelo: não é revisão independente
         conta.modelos.push(r.modelo);
         return { problemas: lerRevisao(r.texto) ?? [], modelo: r.modelo };
@@ -218,7 +221,7 @@ export function criarOrquestrador({ router, provedores, catalogo, desempenho }: 
 
   async function revisadaAPartirDe(plano: Plano, mensagens: MensagemIA[], ex: Execucao, conta: { chamadas: number; modelos: string[] }) {
     ex.aoStatus?.('Escrevendo a resposta…');
-    const r = await chamarInterno(plano.principal, mensagens, ex, conta, { prazo: PRAZO_RASCUNHO, max_tokens: 4000 });
+    const r = await chamarInterno(plano.principal, mensagens, ex, conta, { prazo: PRAZO_RASCUNHO });
     conta.modelos.push(r.modelo);
     const rascunho = limparResposta(r.texto);
     ex.aoStatus?.('Conferindo com outro modelo…');
@@ -264,7 +267,7 @@ export function criarOrquestrador({ router, provedores, catalogo, desempenho }: 
     ex.aoStatus?.('Analisando os requisitos…');
     let analise = '';
     try {
-      const r = await chamarInterno(catalogo.cadeia(['analise', 'raciocinio'], { max: 3, excluir: [plano.principal[0]!] }).filter((m) => m !== 'auto'), [{ role: 'system', content: PROMPT_ANALISTA }, { role: 'user', content: textoRecente(mensagens, 4, 8000) }], ex, conta, { max_tokens: 700, temperature: 0.2 });
+      const r = await chamarInterno(catalogo.cadeia(['analise', 'raciocinio'], { max: 3, excluir: [plano.principal[0]!] }).filter((m) => m !== 'auto'), [{ role: 'system', content: PROMPT_ANALISTA }, { role: 'user', content: textoRecente(mensagens, 4, 8000) }], ex, conta, { temperature: 0.2 });
       analise = limparResposta(r.texto);
       conta.modelos.push(r.modelo);
     } catch (e) { if (ex.signal.aborted) throw e; /* sem análise: segue com escrita + revisão */ }

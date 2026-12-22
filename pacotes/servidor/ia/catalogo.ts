@@ -10,7 +10,7 @@ import type { Router } from '../tipos.ts';
 import type { Desempenho } from './desempenho.ts';
 import type { ProvedorExtraLido } from './adaptadores.ts';
 
-export interface MedicaoCategoria { acertos: number; respondidas: number; limites: number; ms: number | null }
+export interface MedicaoCategoria { acertos: number; respondidas: number; semResposta: number; ms: number | null } // semResposta: limite, erro ou demora
 export interface MedicaoModelo { via: string[]; categorias: Record<string, MedicaoCategoria> }
 export interface Medicoes { em: string | null; modelos: Record<string, MedicaoModelo> }
 export type ModoResposta = 'rapido' | 'equilibrado' | 'capricho';
@@ -76,14 +76,14 @@ export function criarCatalogo({ router, desempenho, medicoes = lerMedicoes(), ex
   const contextoDe = (id: string) => doProvedor.get(id)?.contexto ?? extraDe(id)?.contexto ?? null;
   const medido = (id: string, categorias: string[]) => {
     const m = medicoes.modelos[id];
-    let acertos = 0, respondidas = 0, limites = 0, msSoma = 0, msN = 0;
+    let acertos = 0, respondidas = 0, semResposta = 0, msSoma = 0, msN = 0;
     for (const c of categorias) {
       const x = m?.categorias[c];
       if (!x) continue;
-      acertos += x.acertos; respondidas += x.respondidas; limites += x.limites;
+      acertos += x.acertos; respondidas += x.respondidas; semResposta += x.semResposta;
       if (x.ms != null) { msSoma += x.ms; msN++; }
     }
-    return { acertos, respondidas, limites, ms: msN ? msSoma / msN : null };
+    return { acertos, respondidas, semResposta, ms: msN ? msSoma / msN : null };
   };
   const visaoDe = (id: string): boolean | null => {
     const e = extraDe(id);
@@ -97,7 +97,7 @@ export function criarCatalogo({ router, desempenho, medicoes = lerMedicoes(), ex
   function pontuar(id: string, categorias: string[], modo: ModoResposta): number {
     const m = medido(id, categorias);
     const qualidade = (m.acertos + 2) / (m.respondidas + 4);
-    const tentativas = m.respondidas + m.limites;
+    const tentativas = m.respondidas + m.semResposta;
     const dispMedida = tentativas ? m.respondidas / tentativas : 0.7;
     const visto = desempenho?.estatistica(id);
     const disponibilidade = visto && visto.chamadas >= 3 ? (dispMedida + visto.taxaOk * 2) / 3 : dispMedida;
@@ -131,23 +131,25 @@ export function criarCatalogo({ router, desempenho, medicoes = lerMedicoes(), ex
     return fora.has('auto') ? lista : [...lista, 'auto'];
   }
 
+  // Funções com modelos escolhidos à mão (título, "Mostrar o erro"...): os nomes são do FreeLLMAPI. Sem ele, só vale a reserva,
+  // que são os modelos que a pessoa conectou.
+  const fixa = (nomes: string[], reserva: string[]): string[] => (listaApenas() ? reserva : [...new Set([...nomes, ...reserva])]);
+
   // Tudo o que se sabe de um modelo, para a tela "Como o Gyde funciona". `null` = não medido (não é "ruim").
   function perfis() {
     return candidatos().filter(conhecido).map((id) => {
       const m = medicoes.modelos[id];
       const cats = m?.categorias ?? {};
-      const soma = Object.values(cats).reduce((a, c) => ({ acertos: a.acertos + c.acertos, respondidas: a.respondidas + c.respondidas, limites: a.limites + c.limites }), { acertos: 0, respondidas: 0, limites: 0 });
-      const f = cats.ferramentas;
-      const e = extraDe(id);
+      const soma = Object.values(cats).reduce((a, c) => ({ acertos: a.acertos + c.acertos, respondidas: a.respondidas + c.respondidas, semResposta: a.semResposta + c.semResposta }), { acertos: 0, respondidas: 0, semResposta: 0 });
       return {
-        id, contexto: contextoDe(id), visao: visaoDe(id), ferramentas: e?.ferramentas ?? (f && f.respondidas ? f.acertos > 0 : null),
-        via: m?.via ?? [], acertos: soma.acertos, respondidas: soma.respondidas, limites: soma.limites,
-        categorias: Object.fromEntries(Object.entries(cats).filter(([c]) => c !== 'ferramentas').map(([c, x]) => [c, { acertos: x.acertos, respondidas: x.respondidas }])),
+        id, contexto: contextoDe(id), visao: visaoDe(id),
+        via: m?.via ?? [], acertos: soma.acertos, respondidas: soma.respondidas, semResposta: soma.semResposta,
+        categorias: Object.fromEntries(Object.entries(cats).map(([c, x]) => [c, { acertos: x.acertos, respondidas: x.respondidas }])),
         observado: desempenho?.estatistica(id) ?? null, descansando: desempenho ? !desempenho.disponivel(id) : false,
       };
     });
   }
 
-  return { atualizar, cadeia, perfis, pontuar, visaoDe, contextoDe, viaMedida: (id: string) => medicoes.modelos[id]?.via ?? [], medidoEm: medicoes.em };
+  return { atualizar, cadeia, fixa, perfis, pontuar, visaoDe, contextoDe, medidoEm: medicoes.em };
 }
 export type Catalogo = ReturnType<typeof criarCatalogo>;

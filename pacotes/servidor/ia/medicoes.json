@@ -1,5 +1,5 @@
 {
- "em": "2026-11-09T04:04:35.746Z",
+ "em": "2026-11-09T04:05:53.457Z",
  "modelos": {
   "gpt-oss-120b": {
    "via": [
@@ -8,110 +8,110 @@
    "categorias": {
     "conversa": {
      "acertos": 0,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 2482
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 2257
     },
     "objetiva": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 639
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 568
     },
     "raciocinio": {
-     "acertos": 6,
-     "respondidas": 6,
-     "limites": 0,
-     "ms": 1088
+     "acertos": 12,
+     "respondidas": 12,
+     "semResposta": 0,
+     "ms": 964
     },
     "codigo": {
-     "acertos": 4,
-     "respondidas": 4,
-     "limites": 0,
-     "ms": 1410
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 1124
     },
     "sql": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 1037
-    },
-    "frontend": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 1224
-    },
-    "backend": {
      "acertos": 4,
      "respondidas": 4,
-     "limites": 0,
+     "semResposta": 0,
+     "ms": 1044
+    },
+    "frontend": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 1085
+    },
+    "backend": {
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
      "ms": 1523
     },
     "escrita": {
-     "acertos": 3,
-     "respondidas": 4,
-     "limites": 0,
-     "ms": 975
+     "acertos": 7,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 756
     },
     "analise": {
-     "acertos": 2,
-     "respondidas": 4,
-     "limites": 0,
+     "acertos": 4,
+     "respondidas": 8,
+     "semResposta": 0,
      "ms": 2595
     },
     "instrucoes": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 1350
-    },
-    "contexto": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 585
-    },
-    "etapas": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 1764
-    },
-    "tutor": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 1825
-    },
-    "agente": {
-     "acertos": 1,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 1088
-    },
-    "revisao": {
      "acertos": 4,
      "respondidas": 4,
-     "limites": 0,
-     "ms": 1100
+     "semResposta": 0,
+     "ms": 852
+    },
+    "contexto": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 558
+    },
+    "etapas": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 1607
+    },
+    "tutor": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 1633
+    },
+    "agente": {
+     "acertos": 3,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 1038
+    },
+    "revisao": {
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 1049
     },
     "visao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 4,
      "ms": null
     },
     "ferramentas": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 537
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 528
     },
     "agente-grande": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 3,
      "ms": null
     }
    }
@@ -123,111 +123,111 @@
    "categorias": {
     "conversa": {
      "acertos": 0,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 3445
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 3490
     },
     "objetiva": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 658
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 593
     },
     "raciocinio": {
-     "acertos": 4,
-     "respondidas": 6,
-     "limites": 0,
+     "acertos": 8,
+     "respondidas": 11,
+     "semResposta": 1,
      "ms": 2186
     },
     "codigo": {
-     "acertos": 4,
-     "respondidas": 4,
-     "limites": 0,
-     "ms": 831
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 773
     },
     "sql": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 916
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 1,
+     "ms": 904
     },
     "frontend": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
      "ms": 1320
     },
     "backend": {
-     "acertos": 2,
-     "respondidas": 4,
-     "limites": 0,
-     "ms": 2036
+     "acertos": 4,
+     "respondidas": 7,
+     "semResposta": 1,
+     "ms": 1885
     },
     "escrita": {
-     "acertos": 4,
-     "respondidas": 4,
-     "limites": 0,
-     "ms": 1267
+     "acertos": 7,
+     "respondidas": 7,
+     "semResposta": 1,
+     "ms": 924
     },
     "analise": {
-     "acertos": 4,
-     "respondidas": 4,
-     "limites": 0,
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
      "ms": 1269
     },
     "instrucoes": {
      "acertos": 0,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 1189
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 894
     },
     "contexto": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 9719
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 1,
+     "ms": 792
     },
     "etapas": {
      "acertos": 0,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 1494
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 1210
     },
     "tutor": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 2158
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 1,
+     "ms": 1773
     },
     "agente": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 1644
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 1,
+     "ms": 1214
     },
     "revisao": {
-     "acertos": 4,
-     "respondidas": 4,
-     "limites": 0,
-     "ms": 959
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 946
     },
     "visao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 4,
      "ms": null
     },
     "ferramentas": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 662
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 621
     },
     "agente-grande": {
-     "acertos": 1,
-     "respondidas": 1,
-     "limites": 0,
-     "ms": 2243
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 0,
+     "ms": 2110
     }
    }
   },
@@ -237,111 +237,111 @@
    ],
    "categorias": {
     "conversa": {
-     "acertos": 0,
-     "respondidas": 2,
-     "limites": 0,
+     "acertos": 1,
+     "respondidas": 4,
+     "semResposta": 0,
      "ms": 3733
     },
     "objetiva": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 656
-    },
-    "raciocinio": {
-     "acertos": 4,
-     "respondidas": 6,
-     "limites": 0,
-     "ms": 2232
-    },
-    "codigo": {
      "acertos": 4,
      "respondidas": 4,
-     "limites": 0,
-     "ms": 775
+     "semResposta": 0,
+     "ms": 596
+    },
+    "raciocinio": {
+     "acertos": 9,
+     "respondidas": 11,
+     "semResposta": 1,
+     "ms": 2062
+    },
+    "codigo": {
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 765
     },
     "sql": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 1059
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 932
     },
     "frontend": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
      "ms": 1641
     },
     "backend": {
-     "acertos": 2,
-     "respondidas": 4,
-     "limites": 0,
-     "ms": 2068
+     "acertos": 4,
+     "respondidas": 7,
+     "semResposta": 1,
+     "ms": 2066
     },
     "escrita": {
-     "acertos": 4,
-     "respondidas": 4,
-     "limites": 0,
-     "ms": 979
+     "acertos": 7,
+     "respondidas": 7,
+     "semResposta": 1,
+     "ms": 876
     },
     "analise": {
-     "acertos": 4,
-     "respondidas": 4,
-     "limites": 0,
+     "acertos": 7,
+     "respondidas": 7,
+     "semResposta": 1,
      "ms": 1053
     },
     "instrucoes": {
      "acertos": 0,
-     "respondidas": 2,
-     "limites": 0,
+     "respondidas": 4,
+     "semResposta": 0,
      "ms": 982
     },
     "contexto": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 2,
      "ms": 9431
     },
     "etapas": {
      "acertos": 0,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 1280
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 1124
     },
     "tutor": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 4377
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 1,
+     "ms": 2722
     },
     "agente": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 1486
-    },
-    "revisao": {
      "acertos": 4,
      "respondidas": 4,
-     "limites": 0,
-     "ms": 1068
+     "semResposta": 0,
+     "ms": 1397
+    },
+    "revisao": {
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 915
     },
     "visao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 4,
      "ms": null
     },
     "ferramentas": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 605
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 595
     },
     "agente-grande": {
-     "acertos": 1,
-     "respondidas": 1,
-     "limites": 0,
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 0,
      "ms": 2254
     }
    }
@@ -361,109 +361,109 @@
     "conversa": {
      "acertos": 0,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 10695
     },
     "objetiva": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 528
     },
     "raciocinio": {
      "acertos": 5,
      "respondidas": 5,
-     "limites": 0,
+     "semResposta": 1,
      "ms": 1283
     },
     "codigo": {
      "acertos": 4,
      "respondidas": 4,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 5474
     },
     "sql": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 7014
     },
     "frontend": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 3364
     },
     "backend": {
      "acertos": 2,
      "respondidas": 4,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 3239
     },
     "escrita": {
      "acertos": 3,
      "respondidas": 4,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 60717
     },
     "analise": {
      "acertos": 2,
      "respondidas": 4,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 2740
     },
     "instrucoes": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 809
     },
     "contexto": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 3040
     },
     "etapas": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 4225
     },
     "tutor": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 1150
     },
     "agente": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 989
     },
     "revisao": {
      "acertos": 4,
      "respondidas": 4,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 2380
     },
     "visao": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 548
     },
     "ferramentas": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 420
     },
     "agente-grande": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 16290
     }
    }
@@ -474,103 +474,103 @@
     "conversa": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 0,
+     "semResposta": 1,
      "ms": null
     },
     "objetiva": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "raciocinio": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 3,
      "ms": null
     },
     "codigo": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "sql": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "frontend": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "backend": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "escrita": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "analise": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "instrucoes": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "contexto": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "etapas": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "tutor": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "agente": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "revisao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "visao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "ferramentas": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     }
    }
@@ -582,110 +582,110 @@
    "categorias": {
     "conversa": {
      "acertos": 0,
-     "respondidas": 2,
-     "limites": 0,
+     "respondidas": 4,
+     "semResposta": 0,
      "ms": 762
     },
     "objetiva": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
      "ms": 347
     },
     "raciocinio": {
-     "acertos": 6,
-     "respondidas": 6,
-     "limites": 0,
-     "ms": 1063
+     "acertos": 12,
+     "respondidas": 12,
+     "semResposta": 0,
+     "ms": 1173
     },
     "codigo": {
-     "acertos": 3,
-     "respondidas": 3,
-     "limites": 1,
-     "ms": 449
+     "acertos": 7,
+     "respondidas": 7,
+     "semResposta": 1,
+     "ms": 454
     },
     "sql": {
-     "acertos": 1,
-     "respondidas": 1,
-     "limites": 0,
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 1,
      "ms": 471
     },
     "frontend": {
-     "acertos": 1,
-     "respondidas": 1,
-     "limites": 1,
-     "ms": 563
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 1,
+     "ms": 593
     },
     "backend": {
-     "acertos": 2,
-     "respondidas": 4,
-     "limites": 0,
+     "acertos": 4,
+     "respondidas": 8,
+     "semResposta": 0,
      "ms": 799
     },
     "escrita": {
-     "acertos": 4,
-     "respondidas": 4,
-     "limites": 0,
-     "ms": 492
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 509
     },
     "analise": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 2,
-     "ms": 500
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 4,
+     "ms": 624
     },
     "instrucoes": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 397
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 370
     },
     "contexto": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 362
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 330
     },
     "etapas": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 551
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 533
     },
     "tutor": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 1257
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 1177
     },
     "agente": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
      "ms": 721
     },
     "revisao": {
-     "acertos": 4,
-     "respondidas": 4,
-     "limites": 0,
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
      "ms": 617
     },
     "visao": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
      "ms": 613
     },
     "ferramentas": {
-     "acertos": 1,
-     "respondidas": 1,
-     "limites": 0,
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 1,
      "ms": 600
     },
     "agente-grande": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 3,
      "ms": null
     }
    }
@@ -697,110 +697,110 @@
    "categorias": {
     "conversa": {
      "acertos": 0,
-     "respondidas": 1,
-     "limites": 0,
-     "ms": 15455
+     "respondidas": 3,
+     "semResposta": 0,
+     "ms": 7901
     },
     "objetiva": {
-     "acertos": 1,
-     "respondidas": 1,
-     "limites": 0,
-     "ms": 4297
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 0,
+     "ms": 2209
     },
     "raciocinio": {
-     "acertos": 1,
-     "respondidas": 1,
-     "limites": 1,
-     "ms": 13427
+     "acertos": 5,
+     "respondidas": 7,
+     "semResposta": 2,
+     "ms": 5307
     },
     "codigo": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 10486
+     "acertos": 5,
+     "respondidas": 5,
+     "semResposta": 1,
+     "ms": 4636
     },
     "sql": {
-     "acertos": 1,
-     "respondidas": 1,
-     "limites": 0,
-     "ms": 4290
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 0,
+     "ms": 4287
     },
     "frontend": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 2,
      "ms": 7039
     },
     "backend": {
      "acertos": 0,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 5,
      "ms": 16823
     },
     "escrita": {
      "acertos": 0,
      "respondidas": 1,
-     "limites": 1,
+     "semResposta": 5,
      "ms": 7798
     },
     "analise": {
      "acertos": 1,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 4,
      "ms": 5360
     },
     "instrucoes": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 2,
      "ms": 5175
     },
     "contexto": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 3,
      "ms": null
     },
     "etapas": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 3,
      "ms": null
     },
     "tutor": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 3,
      "ms": null
     },
     "agente": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 4,
      "ms": null
     },
     "revisao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 6,
      "ms": null
     },
     "visao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 3,
      "ms": null
     },
     "ferramentas": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 3,
      "ms": null
     },
     "agente-grande": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 3,
      "ms": null
     }
    }
@@ -811,103 +811,103 @@
     "conversa": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 0,
+     "semResposta": 1,
      "ms": null
     },
     "objetiva": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "raciocinio": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 3,
      "ms": null
     },
     "codigo": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "sql": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "frontend": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "backend": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "escrita": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "analise": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "instrucoes": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "contexto": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "etapas": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "tutor": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "agente": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "revisao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "visao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "ferramentas": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     }
    }
@@ -920,109 +920,109 @@
     "conversa": {
      "acertos": 0,
      "respondidas": 1,
-     "limites": 1,
+     "semResposta": 1,
      "ms": 6675
     },
     "objetiva": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 1,
+     "semResposta": 1,
      "ms": 935
     },
     "raciocinio": {
      "acertos": 3,
      "respondidas": 3,
-     "limites": 3,
+     "semResposta": 3,
      "ms": 3691
     },
     "codigo": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 2,
+     "semResposta": 2,
      "ms": 3183
     },
     "sql": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 1,
+     "semResposta": 1,
      "ms": 3341
     },
     "frontend": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 1,
+     "semResposta": 1,
      "ms": 2064
     },
     "backend": {
      "acertos": 1,
      "respondidas": 2,
-     "limites": 2,
+     "semResposta": 2,
      "ms": 3859
     },
     "escrita": {
      "acertos": 1,
      "respondidas": 2,
-     "limites": 2,
+     "semResposta": 2,
      "ms": 2673
     },
     "analise": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 2,
+     "semResposta": 2,
      "ms": 2359
     },
     "instrucoes": {
      "acertos": 0,
      "respondidas": 1,
-     "limites": 1,
+     "semResposta": 1,
      "ms": 1634
     },
     "contexto": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 1,
+     "semResposta": 1,
      "ms": 934
     },
     "etapas": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 1,
+     "semResposta": 1,
      "ms": 1035
     },
     "tutor": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 1,
+     "semResposta": 1,
      "ms": 3666
     },
     "agente": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "revisao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 4,
+     "semResposta": 4,
      "ms": null
     },
     "visao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "ferramentas": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "agente-grande": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     }
    }
@@ -1043,109 +1043,109 @@
     "conversa": {
      "acertos": 0,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 3029
     },
     "objetiva": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 966
     },
     "raciocinio": {
      "acertos": 6,
      "respondidas": 6,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 1315
     },
     "codigo": {
      "acertos": 4,
      "respondidas": 4,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 3363
     },
     "sql": {
      "acertos": 1,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 4791
     },
     "frontend": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 570
     },
     "backend": {
      "acertos": 2,
      "respondidas": 4,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 4643
     },
     "escrita": {
      "acertos": 4,
      "respondidas": 4,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 1047
     },
     "analise": {
      "acertos": 4,
      "respondidas": 4,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 1265
     },
     "instrucoes": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 501
     },
     "contexto": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 686
     },
     "etapas": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 8982
     },
     "tutor": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 1814
     },
     "agente": {
      "acertos": 1,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 2293
     },
     "revisao": {
      "acertos": 4,
      "respondidas": 4,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 4014
     },
     "visao": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 1784
     },
     "ferramentas": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 1842
     },
     "agente-grande": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 2406
     }
    }
@@ -1164,109 +1164,109 @@
     "conversa": {
      "acertos": 0,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 773
     },
     "objetiva": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 410
     },
     "raciocinio": {
      "acertos": 3,
      "respondidas": 3,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 1143
     },
     "codigo": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 2230
     },
     "sql": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 4327
     },
     "frontend": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 5226
     },
     "backend": {
      "acertos": 0,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 12565
     },
     "escrita": {
      "acertos": 1,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 2097
     },
     "analise": {
      "acertos": 1,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 11370
     },
     "instrucoes": {
      "acertos": 0,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 980
     },
     "contexto": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 706
     },
     "etapas": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 10195
     },
     "tutor": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 6469
     },
     "agente": {
      "acertos": 1,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 12678
     },
     "revisao": {
      "acertos": 1,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 12534
     },
     "visao": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 566
     },
     "ferramentas": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 611
     },
     "agente-grande": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 2325
     }
    }
@@ -1282,103 +1282,103 @@
     "conversa": {
      "acertos": 0,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 2247
     },
     "objetiva": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 322
     },
     "raciocinio": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 1,
      "ms": 1209
     },
     "codigo": {
      "acertos": 0,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 1,
      "ms": 12112
     },
     "sql": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 4960
     },
     "frontend": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 11772
     },
     "backend": {
      "acertos": 0,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 14735
     },
     "escrita": {
      "acertos": 1,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 14137
     },
     "analise": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 1665
     },
     "instrucoes": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 1037
     },
     "contexto": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 510
     },
     "etapas": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 9352
     },
     "tutor": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 7108
     },
     "agente": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 645
     },
     "revisao": {
      "acertos": 0,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 13319
     },
     "visao": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 631
     },
     "ferramentas": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 413
     }
    }
@@ -1390,105 +1390,111 @@
    "categorias": {
     "conversa": {
      "acertos": 0,
-     "respondidas": 0,
-     "limites": 0,
-     "ms": null
+     "respondidas": 2,
+     "semResposta": 1,
+     "ms": 14835
     },
     "objetiva": {
-     "acertos": 0,
-     "respondidas": 0,
-     "limites": 0,
-     "ms": null
-    },
-    "raciocinio": {
-     "acertos": 0,
-     "respondidas": 0,
-     "limites": 0,
-     "ms": null
-    },
-    "codigo": {
-     "acertos": 0,
-     "respondidas": 0,
-     "limites": 0,
-     "ms": null
-    },
-    "sql": {
-     "acertos": 1,
-     "respondidas": 1,
-     "limites": 0,
-     "ms": 45363
-    },
-    "frontend": {
-     "acertos": 1,
-     "respondidas": 1,
-     "limites": 0,
-     "ms": 34344
-    },
-    "backend": {
-     "acertos": 1,
-     "respondidas": 1,
-     "limites": 0,
-     "ms": 41559
-    },
-    "escrita": {
-     "acertos": 0,
-     "respondidas": 0,
-     "limites": 0,
-     "ms": null
-    },
-    "analise": {
-     "acertos": 0,
-     "respondidas": 0,
-     "limites": 0,
-     "ms": null
-    },
-    "instrucoes": {
-     "acertos": 0,
-     "respondidas": 0,
-     "limites": 0,
-     "ms": null
-    },
-    "contexto": {
-     "acertos": 0,
-     "respondidas": 0,
-     "limites": 0,
-     "ms": null
-    },
-    "etapas": {
-     "acertos": 0,
-     "respondidas": 0,
-     "limites": 0,
-     "ms": null
-    },
-    "tutor": {
-     "acertos": 0,
-     "respondidas": 0,
-     "limites": 0,
-     "ms": null
-    },
-    "agente": {
-     "acertos": 0,
-     "respondidas": 0,
-     "limites": 0,
-     "ms": null
-    },
-    "revisao": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
-     "ms": 20937
+     "semResposta": 1,
+     "ms": 3799
+    },
+    "raciocinio": {
+     "acertos": 6,
+     "respondidas": 6,
+     "semResposta": 3,
+     "ms": 8238
+    },
+    "codigo": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 2,
+     "ms": 6871
+    },
+    "sql": {
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 0,
+     "ms": 5331
+    },
+    "frontend": {
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 0,
+     "ms": 5022
+    },
+    "backend": {
+     "acertos": 4,
+     "respondidas": 5,
+     "semResposta": 1,
+     "ms": 5736
+    },
+    "escrita": {
+     "acertos": 1,
+     "respondidas": 4,
+     "semResposta": 2,
+     "ms": 21653
+    },
+    "analise": {
+     "acertos": 2,
+     "respondidas": 4,
+     "semResposta": 2,
+     "ms": 16218
+    },
+    "instrucoes": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 1,
+     "ms": 33816
+    },
+    "contexto": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 1,
+     "ms": 3026
+    },
+    "etapas": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 1,
+     "ms": 10856
+    },
+    "tutor": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 1,
+     "ms": 6403
+    },
+    "agente": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 1,
+     "ms": 5032
+    },
+    "revisao": {
+     "acertos": 6,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 10996
     },
     "visao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 3,
      "ms": null
     },
     "ferramentas": {
-     "acertos": 1,
-     "respondidas": 1,
-     "limites": 0,
-     "ms": 21951
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 0,
+     "ms": 2951
+    },
+    "agente-grande": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 3957
     }
    }
   },
@@ -1498,103 +1504,103 @@
     "conversa": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 0,
+     "semResposta": 1,
      "ms": null
     },
     "objetiva": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "raciocinio": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 3,
      "ms": null
     },
     "codigo": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "sql": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "frontend": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "backend": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "escrita": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "analise": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "instrucoes": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "contexto": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "etapas": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "tutor": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "agente": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "revisao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "visao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "ferramentas": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     }
    }
@@ -1607,103 +1613,103 @@
     "conversa": {
      "acertos": 0,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 2728
     },
     "objetiva": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 2458
     },
     "raciocinio": {
      "acertos": 2,
      "respondidas": 3,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 6108
     },
     "codigo": {
      "acertos": 0,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 7217
     },
     "sql": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 7034
     },
     "frontend": {
      "acertos": 0,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 8384
     },
     "backend": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 2,
      "ms": null
     },
     "escrita": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 9507
     },
     "analise": {
      "acertos": 1,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 8535
     },
     "instrucoes": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 1936
     },
     "contexto": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 1512
     },
     "etapas": {
      "acertos": 0,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 6743
     },
     "tutor": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 4596
     },
     "agente": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 0,
+     "semResposta": 1,
      "ms": null
     },
     "revisao": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 1,
+     "semResposta": 1,
      "ms": 3226
     },
     "visao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "ferramentas": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 1833
     }
    }
@@ -1716,103 +1722,103 @@
     "conversa": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 0,
+     "semResposta": 1,
      "ms": null
     },
     "objetiva": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "raciocinio": {
      "acertos": 0,
      "respondidas": 2,
-     "limites": 1,
+     "semResposta": 1,
      "ms": 52885
     },
     "codigo": {
      "acertos": 1,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 53766
     },
     "sql": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 37841
     },
     "frontend": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 0,
+     "semResposta": 1,
      "ms": null
     },
     "backend": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "escrita": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 2,
      "ms": null
     },
     "analise": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "instrucoes": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "contexto": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "etapas": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "tutor": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "agente": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "revisao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "visao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "ferramentas": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     }
    }
@@ -1825,109 +1831,109 @@
     "conversa": {
      "acertos": 0,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 3963
     },
     "objetiva": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 12943
     },
     "raciocinio": {
      "acertos": 3,
      "respondidas": 3,
-     "limites": 1,
+     "semResposta": 3,
      "ms": 7351
     },
     "codigo": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 1,
+     "semResposta": 3,
      "ms": 11288
     },
     "sql": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "frontend": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 1,
+     "semResposta": 1,
      "ms": 1769
     },
     "backend": {
      "acertos": 0,
      "respondidas": 2,
-     "limites": 2,
+     "semResposta": 2,
      "ms": 6839
     },
     "escrita": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 2,
+     "semResposta": 2,
      "ms": 1896
     },
     "analise": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 2,
+     "semResposta": 2,
      "ms": 1828
     },
     "instrucoes": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 1,
+     "semResposta": 1,
      "ms": 837
     },
     "contexto": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 1,
+     "semResposta": 1,
      "ms": 846
     },
     "etapas": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 1,
+     "semResposta": 1,
      "ms": 4315
     },
     "tutor": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 1,
+     "semResposta": 1,
      "ms": 2474
     },
     "agente": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 1,
+     "semResposta": 1,
      "ms": 2593
     },
     "revisao": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 2,
+     "semResposta": 2,
      "ms": 2317
     },
     "visao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "ferramentas": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 1,
+     "semResposta": 1,
      "ms": 1747
     },
     "agente-grande": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     }
    }
@@ -1941,109 +1947,109 @@
     "conversa": {
      "acertos": 0,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 10181
     },
     "objetiva": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 1843
     },
     "raciocinio": {
      "acertos": 6,
      "respondidas": 6,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 5235
     },
     "codigo": {
      "acertos": 4,
      "respondidas": 4,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 4606
     },
     "sql": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 2728
     },
     "frontend": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 8645
     },
     "backend": {
      "acertos": 0,
      "respondidas": 2,
-     "limites": 1,
+     "semResposta": 2,
      "ms": 30119
     },
     "escrita": {
      "acertos": 1,
      "respondidas": 2,
-     "limites": 1,
+     "semResposta": 2,
      "ms": 9541
     },
     "analise": {
      "acertos": 0,
      "respondidas": 2,
-     "limites": 1,
+     "semResposta": 2,
      "ms": 6425
     },
     "instrucoes": {
      "acertos": 0,
      "respondidas": 1,
-     "limites": 1,
+     "semResposta": 1,
      "ms": 5322
     },
     "contexto": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 1,
+     "semResposta": 1,
      "ms": 909
     },
     "etapas": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 1,
+     "semResposta": 1,
      "ms": 6370
     },
     "tutor": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 1,
+     "semResposta": 1,
      "ms": 4513
     },
     "agente": {
      "acertos": 0,
      "respondidas": 1,
-     "limites": 1,
+     "semResposta": 1,
      "ms": 1566
     },
     "revisao": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 2,
+     "semResposta": 2,
      "ms": 11434
     },
     "visao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "ferramentas": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 1,
+     "semResposta": 1,
      "ms": 1041
     },
     "agente-grande": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     }
    }
@@ -2054,103 +2060,103 @@
     "conversa": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "objetiva": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "raciocinio": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 3,
+     "semResposta": 3,
      "ms": null
     },
     "codigo": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "sql": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "frontend": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "backend": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "escrita": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "analise": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "instrucoes": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "contexto": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "etapas": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "tutor": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "agente": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "revisao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "visao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "ferramentas": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     }
    }
@@ -2163,109 +2169,109 @@
     "conversa": {
      "acertos": 0,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 11801
     },
     "objetiva": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 3506
     },
     "raciocinio": {
      "acertos": 3,
      "respondidas": 3,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 4225
     },
     "codigo": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 7617
     },
     "sql": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 8621
     },
     "frontend": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 11932
     },
     "backend": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 12015
     },
     "escrita": {
      "acertos": 0,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 14484
     },
     "analise": {
      "acertos": 0,
      "respondidas": 1,
-     "limites": 1,
+     "semResposta": 1,
      "ms": 10724
     },
     "instrucoes": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "contexto": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "etapas": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "tutor": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "agente": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "revisao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "visao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "ferramentas": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     },
     "agente-grande": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 1,
+     "semResposta": 1,
      "ms": null
     }
    }
@@ -2277,111 +2283,111 @@
    "categorias": {
     "conversa": {
      "acertos": 0,
-     "respondidas": 2,
-     "limites": 0,
+     "respondidas": 4,
+     "semResposta": 0,
      "ms": 2664
     },
     "objetiva": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
      "ms": 618
     },
     "raciocinio": {
-     "acertos": 6,
-     "respondidas": 6,
-     "limites": 0,
-     "ms": 2810
+     "acertos": 12,
+     "respondidas": 12,
+     "semResposta": 0,
+     "ms": 2496
     },
     "codigo": {
-     "acertos": 4,
-     "respondidas": 4,
-     "limites": 0,
-     "ms": 1005
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 1283
     },
     "sql": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
      "ms": 1506
     },
     "frontend": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
      "ms": 1492
     },
     "backend": {
-     "acertos": 2,
-     "respondidas": 4,
-     "limites": 0,
+     "acertos": 4,
+     "respondidas": 8,
+     "semResposta": 0,
      "ms": 2140
     },
     "escrita": {
-     "acertos": 4,
-     "respondidas": 4,
-     "limites": 0,
-     "ms": 1591
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 1824
     },
     "analise": {
-     "acertos": 4,
-     "respondidas": 4,
-     "limites": 0,
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
      "ms": 947
     },
     "instrucoes": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 679
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 657
     },
     "contexto": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
      "ms": 763
     },
     "etapas": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 2081
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 3656
     },
     "tutor": {
-     "acertos": 1,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 1498
+     "acertos": 3,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 1521
     },
     "agente": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
      "ms": 1366
     },
     "revisao": {
-     "acertos": 4,
-     "respondidas": 4,
-     "limites": 0,
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
      "ms": 992
     },
     "visao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 4,
      "ms": null
     },
     "ferramentas": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 1896
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 910
     },
     "agente-grande": {
-     "acertos": 1,
-     "respondidas": 1,
-     "limites": 0,
-     "ms": 2322
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 0,
+     "ms": 2777
     }
    }
   },
@@ -2392,110 +2398,110 @@
    "categorias": {
     "conversa": {
      "acertos": 0,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 1114
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 971
     },
     "objetiva": {
-     "acertos": 1,
-     "respondidas": 1,
-     "limites": 0,
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 1,
      "ms": 534
     },
     "raciocinio": {
-     "acertos": 6,
-     "respondidas": 6,
-     "limites": 0,
-     "ms": 1069
+     "acertos": 12,
+     "respondidas": 12,
+     "semResposta": 0,
+     "ms": 716
     },
     "codigo": {
-     "acertos": 2,
-     "respondidas": 3,
-     "limites": 0,
+     "acertos": 5,
+     "respondidas": 7,
+     "semResposta": 1,
      "ms": 612
     },
     "sql": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 1224
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 950
     },
     "frontend": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
      "ms": 840
     },
     "backend": {
-     "acertos": 4,
-     "respondidas": 4,
-     "limites": 0,
+     "acertos": 7,
+     "respondidas": 8,
+     "semResposta": 0,
      "ms": 1153
     },
     "escrita": {
-     "acertos": 3,
-     "respondidas": 4,
-     "limites": 0,
-     "ms": 1351
+     "acertos": 7,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 1127
     },
     "analise": {
-     "acertos": 0,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 1816
+     "acertos": 2,
+     "respondidas": 6,
+     "semResposta": 2,
+     "ms": 1616
     },
     "instrucoes": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 1477
-    },
-    "contexto": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 1078
-    },
-    "etapas": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 1106
-    },
-    "tutor": {
-     "acertos": 1,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 661
-    },
-    "agente": {
-     "acertos": 0,
-     "respondidas": 0,
-     "limites": 0,
-     "ms": null
-    },
-    "revisao": {
      "acertos": 4,
      "respondidas": 4,
-     "limites": 0,
-     "ms": 918
+     "semResposta": 0,
+     "ms": 796
+    },
+    "contexto": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 508
+    },
+    "etapas": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 998
+    },
+    "tutor": {
+     "acertos": 2,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 789
+    },
+    "agente": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 3,
+     "ms": 571
+    },
+    "revisao": {
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 768
     },
     "visao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 4,
      "ms": null
     },
     "ferramentas": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 770
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 443
     },
     "agente-grande": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 0,
+     "semResposta": 3,
      "ms": null
     }
    }
@@ -2508,109 +2514,109 @@
     "conversa": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 8613
     },
     "objetiva": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 6437
     },
     "raciocinio": {
      "acertos": 3,
      "respondidas": 3,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 10615
     },
     "codigo": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 27105
     },
     "sql": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 20524
     },
     "frontend": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 28191
     },
     "backend": {
      "acertos": 0,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 53248
     },
     "escrita": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 20950
     },
     "analise": {
      "acertos": 1,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 77986
     },
     "instrucoes": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 32983
     },
     "contexto": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 25450
     },
     "etapas": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 54029
     },
     "tutor": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 75050
     },
     "agente": {
      "acertos": 1,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 58136
     },
     "revisao": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 45596
     },
     "visao": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 10141
     },
     "ferramentas": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 4322
     },
     "agente-grande": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 22355
     }
    }
@@ -2639,103 +2645,103 @@
     "conversa": {
      "acertos": 0,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 9276
     },
     "objetiva": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 2621
     },
     "raciocinio": {
      "acertos": 3,
      "respondidas": 3,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 6909
     },
     "codigo": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 7905
     },
     "sql": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 5479
     },
     "frontend": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 9712
     },
     "backend": {
      "acertos": 1,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 18506
     },
     "escrita": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 5078
     },
     "analise": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 4143
     },
     "instrucoes": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 2329
     },
     "contexto": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 1534
     },
     "etapas": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 10198
     },
     "tutor": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 3834
     },
     "agente": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 3374
     },
     "revisao": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 3413
     },
     "visao": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 11857
     },
     "ferramentas": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 433
     }
    }
@@ -2747,111 +2753,111 @@
    "categorias": {
     "conversa": {
      "acertos": 0,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 1093
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 762
     },
     "objetiva": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 369
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 347
     },
     "raciocinio": {
-     "acertos": 6,
-     "respondidas": 6,
-     "limites": 0,
-     "ms": 1332
+     "acertos": 12,
+     "respondidas": 12,
+     "semResposta": 0,
+     "ms": 1173
     },
     "codigo": {
-     "acertos": 4,
-     "respondidas": 4,
-     "limites": 0,
-     "ms": 496
+     "acertos": 7,
+     "respondidas": 7,
+     "semResposta": 1,
+     "ms": 454
     },
     "sql": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 642
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 1,
+     "ms": 471
     },
     "frontend": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 597
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 1,
+     "ms": 593
     },
     "backend": {
-     "acertos": 2,
-     "respondidas": 4,
-     "limites": 0,
-     "ms": 998
+     "acertos": 4,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 799
     },
     "escrita": {
-     "acertos": 4,
-     "respondidas": 4,
-     "limites": 0,
-     "ms": 554
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 509
     },
     "analise": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 2,
-     "ms": 989
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 4,
+     "ms": 624
     },
     "instrucoes": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
      "ms": 370
     },
     "contexto": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 303
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 330
     },
     "etapas": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
      "ms": 533
     },
     "tutor": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
      "ms": 1177
     },
     "agente": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 758
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 721
+    },
+    "revisao": {
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 617
+    },
+    "visao": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 613
+    },
+    "ferramentas": {
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 1,
+     "ms": 600
     },
     "agente-grande": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 3,
      "ms": null
-    },
-    "revisao": {
-     "acertos": 4,
-     "respondidas": 4,
-     "limites": 0,
-     "ms": 648
-    },
-    "visao": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 684
-    },
-    "ferramentas": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 639
     }
    }
   },
@@ -2862,111 +2868,111 @@
    "categorias": {
     "conversa": {
      "acertos": 0,
-     "respondidas": 2,
-     "limites": 0,
+     "respondidas": 4,
+     "semResposta": 0,
      "ms": 971
     },
     "objetiva": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 583
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 1,
+     "ms": 534
     },
     "raciocinio": {
-     "acertos": 6,
-     "respondidas": 6,
-     "limites": 0,
-     "ms": 513
+     "acertos": 12,
+     "respondidas": 12,
+     "semResposta": 0,
+     "ms": 716
     },
     "codigo": {
-     "acertos": 3,
-     "respondidas": 4,
-     "limites": 0,
-     "ms": 635
+     "acertos": 5,
+     "respondidas": 7,
+     "semResposta": 1,
+     "ms": 612
     },
     "sql": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 797
-    },
-    "frontend": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 891
-    },
-    "backend": {
-     "acertos": 3,
-     "respondidas": 4,
-     "limites": 0,
-     "ms": 1292
-    },
-    "escrita": {
      "acertos": 4,
      "respondidas": 4,
-     "limites": 0,
-     "ms": 725
+     "semResposta": 0,
+     "ms": 950
+    },
+    "frontend": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 840
+    },
+    "backend": {
+     "acertos": 7,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 1153
+    },
+    "escrita": {
+     "acertos": 7,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 1127
     },
     "analise": {
      "acertos": 2,
-     "respondidas": 4,
-     "limites": 0,
-     "ms": 1607
+     "respondidas": 6,
+     "semResposta": 2,
+     "ms": 1616
     },
     "instrucoes": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 764
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 796
     },
     "contexto": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
      "ms": 508
     },
     "etapas": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 948
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 998
     },
     "tutor": {
-     "acertos": 1,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 1428
+     "acertos": 2,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 789
     },
     "agente": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 3,
      "ms": 571
     },
-    "agente-grande": {
-     "acertos": 0,
-     "respondidas": 0,
-     "limites": 2,
-     "ms": null
-    },
     "revisao": {
-     "acertos": 4,
-     "respondidas": 4,
-     "limites": 0,
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
      "ms": 768
     },
     "visao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 0,
+     "semResposta": 4,
      "ms": null
     },
     "ferramentas": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
      "ms": 443
+    },
+    "agente-grande": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
     }
    }
   },
@@ -2977,223 +2983,225 @@
    "categorias": {
     "conversa": {
      "acertos": 0,
-     "respondidas": 2,
-     "limites": 0,
+     "respondidas": 4,
+     "semResposta": 0,
      "ms": 2257
     },
     "objetiva": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
      "ms": 568
     },
     "raciocinio": {
-     "acertos": 6,
-     "respondidas": 6,
-     "limites": 0,
-     "ms": 946
+     "acertos": 12,
+     "respondidas": 12,
+     "semResposta": 0,
+     "ms": 964
     },
     "codigo": {
-     "acertos": 4,
-     "respondidas": 4,
-     "limites": 0,
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
      "ms": 1124
     },
     "sql": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 1083
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 1044
     },
     "frontend": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 971
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 1085
     },
     "backend": {
-     "acertos": 4,
-     "respondidas": 4,
-     "limites": 0,
-     "ms": 1608
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 1523
     },
     "escrita": {
-     "acertos": 4,
-     "respondidas": 4,
-     "limites": 0,
-     "ms": 749
+     "acertos": 7,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 756
     },
     "analise": {
-     "acertos": 2,
-     "respondidas": 4,
-     "limites": 0,
-     "ms": 2635
+     "acertos": 4,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 2595
     },
     "instrucoes": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 684
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 852
     },
     "contexto": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
      "ms": 558
     },
     "etapas": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
      "ms": 1607
     },
     "tutor": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
      "ms": 1633
     },
     "agente": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 949
-    },
-    "agente-grande": {
-     "acertos": 0,
-     "respondidas": 0,
-     "limites": 2,
-     "ms": null
+     "acertos": 3,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 1038
     },
     "revisao": {
-     "acertos": 4,
-     "respondidas": 4,
-     "limites": 0,
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
      "ms": 1049
     },
     "visao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 0,
+     "semResposta": 4,
      "ms": null
     },
     "ferramentas": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
      "ms": 528
+    },
+    "agente-grande": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
     }
    }
   },
   "google:gemini-2.5-pro": {
-   "via": [],
+   "via": [
+    "google/gemini-2.5-pro"
+   ],
    "categorias": {
     "conversa": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 0,
+     "semResposta": 2,
      "ms": null
     },
     "objetiva": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 0,
+     "semResposta": 2,
      "ms": null
     },
     "raciocinio": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 0,
+     "semResposta": 6,
      "ms": null
     },
     "codigo": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 0,
+     "semResposta": 4,
      "ms": null
     },
     "sql": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 0,
+     "semResposta": 2,
      "ms": null
     },
     "frontend": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 0,
+     "semResposta": 2,
      "ms": null
     },
     "backend": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 0,
+     "semResposta": 4,
      "ms": null
     },
     "escrita": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 0,
+     "semResposta": 4,
      "ms": null
     },
     "analise": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 0,
+     "semResposta": 4,
      "ms": null
     },
     "instrucoes": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 0,
+     "semResposta": 2,
      "ms": null
     },
     "contexto": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 0,
+     "semResposta": 2,
      "ms": null
     },
     "etapas": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 0,
+     "semResposta": 2,
      "ms": null
     },
     "tutor": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 0,
+     "semResposta": 2,
      "ms": null
     },
     "agente": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 0,
+     "semResposta": 2,
      "ms": null
     },
     "agente-grande": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 0,
+     "semResposta": 2,
      "ms": null
     },
     "revisao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 0,
+     "semResposta": 4,
      "ms": null
     },
     "visao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 0,
+     "semResposta": 2,
      "ms": null
     },
     "ferramentas": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 0,
+     "semResposta": 2,
      "ms": null
     }
    }
@@ -3206,109 +3214,109 @@
     "conversa": {
      "acertos": 0,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 2825
     },
     "objetiva": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 10109
     },
     "raciocinio": {
      "acertos": 6,
      "respondidas": 6,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 5760
     },
     "codigo": {
      "acertos": 4,
      "respondidas": 4,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 881
     },
     "sql": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 802
     },
     "frontend": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 1126
     },
     "backend": {
      "acertos": 2,
      "respondidas": 4,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 6369
     },
     "escrita": {
      "acertos": 2,
      "respondidas": 4,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 1021
     },
     "analise": {
      "acertos": 4,
      "respondidas": 4,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 874
     },
     "instrucoes": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 1,
      "ms": 848
     },
     "contexto": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 20419
     },
     "etapas": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 19029
     },
     "tutor": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 6401
     },
     "agente": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 5537
     },
     "agente-grande": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 1889
     },
     "revisao": {
      "acertos": 4,
      "respondidas": 4,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 997
     },
     "visao": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 3045
     },
     "ferramentas": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 4496
     }
    }
@@ -3321,109 +3329,109 @@
     "conversa": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 0,
+     "semResposta": 2,
      "ms": null
     },
     "objetiva": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 0,
+     "semResposta": 2,
      "ms": null
     },
     "raciocinio": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 0,
+     "semResposta": 6,
      "ms": null
     },
     "codigo": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 0,
+     "semResposta": 4,
      "ms": null
     },
     "sql": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 0,
+     "semResposta": 2,
      "ms": null
     },
     "frontend": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 0,
+     "semResposta": 2,
      "ms": null
     },
     "backend": {
      "acertos": 0,
      "respondidas": 1,
-     "limites": 1,
+     "semResposta": 3,
      "ms": 62963
     },
     "escrita": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 4,
      "ms": null
     },
     "analise": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 3,
+     "semResposta": 4,
      "ms": null
     },
     "instrucoes": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "contexto": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "etapas": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "tutor": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "agente": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "agente-grande": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "revisao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 4,
+     "semResposta": 4,
      "ms": null
     },
     "visao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "ferramentas": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     }
    }
@@ -3436,109 +3444,109 @@
     "conversa": {
      "acertos": 0,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 7039
     },
     "objetiva": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 2287
     },
     "raciocinio": {
      "acertos": 4,
      "respondidas": 5,
-     "limites": 1,
+     "semResposta": 1,
      "ms": 3866
     },
     "codigo": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 4,
+     "semResposta": 4,
      "ms": null
     },
     "sql": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "frontend": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "backend": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 4,
+     "semResposta": 4,
      "ms": null
     },
     "escrita": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 4,
+     "semResposta": 4,
      "ms": null
     },
     "analise": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 4,
+     "semResposta": 4,
      "ms": null
     },
     "instrucoes": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "contexto": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "etapas": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "tutor": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "agente": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "agente-grande": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "revisao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 4,
+     "semResposta": 4,
      "ms": null
     },
     "visao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "ferramentas": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     }
    }
@@ -3550,110 +3558,110 @@
    "categorias": {
     "conversa": {
      "acertos": 0,
-     "respondidas": 2,
-     "limites": 0,
+     "respondidas": 3,
+     "semResposta": 0,
      "ms": 7901
     },
     "objetiva": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 0,
      "ms": 2209
     },
     "raciocinio": {
-     "acertos": 4,
-     "respondidas": 6,
-     "limites": 0,
+     "acertos": 5,
+     "respondidas": 7,
+     "semResposta": 2,
      "ms": 5307
     },
     "codigo": {
-     "acertos": 3,
-     "respondidas": 3,
-     "limites": 1,
-     "ms": 4042
+     "acertos": 5,
+     "respondidas": 5,
+     "semResposta": 1,
+     "ms": 4636
     },
     "sql": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 0,
      "ms": 4287
     },
     "frontend": {
-     "acertos": 0,
-     "respondidas": 0,
-     "limites": 2,
-     "ms": null
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 2,
+     "ms": 7039
     },
     "backend": {
      "acertos": 0,
-     "respondidas": 0,
-     "limites": 4,
-     "ms": null
+     "respondidas": 1,
+     "semResposta": 5,
+     "ms": 16823
     },
     "escrita": {
      "acertos": 0,
-     "respondidas": 0,
-     "limites": 4,
-     "ms": null
+     "respondidas": 1,
+     "semResposta": 5,
+     "ms": 7798
     },
     "analise": {
-     "acertos": 0,
-     "respondidas": 0,
-     "limites": 4,
-     "ms": null
+     "acertos": 1,
+     "respondidas": 2,
+     "semResposta": 4,
+     "ms": 5360
     },
     "instrucoes": {
-     "acertos": 0,
-     "respondidas": 0,
-     "limites": 2,
-     "ms": null
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 2,
+     "ms": 5175
     },
     "contexto": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 3,
      "ms": null
     },
     "etapas": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 3,
      "ms": null
     },
     "tutor": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 3,
      "ms": null
     },
     "agente": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
-     "ms": null
-    },
-    "agente-grande": {
-     "acertos": 0,
-     "respondidas": 0,
-     "limites": 2,
+     "semResposta": 4,
      "ms": null
     },
     "revisao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 4,
+     "semResposta": 6,
      "ms": null
     },
     "visao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 3,
      "ms": null
     },
     "ferramentas": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 3,
+     "ms": null
+    },
+    "agente-grande": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
      "ms": null
     }
    }
@@ -3665,111 +3673,111 @@
    "categorias": {
     "conversa": {
      "acertos": 0,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 3233
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 2664
     },
     "objetiva": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 796
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 618
     },
     "raciocinio": {
-     "acertos": 6,
-     "respondidas": 6,
-     "limites": 0,
+     "acertos": 12,
+     "respondidas": 12,
+     "semResposta": 0,
      "ms": 2496
     },
     "codigo": {
-     "acertos": 4,
-     "respondidas": 4,
-     "limites": 0,
-     "ms": 1354
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 1283
     },
     "sql": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 2089
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 1506
     },
     "frontend": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 1678
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 1492
     },
     "backend": {
-     "acertos": 2,
-     "respondidas": 4,
-     "limites": 0,
-     "ms": 2471
+     "acertos": 4,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 2140
     },
     "escrita": {
-     "acertos": 4,
-     "respondidas": 4,
-     "limites": 0,
-     "ms": 9042
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 1824
     },
     "analise": {
-     "acertos": 4,
-     "respondidas": 4,
-     "limites": 0,
-     "ms": 2292
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 947
     },
     "instrucoes": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 605
-    },
-    "contexto": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 798
-    },
-    "etapas": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 3835
-    },
-    "tutor": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 1704
-    },
-    "agente": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 2447
-    },
-    "agente-grande": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 7805
-    },
-    "revisao": {
      "acertos": 4,
      "respondidas": 4,
-     "limites": 0,
-     "ms": 1051
+     "semResposta": 0,
+     "ms": 657
+    },
+    "contexto": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 763
+    },
+    "etapas": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 3656
+    },
+    "tutor": {
+     "acertos": 3,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 1521
+    },
+    "agente": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 1366
+    },
+    "revisao": {
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 992
     },
     "visao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 0,
+     "semResposta": 4,
      "ms": null
     },
     "ferramentas": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
      "ms": 910
+    },
+    "agente-grande": {
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 0,
+     "ms": 2777
     }
    }
   },
@@ -3781,110 +3789,110 @@
     "conversa": {
      "acertos": 0,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 1,
      "ms": 14835
     },
     "objetiva": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 1,
      "ms": 3799
     },
     "raciocinio": {
      "acertos": 6,
      "respondidas": 6,
-     "limites": 0,
+     "semResposta": 3,
      "ms": 8238
     },
     "codigo": {
      "acertos": 4,
      "respondidas": 4,
-     "limites": 0,
+     "semResposta": 2,
      "ms": 6871
     },
     "sql": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 0,
      "ms": 5331
     },
     "frontend": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 0,
      "ms": 5022
     },
     "backend": {
-     "acertos": 3,
-     "respondidas": 4,
-     "limites": 0,
+     "acertos": 4,
+     "respondidas": 5,
+     "semResposta": 1,
      "ms": 5736
     },
     "escrita": {
      "acertos": 1,
      "respondidas": 4,
-     "limites": 0,
+     "semResposta": 2,
      "ms": 21653
     },
     "analise": {
      "acertos": 2,
      "respondidas": 4,
-     "limites": 0,
+     "semResposta": 2,
      "ms": 16218
     },
     "instrucoes": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 1,
      "ms": 33816
     },
     "contexto": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 1,
      "ms": 3026
     },
     "etapas": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 1,
      "ms": 10856
     },
     "tutor": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 1,
      "ms": 6403
     },
     "agente": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 1,
      "ms": 5032
     },
-    "agente-grande": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 3957
-    },
     "revisao": {
-     "acertos": 4,
-     "respondidas": 4,
-     "limites": 0,
-     "ms": 7919
+     "acertos": 6,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 10996
     },
     "visao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 0,
+     "semResposta": 3,
      "ms": null
     },
     "ferramentas": {
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 0,
+     "ms": 2951
+    },
+    "agente-grande": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
-     "ms": 2951
+     "semResposta": 0,
+     "ms": 3957
     }
    }
   },
@@ -3896,109 +3904,109 @@
     "conversa": {
      "acertos": 0,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 16867
     },
     "objetiva": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 28076
     },
     "raciocinio": {
      "acertos": 6,
      "respondidas": 6,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 10085
     },
     "codigo": {
      "acertos": 3,
      "respondidas": 4,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 43422
     },
     "sql": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 11546
     },
     "frontend": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 16945
     },
     "backend": {
      "acertos": 0,
      "respondidas": 4,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 37554
     },
     "escrita": {
      "acertos": 4,
      "respondidas": 4,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 36400
     },
     "analise": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 2,
      "ms": 15356
     },
     "instrucoes": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 23407
     },
     "contexto": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 8684
     },
     "etapas": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 23716
     },
     "tutor": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 37793
     },
     "agente": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 20574
     },
     "agente-grande": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 13309
     },
     "revisao": {
      "acertos": 4,
      "respondidas": 4,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 28120
     },
     "visao": {
      "acertos": 0,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 12203
     },
     "ferramentas": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 4217
     }
    }
@@ -4011,109 +4019,109 @@
     "conversa": {
      "acertos": 0,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 41104
     },
     "objetiva": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 2793
     },
     "raciocinio": {
      "acertos": 6,
      "respondidas": 6,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 15542
     },
     "codigo": {
      "acertos": 2,
      "respondidas": 4,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 32656
     },
     "sql": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 29456
     },
     "frontend": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 46578
     },
     "backend": {
      "acertos": 0,
      "respondidas": 3,
-     "limites": 0,
+     "semResposta": 1,
      "ms": 44521
     },
     "escrita": {
      "acertos": 2,
      "respondidas": 4,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 27657
     },
     "analise": {
      "acertos": 4,
      "respondidas": 4,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 31673
     },
     "instrucoes": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 19491
     },
     "contexto": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 31974
     },
     "etapas": {
      "acertos": 0,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 38283
     },
     "tutor": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 59808
     },
     "agente": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 19999
     },
     "agente-grande": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 5727
     },
     "revisao": {
      "acertos": 2,
      "respondidas": 4,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 14293
     },
     "visao": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 12643
     },
     "ferramentas": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 22737
     }
    }
@@ -4126,80 +4134,86 @@
     "conversa": {
      "acertos": 0,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 1,
      "ms": 76848
     },
     "objetiva": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 75196
     },
     "raciocinio": {
      "acertos": 5,
      "respondidas": 5,
-     "limites": 0,
+     "semResposta": 1,
      "ms": 15497
     },
     "codigo": {
      "acertos": 1,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 2,
      "ms": 71127
     },
     "sql": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 1,
      "ms": 37171
     },
     "frontend": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 0,
+     "semResposta": 2,
      "ms": null
     },
     "backend": {
      "acertos": 0,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 2,
      "ms": 67526
     },
     "escrita": {
      "acertos": 2,
      "respondidas": 4,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 60591
     },
     "analise": {
      "acertos": 1,
      "respondidas": 4,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 21918
     },
     "instrucoes": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 46722
     },
     "contexto": {
      "acertos": 1,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 1,
      "ms": 89306
     },
     "etapas": {
      "acertos": 0,
      "respondidas": 1,
-     "limites": 0,
+     "semResposta": 1,
      "ms": 50249
     },
     "tutor": {
-     "acertos": 0,
-     "respondidas": 0,
-     "limites": 0,
-     "ms": null
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 1,
+     "ms": 39128
+    },
+    "agente": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 28525
     }
    }
   },
@@ -4210,111 +4224,111 @@
    "categorias": {
     "conversa": {
      "acertos": 0,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 4272
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 3490
     },
     "objetiva": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
      "ms": 593
     },
     "raciocinio": {
-     "acertos": 4,
-     "respondidas": 5,
-     "limites": 1,
-     "ms": 2195
+     "acertos": 8,
+     "respondidas": 11,
+     "semResposta": 1,
+     "ms": 2186
     },
     "codigo": {
-     "acertos": 4,
-     "respondidas": 4,
-     "limites": 0,
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
      "ms": 773
     },
     "sql": {
-     "acertos": 1,
-     "respondidas": 1,
-     "limites": 1,
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 1,
      "ms": 904
     },
     "frontend": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 1390
-    },
-    "backend": {
-     "acertos": 2,
-     "respondidas": 3,
-     "limites": 1,
-     "ms": 1223
-    },
-    "escrita": {
-     "acertos": 3,
-     "respondidas": 3,
-     "limites": 1,
-     "ms": 770
-    },
-    "analise": {
      "acertos": 4,
      "respondidas": 4,
-     "limites": 0,
-     "ms": 1363
+     "semResposta": 0,
+     "ms": 1320
+    },
+    "backend": {
+     "acertos": 4,
+     "respondidas": 7,
+     "semResposta": 1,
+     "ms": 1885
+    },
+    "escrita": {
+     "acertos": 7,
+     "respondidas": 7,
+     "semResposta": 1,
+     "ms": 924
+    },
+    "analise": {
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 1269
     },
     "instrucoes": {
      "acertos": 0,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 693
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 894
     },
     "contexto": {
-     "acertos": 1,
-     "respondidas": 1,
-     "limites": 1,
-     "ms": 715
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 1,
+     "ms": 792
     },
     "etapas": {
      "acertos": 0,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 1138
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 1210
     },
     "tutor": {
-     "acertos": 1,
-     "respondidas": 1,
-     "limites": 1,
-     "ms": 1772
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 1,
+     "ms": 1773
     },
     "agente": {
-     "acertos": 1,
-     "respondidas": 1,
-     "limites": 1,
-     "ms": 1014
-    },
-    "agente-grande": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 2110
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 1,
+     "ms": 1214
     },
     "revisao": {
-     "acertos": 4,
-     "respondidas": 4,
-     "limites": 0,
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
      "ms": 946
     },
     "visao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 0,
+     "semResposta": 4,
      "ms": null
     },
     "ferramentas": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
      "ms": 621
+    },
+    "agente-grande": {
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 0,
+     "ms": 2110
     }
    }
   },
@@ -4325,111 +4339,111 @@
    "categorias": {
     "conversa": {
      "acertos": 1,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 4233
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 3733
     },
     "objetiva": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
      "ms": 596
     },
     "raciocinio": {
-     "acertos": 5,
-     "respondidas": 5,
-     "limites": 1,
-     "ms": 2052
+     "acertos": 9,
+     "respondidas": 11,
+     "semResposta": 1,
+     "ms": 2062
     },
     "codigo": {
-     "acertos": 4,
-     "respondidas": 4,
-     "limites": 0,
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
      "ms": 765
     },
     "sql": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
      "ms": 932
     },
     "frontend": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 1862
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 1641
     },
     "backend": {
-     "acertos": 2,
-     "respondidas": 3,
-     "limites": 1,
-     "ms": 1836
+     "acertos": 4,
+     "respondidas": 7,
+     "semResposta": 1,
+     "ms": 2066
     },
     "escrita": {
-     "acertos": 3,
-     "respondidas": 3,
-     "limites": 1,
+     "acertos": 7,
+     "respondidas": 7,
+     "semResposta": 1,
      "ms": 876
     },
     "analise": {
-     "acertos": 3,
-     "respondidas": 3,
-     "limites": 1,
-     "ms": 1147
+     "acertos": 7,
+     "respondidas": 7,
+     "semResposta": 1,
+     "ms": 1053
     },
     "instrucoes": {
      "acertos": 0,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 1175
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 982
     },
     "contexto": {
-     "acertos": 0,
-     "respondidas": 0,
-     "limites": 2,
-     "ms": null
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 2,
+     "ms": 9431
     },
     "etapas": {
      "acertos": 0,
-     "respondidas": 2,
-     "limites": 0,
+     "respondidas": 4,
+     "semResposta": 0,
      "ms": 1124
     },
     "tutor": {
-     "acertos": 1,
-     "respondidas": 1,
-     "limites": 1,
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 1,
      "ms": 2722
     },
     "agente": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 1397
-    },
-    "agente-grande": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
-     "ms": 2547
-    },
-    "revisao": {
      "acertos": 4,
      "respondidas": 4,
-     "limites": 0,
+     "semResposta": 0,
+     "ms": 1397
+    },
+    "revisao": {
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
      "ms": 915
     },
     "visao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 0,
+     "semResposta": 4,
      "ms": null
     },
     "ferramentas": {
-     "acertos": 2,
-     "respondidas": 2,
-     "limites": 0,
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
      "ms": 595
+    },
+    "agente-grande": {
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 0,
+     "ms": 2254
     }
    }
   },
@@ -4441,223 +4455,570 @@
     "conversa": {
      "acertos": 0,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 7186
     },
     "objetiva": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 10675
     },
     "raciocinio": {
      "acertos": 6,
      "respondidas": 6,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 3113
     },
     "codigo": {
      "acertos": 1,
      "respondidas": 4,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 6221
     },
     "sql": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 4557
     },
     "frontend": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 3805
     },
     "backend": {
      "acertos": 0,
      "respondidas": 4,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 6932
     },
     "escrita": {
      "acertos": 2,
      "respondidas": 4,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 6521
     },
     "analise": {
      "acertos": 2,
      "respondidas": 4,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 5117
     },
     "instrucoes": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 3251
     },
     "contexto": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 1535
     },
     "etapas": {
      "acertos": 0,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 7761
     },
     "tutor": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 7343
     },
     "agente": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 1816
     },
     "agente-grande": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 4974
     },
     "revisao": {
      "acertos": 2,
      "respondidas": 4,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 6225
     },
     "visao": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 1208
     },
     "ferramentas": {
      "acertos": 2,
      "respondidas": 2,
-     "limites": 0,
+     "semResposta": 0,
      "ms": 1198
     }
    }
   },
   "mistral:mistral-medium-latest": {
-   "via": [],
+   "via": [
+    "mistral/mistral-medium-latest"
+   ],
    "categorias": {
     "conversa": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "objetiva": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "raciocinio": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 6,
+     "semResposta": 6,
      "ms": null
     },
     "codigo": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 4,
+     "semResposta": 4,
      "ms": null
     },
     "sql": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "frontend": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "backend": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 4,
+     "semResposta": 4,
      "ms": null
     },
     "escrita": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 4,
+     "semResposta": 4,
      "ms": null
     },
     "analise": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 4,
+     "semResposta": 4,
      "ms": null
     },
     "instrucoes": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "contexto": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "etapas": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "tutor": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "agente": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "agente-grande": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "revisao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 4,
+     "semResposta": 4,
      "ms": null
     },
     "visao": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
     },
     "ferramentas": {
      "acertos": 0,
      "respondidas": 0,
-     "limites": 2,
+     "semResposta": 2,
      "ms": null
+    }
+   }
+  },
+  "google:gemini-flash-lite-latest": {
+   "via": [
+    "google/gemini-flash-lite-latest"
+   ],
+   "categorias": {
+    "conversa": {
+     "acertos": 0,
+     "respondidas": 1,
+     "semResposta": 1,
+     "ms": 6675
+    },
+    "objetiva": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 1,
+     "ms": 935
+    },
+    "raciocinio": {
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 3,
+     "ms": 3691
+    },
+    "codigo": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 2,
+     "ms": 3183
+    },
+    "sql": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 1,
+     "ms": 3341
+    },
+    "frontend": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 1,
+     "ms": 2064
+    },
+    "backend": {
+     "acertos": 1,
+     "respondidas": 2,
+     "semResposta": 2,
+     "ms": 3859
+    },
+    "escrita": {
+     "acertos": 1,
+     "respondidas": 2,
+     "semResposta": 2,
+     "ms": 2673
+    },
+    "analise": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 2,
+     "ms": 2359
+    },
+    "instrucoes": {
+     "acertos": 0,
+     "respondidas": 1,
+     "semResposta": 1,
+     "ms": 1634
+    },
+    "contexto": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 1,
+     "ms": 934
+    },
+    "etapas": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 1,
+     "ms": 1035
+    },
+    "tutor": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 1,
+     "ms": 3666
+    },
+    "agente": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "revisao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 4,
+     "ms": null
+    },
+    "visao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "ferramentas": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "agente-grande": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    }
+   }
+  },
+  "openrouter:dots-studio/dots-3-note-preview:free": {
+   "via": [
+    "openrouter/dots-studio/dots-3-note-preview:free"
+   ],
+   "categorias": {
+    "conversa": {
+     "acertos": 0,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 11801
+    },
+    "objetiva": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 3506
+    },
+    "raciocinio": {
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 0,
+     "ms": 4225
+    },
+    "codigo": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 7617
+    },
+    "sql": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 8621
+    },
+    "frontend": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 11932
+    },
+    "backend": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 12015
+    },
+    "escrita": {
+     "acertos": 0,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 14484
+    },
+    "analise": {
+     "acertos": 0,
+     "respondidas": 1,
+     "semResposta": 1,
+     "ms": 10724
+    },
+    "instrucoes": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "contexto": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "etapas": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "tutor": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "agente": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "revisao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "visao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "ferramentas": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "agente-grande": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    }
+   }
+  },
+  "nvidia:meta/muse-glimmer-30b": {
+   "via": [
+    "nvidia/meta/muse-glimmer-30b"
+   ],
+   "categorias": {
+    "conversa": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 8613
+    },
+    "objetiva": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 6437
+    },
+    "raciocinio": {
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 0,
+     "ms": 10615
+    },
+    "codigo": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 27105
+    },
+    "sql": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 20524
+    },
+    "frontend": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 28191
+    },
+    "backend": {
+     "acertos": 0,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 53248
+    },
+    "escrita": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 20950
+    },
+    "analise": {
+     "acertos": 1,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 77986
+    },
+    "instrucoes": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 32983
+    },
+    "contexto": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 25450
+    },
+    "etapas": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 54029
+    },
+    "tutor": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 75050
+    },
+    "agente": {
+     "acertos": 1,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 58136
+    },
+    "revisao": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 45596
+    },
+    "visao": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 10141
+    },
+    "ferramentas": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 4322
+    },
+    "agente-grande": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 22355
     }
    }
   }

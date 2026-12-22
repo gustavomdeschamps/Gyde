@@ -198,8 +198,8 @@ export const ResultadoTesteChave = z.object({ ok: z.boolean(), mensagem: z.strin
 export const ModelosIA = z.object({
   medidoEm: z.string().nullable(), aviso: z.string().nullable(),
   modelos: z.array(z.object({
-    id: z.string(), contexto: z.number().nullable(), visao: z.boolean().nullable(), ferramentas: z.boolean().nullable(), via: z.array(z.string()),
-    acertos: z.number(), respondidas: z.number(), limites: z.number(),
+    id: z.string(), contexto: z.number().nullable(), visao: z.boolean().nullable(), via: z.array(z.string()),
+    acertos: z.number(), respondidas: z.number(), semResposta: z.number(),
     categorias: z.record(z.string(), z.object({ acertos: z.number(), respondidas: z.number() })),
     observado: z.object({ chamadas: z.number(), falhas: z.number(), limites: z.number(), taxaOk: z.number(), ms: z.number().nullable() }).nullable(),
     descansando: z.boolean(),

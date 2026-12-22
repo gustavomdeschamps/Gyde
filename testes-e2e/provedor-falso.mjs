@@ -136,6 +136,8 @@ export async function provedorFalso() {
     const mensagens = corpo.messages ?? [];
     pedidos.push({ modelo: corpo.model, stream: Boolean(corpo.stream), mensagens, chave: (req.headers.authorization ?? '').replace('Bearer ', '') });
     const usage = { prompt_tokens: 100, completion_tokens: 20, total_tokens: 120 };
+    // como os modelos que raciocinam antes: limite curto acaba no raciocínio e o texto vem vazio
+    if (corpo.max_tokens < 2000) return json(200, { model: MODELO, usage, choices: [{ finish_reason: 'length', message: { role: 'assistant', content: '' } }] });
 
     // "Mostrar o erro": região fixa (só se a imagem chegou de verdade no pedido)
     if (/print de tela de alguém aprendendo/.test(textoDe(mensagens[0]?.content))) {

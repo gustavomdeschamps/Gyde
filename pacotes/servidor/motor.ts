@@ -36,13 +36,22 @@ export function textoDoConteudo(c: unknown): string {
   return '';
 }
 
+// Quando a resposta é só código, alguns modelos (Nemotron, na NVIDIA) a escrevem no campo do raciocínio e o texto vem vazio.
+// Se o raciocínio termina num bloco de código, esse bloco é a resposta. O resto do raciocínio nunca vai para a tela.
+export function codigoNoRaciocinio(raciocinio: string): string {
+  const t = `\n${raciocinio.trimEnd()}`;
+  const abre = t.endsWith('\n```') ? t.lastIndexOf('\n```', t.length - 5) : -1;
+  return abre < 0 ? '' : t.slice(abre + 1);
+}
+
 // Chamada sem streaming com troca automática de modelo. Devolve { texto, modelo, cortado }.
 // `valida(texto)` pode recusar a resposta (ex.: JSON inválido) para tentar o próximo modelo.
+// `max_tokens` inclui o que o modelo gasta raciocinando antes: com limite curto, até um título voltava vazio. Só mude para mais.
 export interface PedidoCompletar {
   cadeia: string[]; messages: MensagemIA[]; max_tokens?: number; temperature?: number;
   signal?: AbortSignal; valida?: (texto: string) => boolean; registro?: Registro | undefined; tempoLimite?: number; aoTentar?: () => void; recuperarAcao?: boolean;
 }
-export async function completar(router: Router, { cadeia, messages, max_tokens = 1500, temperature = 0.2, signal, valida, registro, tempoLimite = 90_000, aoTentar, recuperarAcao }: PedidoCompletar): Promise<{ texto: string; modelo: string; cortado: boolean }> {
+export async function completar(router: Router, { cadeia, messages, max_tokens = 4000, temperature = 0.2, signal, valida, registro, tempoLimite = 90_000, aoTentar, recuperarAcao }: PedidoCompletar): Promise<{ texto: string; modelo: string; cortado: boolean }> {
   if (!cadeia.length) throw erroGyde('A IA ainda não está conectada. Abra Configurações > Conectar IA e cole uma chave grátis.', { status: 503, final: true });
   let ultimoErro = new Error('Nenhum modelo respondeu.');
   for (const model of cadeia) {
@@ -51,15 +60,15 @@ export async function completar(router: Router, { cadeia, messages, max_tokens =
       // cada tentativa tem prazo próprio: um modelo que trava passa a vez em vez de segurar o pedido para sempre
       const prazo = AbortSignal.timeout(tempoLimite);
       const r = await router('/v1/chat/completions', { method: 'POST', signal: signal ? AbortSignal.any([signal, prazo]) : prazo, registro, recuperarAcao, body: JSON.stringify({ model, messages, max_tokens, temperature }) });
-      const j = await r.json() as { usage?: import('./tipos.ts').UsoInformado; choices?: { finish_reason?: string; message?: { content?: unknown; reasoning?: unknown } }[] };
+      const j = await r.json() as { usage?: import('./tipos.ts').UsoInformado; choices?: { finish_reason?: string; message?: { content?: unknown; reasoning?: unknown; reasoning_content?: unknown } }[] };
       registro?.tokens(j.usage);
       let texto = textoDoConteudo(j.choices?.[0]?.message?.content);
-      // Groq com gpt-oss: às vezes a resposta em JSON fica no fim do raciocínio e o texto vem vazio. Quando quem pediu espera
-      // JSON (valida), o último objeto do raciocínio vale como resposta; o raciocínio em si nunca vai para a tela.
-      const raciocinio = j.choices?.[0]?.message?.reasoning;
-      if (!texto.trim() && valida && typeof raciocinio === 'string') {
-        const ultimo = extrairJson(raciocinio);
-        if (ultimo) texto = JSON.stringify(ultimo);
+      // Às vezes a resposta em JSON fica no fim do raciocínio e o texto vem vazio (visto no Groq e na NVIDIA). Quando quem
+      // pediu espera JSON (valida), o último objeto do raciocínio vale como resposta; o raciocínio em si nunca vai para a tela.
+      const raciocinio = j.choices?.[0]?.message?.reasoning ?? j.choices?.[0]?.message?.reasoning_content;
+      if (!texto.trim() && typeof raciocinio === 'string') {
+        const ultimo = valida ? extrairJson(raciocinio) : null;
+        texto = ultimo ? JSON.stringify(ultimo) : j.choices?.[0]?.finish_reason === 'stop' ? codigoNoRaciocinio(raciocinio) : '';
       }
       if (!texto.trim()) throw new Error(`${model} respondeu vazio`);
       if (valida && !valida(texto)) throw new Error(`${model} respondeu num formato inválido`);

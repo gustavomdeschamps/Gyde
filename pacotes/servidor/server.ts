@@ -151,10 +151,10 @@ const memoria = setupMemoria(app, db, { router, ...preferencias }); // memória 
 const { gravarNoEnv } = setupConfiguracao(app, { arquivoEnv: ENV_FILE, routerUrl: ROUTER_URL, provedores, imagens, db, pastaDados: DATA_DIR, asyncRoute }); // chaves e cópia de segurança
 setupConexoes(app, { conexoes, gravarNoEnv, asyncRoute, aoMudar: () => provedores.definirChave(process.env.FREELLMAPI_KEY ?? '') }); // Conectar IA
 const { preferenciasIA } = setupIA(app, { preferencias, catalogo, desempenho, avisoExtras: extras.erro, asyncRoute }); // modo de resposta e modelos ligados
-setupChat(app, db, { router, uso, imagens, asyncRoute, preferencias, skills, memoria, orquestrador, preferenciasIA, pesquisa: criarPesquisa({ permitida: () => provedores.modo() !== 'offline' }) }); // conversas e mensagens
+setupChat(app, db, { router, catalogo, uso, imagens, asyncRoute, preferencias, skills, memoria, orquestrador, preferenciasIA, pesquisa: criarPesquisa({ permitida: () => provedores.modo() !== 'offline' }) }); // conversas e mensagens
 setupVotos(app, db, { router, orquestrador, asyncRoute }); // polegar e "Comparar respostas" (só neste computador)
-setupApontar(app, { router, asyncRoute, uso }); // "Mostrar o erro" num print (modelo com visão)
-setupAgente(app, { router, asyncRoute }); // agente do navegador da extensão do Chrome
+setupApontar(app, { router, catalogo, asyncRoute, uso }); // "Mostrar o erro" num print (modelo com visão)
+setupAgente(app, { router, catalogo, asyncRoute }); // agente do navegador da extensão do Chrome
 setupCodigoAgente(app, db, { router, asyncRoute, dataDir: DATA_DIR, uso, catalogo, orquestrador, preferenciasIA }); // Forja: trabalha numa pasta de projeto
 setupPerfil(app, db, preferencias); // questionário e preferências
 setupDiagnostico(app, { db, provedores, raiz: BASE, asyncRoute }); // relatório de erro (Configurações > Geral)
@@ -165,7 +165,7 @@ setupVerificacoes(app, {
     const plano = await orquestrador.planejar(classificar('oi'), { modo: 'rapido', tamanho: 50, reserva: [] });
     if (!plano.principal.length) return { ok: false, erro: 'nenhum modelo disponível' };
     const inicio = Date.now();
-    const r = await completar(router, { cadeia: plano.principal, messages: [{ role: 'user', content: 'Responda só com a palavra: ok' }], max_tokens: 8, temperature: 0, tempoLimite: 30_000 });
+    const r = await completar(router, { cadeia: plano.principal, messages: [{ role: 'user', content: 'Responda só com a palavra: ok' }], temperature: 0, tempoLimite: 30_000 });
     return { ok: Boolean(r.texto.trim()), modelo: r.modelo, ms: Date.now() - inicio };
   },
 });

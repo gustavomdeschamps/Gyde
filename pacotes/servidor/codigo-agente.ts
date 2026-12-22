@@ -951,7 +951,7 @@ export function setupCodigoAgente(app: Express, db: Db, { router, asyncRoute, da
         registrar('pensando', { passo: 0 });
         const r = await completar(router, {
           cadeia: cadeiaDaRodada(), messages: [{ role: 'system', content: `${SISTEMA_PLANO}${msgs[0]!.content.slice(SYSTEM.length)}` }, { role: 'user', content: textoInicial }],
-          max_tokens: 1500, temperature: 0.2, signal: controle.signal, registro, tempoLimite: 90_000, valida: (t) => Boolean(lerPlano(t)),
+          temperature: 0.2, signal: controle.signal, registro, tempoLimite: 90_000, valida: (t) => Boolean(lerPlano(t)),
         }).catch(() => null);
         const plano = r ? lerPlano(r.texto) : null;
         if (plano) {

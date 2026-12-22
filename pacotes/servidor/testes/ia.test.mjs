@@ -19,7 +19,7 @@ import { completar, extrairJson } from '../motor.ts';
 import { acaoDaChamadaRecusada, acoesDoTexto } from '../provedores.ts';
 import { sistemaDoChat, IDENTIDADE, POR_TAREFA } from '../ia/prompts.ts';
 
-const med = (acertos, respondidas, limites = 0, ms = 1000) => ({ acertos, respondidas, limites, ms });
+const med = (acertos, respondidas, semResposta = 0, ms = 1000) => ({ acertos, respondidas, semResposta, ms });
 const MEDICOES = {
   em: '2026-11-04T00:00:00.000Z',
   modelos: {
@@ -47,10 +47,12 @@ function provedorFalso(comportamento) {
       if (r.status) { res.writeHead(r.status, cab); return res.end(JSON.stringify(r.erro ?? { error: { message: 'falso' } })); }
       res.writeHead(200, cab);
       if (r.travar) return; // nunca termina
+      if (r.raciocinio && corpo.stream) res.write(`data: ${JSON.stringify({ choices: [{ delta: { reasoning_content: r.raciocinio } }] })}\n\n`);
       if (r.pensar) { res.write(`data: ${JSON.stringify({ choices: [{ delta: { reasoning_content: 'pensando' } }] })}\n\n`); await new Promise((ok) => setTimeout(ok, r.pensar)); }
-      if (!corpo.stream) return res.end(JSON.stringify({ usage: { total_tokens: 5 }, choices: [{ message: { content: r.texto, ...(r.raciocinio ? { reasoning: r.raciocinio } : {}) } }] }));
+      if (!corpo.stream) return res.end(JSON.stringify({ usage: { total_tokens: 5 }, choices: [{ message: { content: r.texto, ...(r.raciocinio ? { [r.campo ?? 'reasoning']: r.raciocinio } : {}) } }] }));
       for (const p of r.pedacos ?? [r.texto]) res.write(`data: ${JSON.stringify({ choices: [{ delta: { content: p } }] })}\n\n`);
       if (r.quebrar) return setTimeout(() => res.destroy(), 30);
+      if (r.fim) res.write(`data: ${JSON.stringify({ choices: [{ delta: {}, finish_reason: r.fim }] })}\n\n`);
       res.end('data: [DONE]\n\n');
     });
   });
@@ -287,6 +289,31 @@ test('Groq gpt-oss na Forja: ferramenta nativa recusada vira ação da Forja; re
   // sem valida, o raciocínio nunca vira resposta
   vez = 2;
   await assert.rejects(completar(ctx.provedores.router, { cadeia: ['bom'], messages: [] }), /vazio/);
+  ctx.srv.close();
+});
+
+test('resposta que ficou no campo do raciocínio (NVIDIA): o código do fim é a resposta; o raciocínio em si nunca aparece', async () => {
+  const codigo = '```js\nfunction soma(a, b) {\n  return a + b;\n}\n```';
+  const pensou = `${'The user wants a function.\n\n```js\n// rascunho\n```\n\nBetter:\n\n'}${codigo}`;
+  const reserva = { texto: 'Veio do reserva, com texto suficiente para passar do filtro.' };
+  const tela = async (bom) => { const ctx = await montar((c) => (c.model === 'bom' ? bom : reserva)); const { tela } = await rodar(ctx, CLASSE('codigo')); ctx.srv.close(); return tela; };
+  assert.equal(await tela({ pedacos: [], raciocinio: pensou, fim: 'stop' }), codigo);
+  assert.ok((await tela({ pedacos: [], raciocinio: pensou, fim: 'length' })).startsWith('Veio do reserva'), 'cortado no meio não é resposta');
+  assert.ok((await tela({ pedacos: [], raciocinio: `${pensou}\nWait, that is wrong.`, fim: 'stop' })).startsWith('Veio do reserva'), 'ainda pensando não é resposta');
+  assert.ok((await tela({ pedacos: [], raciocinio: 'The user is just saying hi.', fim: 'stop' })).startsWith('Veio do reserva'));
+  // sem streaming (Forja, revisor): o JSON também pode ficar lá
+  const ctx = await montar(() => ({ texto: null, campo: 'reasoning_content', raciocinio: 'Vou ler. {"acoes":[{"ferramenta":"ler","args":{"caminho":"a.js"}}]}' }));
+  const r = await completar(ctx.provedores.router, { cadeia: ['bom'], messages: [], valida: (t) => Array.isArray(extrairJson(t)?.acoes) });
+  assert.equal(extrairJson(r.texto).acoes[0].args.caminho, 'a.js');
+  ctx.srv.close();
+});
+
+test('pedidos internos deixam espaço para o modelo que raciocina antes de responder', async () => {
+  const PRECISA = 1800; // medido em 22/12/2026: um revisor da NVIDIA gastou 1756 tokens para achar um bug
+  const ctx = await montar((c) => (c.stream ? { texto: 'Resposta final reescrita, com o caso da lista vazia tratado.' } : (c.max_tokens ?? Infinity) < PRECISA ? { texto: '' }
+    : /revisor/i.test(String(c.messages[0].content)) ? { texto: '{"problemas":[{"gravidade":"alta","onde":"media","erro":"divide por zero","correcao":"trate a lista vazia"}]}' } : { texto: 'Rascunho com um erro escondido na lista vazia.' }));
+  const { r } = await rodar(ctx, CLASSE('codigo', { importante: true }));
+  assert.equal(r.revisadaPorOutro, true, 'o revisor respondeu');
   ctx.srv.close();
 });
 

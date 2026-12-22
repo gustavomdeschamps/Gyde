@@ -3,14 +3,12 @@ import { randomUUID } from 'node:crypto';
 import type { Express } from 'express';
 import type { Db, Router, Usuario } from './tipos.ts';
 import { consulta } from './tipos.ts';
-import { textoDoConteudo } from './motor.ts';
+import { completar, extrairJson } from './motor.ts';
 import * as C from '../compartilhado/contratos.ts';
 import { responder } from './contratos-servidor.ts';
 
 interface Memoria { id: string; text: string; source: 'auto' | 'manual' | 'pedido'; created_at: number }
 
-// Modelo direto (sem "raciocínio em voz alta") para tarefas internas; o automático fica de reserva.
-const UTIL_MODELS = [process.env.UTIL_MODEL || 'mistral-code', 'auto'];
 const MAX_MEMORIES = 60;
 const MAX_LEN = 200;
 const REMEMBER = /\b(lembr[ea]|lembra|não esqueç|nao esqueç|guarde que|anota que|anote que)\b/i;
@@ -50,7 +48,7 @@ export function setupMemoria(app: Express, db: Db, { router, getSetting, setSett
   }
 
   // Depois de uma resposta: extrai fatos novos em segundo plano (não atrasa o chat).
-  async function learnFrom(user: Usuario, history: { role: string; content: string }[], answer: string) {
+  async function learnFrom(user: Usuario, history: { role: string; content: string }[], answer: string, cadeia: string[]) {
     if (!enabled(user.id)) return;
     const userMsgs = history.filter((m) => m.role === 'user');
     const last = userMsgs.at(-1)?.content || '';
@@ -59,38 +57,24 @@ export function setupMemoria(app: Express, db: Db, { router, getSetting, setSett
     if (!asked && ![1, 4, 8, 12, 16, 20].includes(userMsgs.length)) return;
     const known = q.list.all(user.id).slice(0, 40).map((m) => `- ${m.text}`).join('\n') || '(nada ainda)';
     const convo = history.slice(-6).map((m) => `${m.role === 'user' ? 'Usuário' : 'Gyde'}: ${String(m.content).slice(0, 1500)}`).join('\n\n');
-    for (const model of UTIL_MODELS) {
+    const fatosDe = (t: string) => { const f = extrairJson(t)?.fatos; return Array.isArray(f) ? f : null; };
     try {
-      const r = await router('/v1/chat/completions', {
-        method: 'POST',
-        body: JSON.stringify({
-          model,
-          max_tokens: 400,
-          messages: [
-            { role: 'system', content: [
-              'Você extrai fatos DURADOUROS sobre o usuário de uma conversa com o Gyde, uma IA para qualquer assunto.',
-              'Guarde só o que será útil em conversas futuras: projetos em andamento, objetivos, curso/escola, trabalho, interesses, ferramentas que usa,',
-              'preferências de explicação, dificuldades recorrentes e coisas que ele pediu explicitamente para lembrar.',
-              'NÃO guarde: perguntas pontuais, código, senhas, chaves, dados sensíveis (saúde, documentos, endereço) nem fatos já conhecidos.',
-              'Escreva cada fato em português, em terceira pessoa, curto (até 120 caracteres). No máximo 3 fatos.',
-              'Responda SOMENTE com JSON no formato {"fatos": ["..."]}. Se não houver nada novo, {"fatos": []}.',
-            ].join(' ') },
-            { role: 'user', content: `Fatos já conhecidos:\n${known}\n\nConversa recente:\n${convo}\n\nÚltima resposta do Gyde:\n${String(answer).slice(0, 1500)}` },
-          ],
-        }),
+      const { texto } = await completar(router, {
+        cadeia, valida: (t) => fatosDe(t) !== null,
+        messages: [
+          { role: 'system', content: [
+            'Você extrai fatos DURADOUROS sobre o usuário de uma conversa com o Gyde, uma IA para qualquer assunto.',
+            'Guarde só o que será útil em conversas futuras: projetos em andamento, objetivos, curso/escola, trabalho, interesses, ferramentas que usa,',
+            'preferências de explicação, dificuldades recorrentes e coisas que ele pediu explicitamente para lembrar.',
+            'NÃO guarde: perguntas pontuais, código, senhas, chaves, dados sensíveis (saúde, documentos, endereço) nem fatos já conhecidos.',
+            'Escreva cada fato em português, em terceira pessoa, curto (até 120 caracteres). No máximo 3 fatos.',
+            'Responda SOMENTE com JSON no formato {"fatos": ["..."]}. Se não houver nada novo, {"fatos": []}.',
+          ].join(' ') },
+          { role: 'user', content: `Fatos já conhecidos:\n${known}\n\nConversa recente:\n${convo}\n\nÚltima resposta do Gyde:\n${String(answer).slice(0, 1500)}` },
+        ],
       });
-      const json = await r.json() as { choices?: { message?: { content?: unknown } }[] };
-      const text = textoDoConteudo(json.choices?.[0]?.message?.content);
-      // Pega o último objeto JSON com "fatos" (alguns modelos escrevem texto antes).
-      const match = [...text.matchAll(/\{[^{}]*"fatos"[^{}]*\}/g)].pop();
-      if (!match) continue;
-      const fatos = JSON.parse(match[0]).fatos;
-      if (Array.isArray(fatos)) for (const f of fatos.slice(0, 3)) if (typeof f === 'string') save(user.id, f, asked ? 'pedido' : 'auto');
-      return;
-    } catch {
-      // Memória é um extra: se falhar, tenta o próximo modelo; o chat segue normalmente.
-    }
-    }
+      for (const f of fatosDe(texto)!.slice(0, 3)) if (typeof f === 'string') save(user.id, f, asked ? 'pedido' : 'auto');
+    } catch { /* memória é um extra: se nenhum modelo responder, o chat segue normalmente */ }
   }
 
   const view = (userId: string) => ({ ativa: enabled(userId), itens: q.list.all(userId) });

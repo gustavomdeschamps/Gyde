@@ -141,10 +141,10 @@ export async function conferirFontes({ resposta, achado, pergunta, router, cadei
   if (!frases.length) return base;
   const prazo = AbortSignal.any([signal, AbortSignal.timeout(PRAZO_TOTAL)]);
   // um modelo por vez: no limite de um provedor, o próximo (de outro provedor) ainda pode responder
-  async function primeiro(papel: string, pedido: string, conteudo: string, max_tokens: number, valida: (t: string) => boolean, serve = (_modelo: string) => true) {
+  async function primeiro(papel: string, pedido: string, conteudo: string, valida: (t: string) => boolean, serve = (_modelo: string) => true) {
     for (const modelo of cadeia) {
       try {
-        const r = await completar(router, { cadeia: [modelo], signal: prazo, max_tokens, temperature: 0, tempoLimite: PRAZO, valida, messages: [{ role: 'system', content: pedido }, { role: 'user', content: conteudo }] });
+        const r = await completar(router, { cadeia: [modelo], signal: prazo, temperature: 0, tempoLimite: PRAZO, valida, messages: [{ role: 'system', content: pedido }, { role: 'user', content: conteudo }] });
         if (serve(r.modelo)) return r;
       } catch (e) {
         if (prazo.aborted) throw e;
@@ -155,7 +155,7 @@ export async function conferirFontes({ resposta, achado, pergunta, router, cadei
   }
   try {
     const paginas = achado.fontes.map((f) => `<fonte numero="${f.id}">\n${partesUteis(f.texto, `${pergunta} ${frases.join(' ')}`).replaceAll('<', '‹')}\n</fonte>`).join('\n\n');
-    const lidas = await primeiro('trechos', PROMPT_TRECHOS, `PÁGINAS:\n${paginas}\n\nFRASES DA RESPOSTA:\n${frases.map((f, i) => `${i + 1}. ${f}`).join('\n')}`, 4000, (t) => lerTrechos(t, achado.fontes, frases) !== null);
+    const lidas = await primeiro('trechos', PROMPT_TRECHOS, `PÁGINAS:\n${paginas}\n\nFRASES DA RESPOSTA:\n${frases.map((f, i) => `${i + 1}. ${f}`).join('\n')}`, (t) => lerTrechos(t, achado.fontes, frases) !== null);
     if (!lidas) return base;
     const afirmacoes = lerTrechos(lidas.texto, achado.fontes, frases)!;
     const final = { ...base, faltaram: todas.length - afirmacoes.length };
@@ -166,7 +166,7 @@ export async function conferirFontes({ resposta, achado, pergunta, router, cadei
       ...a.trechos.map((t) => { const p = achado.fontes.find((f) => f.id === t.fonte)!; return `   PÁGINA: ${p.titulo.replace(/\s+/g, ' ')}\n   TRECHO: ${t.texto.replace(/\s+/g, ' ')}\n   AO REDOR: ${aoRedor(t.texto, p.texto).replace(/\s+/g, ' ')}`; }),
     ].join('\n')).join('\n\n')}`;
     // quem escreveu não confere a si mesmo
-    const r = await primeiro('juiz', PROMPT_JUIZ, pedido, 1500, (t) => lerJuiz(t, comTrecho.length) !== null, (modelo) => !mesmoModeloReal(modelo, autor));
+    const r = await primeiro('juiz', PROMPT_JUIZ, pedido, (t) => lerJuiz(t, comTrecho.length) !== null, (modelo) => !mesmoModeloReal(modelo, autor));
     if (!r) return base;
     const veredito = lerJuiz(r.texto, comTrecho.length)!;
     return { ...final, conferidaPor: r.modelo, afirmacoes: afirmacoes.map((a) => ({ texto: a.texto, trechos: a.trechos, situacao: a.trechos.length ? veredito.get(comTrecho.indexOf(a) + 1)! : 'sem_fonte' })) };

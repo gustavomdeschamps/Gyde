@@ -28,7 +28,7 @@ export async function conferirResposta({ texto, mensagens, router, cadeia, signa
     const e = v.erros[0]!;
     try {
       const r = await completar(router, {
-        cadeia, max_tokens: 4000, temperature: 0.2, tempoLimite: 60_000, signal,
+        cadeia, temperature: 0.2, tempoLimite: 60_000, signal,
         messages: [...mensagens, { role: 'assistant', content: atual }, {
           role: 'user',
           content: `Rodei o código ${e.linguagem} da sua resposta e deu este erro: ${e.erro}\nCorrija e mande a resposta completa de novo, no mesmo formato e no mesmo tom, sem comentar esta mensagem nem pedir desculpas.`,

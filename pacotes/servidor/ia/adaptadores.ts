@@ -67,7 +67,7 @@ export function adaptadorOpenAI({ id, url, chaveEnv, naoAceita = [] }: { id: str
 }
 
 // modelos-extras.json: só o NOME da variável com a chave fica no arquivo, nunca a chave.
-const ModeloExtra = z.object({ id: z.string().min(1), contexto: z.number().int().positive().optional(), visao: z.boolean().optional(), ferramentas: z.boolean().optional() });
+const ModeloExtra = z.object({ id: z.string().min(1), contexto: z.number().int().positive().optional(), visao: z.boolean().optional() });
 const ProvedorExtra = z.object({
   id: z.string().regex(/^[a-z0-9-]{2,30}$/), url: z.string().regex(/^https?:\/\//), chaveEnv: z.string().regex(/^[A-Z][A-Z0-9_]*$/),
   naoAceita: z.array(z.string()).optional(), modelos: z.array(ModeloExtra).min(1),

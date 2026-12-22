@@ -11,7 +11,7 @@ const CHAVE_BOA = `nvapi-${'boa0'.repeat(8)}`;
 const CHAVE_RUIM = `nvapi-${'ruim'.repeat(8)}`;
 const CHAVE_LIMITE = `nvapi-${'lim0'.repeat(8)}`;
 const NVIDIA = PROVEDORES_GRATIS.find((p) => p.id === 'nvidia');
-const medicoes = { em: null, modelos: { 'nvidia:poolside/laguna-xs-2.1': { via: [], categorias: { codigo: { acertos: 4, respondidas: 4, limites: 0, ms: 900 } } }, 'nvidia:modelo/que-sumiu': { via: [], categorias: { codigo: { acertos: 4, respondidas: 4, limites: 0, ms: 900 } } } } };
+const medicoes = { em: null, modelos: { 'nvidia:poolside/laguna-xs-2.1': { via: [], categorias: { codigo: { acertos: 4, respondidas: 4, semResposta: 0, ms: 900 } } }, 'nvidia:modelo/que-sumiu': { via: [], categorias: { codigo: { acertos: 4, respondidas: 4, semResposta: 0, ms: 900 } } } } };
 
 // provedor falso: a lista de modelos abre sem chave (como a da NVIDIA de verdade); a chamada de chat confere a chave
 let listaModelos = ['poolside/laguna-xs-2.1', 'nvidia/embed-qa-4', 'outro/modelo-novo'];
@@ -75,7 +75,7 @@ test('Google: aceita a chave nova (AQ.) e a antiga (AIza), e explica a recusa de
 });
 
 test('testar chave: modelo travado não reprova a chave; testa primeiro o mais rápido e só culpa a internet quando é a internet', async () => {
-  const cat = (ms) => ({ via: [], categorias: { codigo: { acertos: 1, respondidas: 1, limites: 0, ms } } });
+  const cat = (ms) => ({ via: [], categorias: { codigo: { acertos: 1, respondidas: 1, semResposta: 0, ms } } });
   const med = { em: null, modelos: { 'nvidia:a/lento': cat(40_000), 'nvidia:a/rapido': cat(900), 'nvidia:a/medio': cat(5000) } };
   const tentados = [];
   const demora = () => { throw new DOMException('demorou', 'TimeoutError'); };
