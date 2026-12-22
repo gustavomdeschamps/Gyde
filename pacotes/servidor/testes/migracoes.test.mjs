@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { mkdtempSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { once } from 'node:events';
+import { Worker } from 'node:worker_threads';
 import path from 'node:path';
 import { migrar, versaoDoBanco, copiarBanco, abrirBanco } from '../banco.ts';
 import { MIGRACOES } from '../migracoes.ts';
@@ -136,6 +138,22 @@ test('migração que falha é desfeita inteira e a versão não muda', () => {
 test('lista de migrações fora de ordem é recusada', () => {
   const db = new DatabaseSync(':memory:');
   assert.throws(() => migrar(db, { migracoes: [{ versao: 2, nome: 'pulou a 1', aplicar() {} }] }), /fora de ordem/);
+});
+
+test('banco ocupado por outro processo: espera a vez em vez de falhar, e grava sem esperar o disco a cada mensagem', async () => {
+  const pasta = mkdtempSync(path.join(tmpdir(), 'gyde-mig-'));
+  const arquivo = path.join(pasta, 'chat.db');
+  const db = abrirBanco(arquivo, { pastaCopias: path.join(pasta, 'copias'), log: { log() {} } });
+  // a outra conexão segura a gravação por 400 ms (como o Gyde anterior ainda fechando)
+  const outro = new Worker(`const { parentPort, workerData } = require('node:worker_threads'); const { DatabaseSync } = require('node:sqlite');
+    const db = new DatabaseSync(workerData); db.exec('BEGIN IMMEDIATE'); parentPort.postMessage('ocupado');
+    setTimeout(() => { db.exec('COMMIT'); db.close(); }, 400);`, { eval: true, workerData: arquivo });
+  try {
+    await once(outro, 'message');
+    db.exec("INSERT INTO settings VALUES ('a', 'b')");
+    assert.equal(db.prepare("SELECT value FROM settings WHERE key = 'a'").get().value, 'b');
+    assert.equal(db.prepare('PRAGMA synchronous').get().synchronous, 1, 'NORMAL');
+  } finally { await once(outro, 'exit'); db.close(); apagarSeguro(pasta); }
 });
 
 test('arquivo de verdade: abrir migra, cópia é um banco válido e só as 5 últimas ficam', () => {

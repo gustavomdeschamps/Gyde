@@ -66,7 +66,11 @@ function podarCopias(pasta: string, nome: RegExp): void {
 
 export function abrirBanco(arquivo: string, { pastaCopias, log = console }: { pastaCopias: string; log?: Pick<Console, 'log'> }) {
   const db = new DatabaseSync(arquivo);
-  db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
+  // busy_timeout: com outro processo gravando no mesmo banco (o Gyde anterior ainda fechando), espera até 5 s em vez de
+  // falhar com "database is locked". Vem primeiro para valer também na troca para WAL.
+  // synchronous NORMAL: não espera o disco a cada mensagem (medido: de 1,6 a 7,6 ms cai para 0,1 ms). No modo WAL o banco
+  // não corrompe e o Gyde fechar de repente não perde nada; só uma queda de energia pode levar as últimas gravações.
+  db.exec('PRAGMA busy_timeout = 5000; PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON;');
   const r = migrar(db, { copiar: (v) => copiarBanco(db, pastaCopias, v) });
   if (r.aplicadas.length) {
     log.log(`  Banco atualizado do esquema ${r.de} para o ${r.para}${r.copia ? ` (cópia antes da mudança: ${r.copia})` : ''}`);
