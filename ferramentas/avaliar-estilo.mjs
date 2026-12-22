@@ -8,9 +8,10 @@
 //   sem_sucesso_falso não diz que testou, rodou ou conferiu (a linha "Código conferido" é do Gyde, e só aparece quando rodou)
 // Nota de cada resposta = fração dos critérios que se aplicam e passaram. Diferença com intervalo de 90% (bootstrap).
 //   node ferramentas/avaliar-estilo.mjs --provedores nvidia,groq [--repeticoes 2] [--juntos 3] [--saida arquivo.json]
-import { readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { arg, lerEnv, RAIZ } from './ambiente.mjs';
 import { PEDIDOS } from './pedidos-estilo.mjs';
 import { migrar } from '../pacotes/servidor/banco.ts';
 import { criarProvedores } from '../pacotes/servidor/provedores.ts';
@@ -25,9 +26,7 @@ import { completar } from '../pacotes/servidor/motor.ts';
 import { redigir } from '../pacotes/servidor/seguranca.ts';
 import { PROVEDORES_GRATIS } from '../pacotes/servidor/ia/provedores-gratis.ts';
 
-const RAIZ = path.join(import.meta.dirname, '..');
-const arg = (nome, padrao) => { const i = process.argv.indexOf(`--${nome}`); return i > 0 ? process.argv[i + 1] : padrao; };
-const env = Object.fromEntries(readFileSync(path.join(RAIZ, '.env'), 'utf8').split(/\r?\n/).filter((l) => /^\w+=/.test(l)).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).trim()]));
+const env = lerEnv();
 const N = Number(arg('repeticoes', '2'));
 const JUNTOS = Number(arg('juntos', '3'));
 const SAIDA = arg('saida', path.join(RAIZ, 'docs/avaliacao', `estilo-${new Date().toISOString().slice(0, 10)}.json`));

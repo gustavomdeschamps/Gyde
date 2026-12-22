@@ -2,17 +2,16 @@
 // projetos de exemplo em C:\Projetos (calculadora com um erro de propósito e uma cópia do Gyde para a Cidade).
 // A Forja usa a IA de verdade: as chaves do .env vão só para o processo do servidor de teste (nunca na tela nem em log).
 //   node ferramentas/capturar-docs.mjs [--telas skills,forja,cidade]
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { writeFileSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
+import { arg, lerEnv } from './ambiente.mjs';
 import { subirServidor, abrirNavegador, clienteApi, espera, RAIZ } from '../testes-e2e/ajuda.mjs';
 
-const arg = (nome, padrao) => { const i = process.argv.indexOf(`--${nome}`); return i > 0 ? process.argv[i + 1] : padrao; };
 const TELAS = arg('telas', 'skills,forja,cidade').split(',');
 const SAIDA = path.join(RAIZ, 'docs/imagens');
 const PROJETOS = 'C:/Projetos';
-const chaves = Object.fromEntries(readFileSync(arg('env', path.join(RAIZ, '.env')), 'utf8').split(/\r?\n/)
-  .filter((l) => /^(NVIDIA_API_KEY|GROQ_API_KEY|GEMINI_API_KEY)=/.test(l)).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).trim()]));
+const chaves = Object.fromEntries(Object.entries(lerEnv()).filter(([nome]) => ['NVIDIA_API_KEY', 'GROQ_API_KEY', 'GEMINI_API_KEY'].includes(nome)));
 
 const servidor = await subirServidor({ env: { ...chaves, FREELLMAPI_URL: 'http://127.0.0.1:9' } });
 const api = clienteApi(servidor.base);

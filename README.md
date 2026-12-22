@@ -337,7 +337,7 @@ As chaves são coladas em **Configurações > Conectar IA**. Se quiser editar à
 `%APPDATA%\Gyde` no app de desktop (ou na pasta principal, rodando pelo código) e **nunca vai para o GitHub**. Exemplo (sem chaves de verdade):
 
 ```ini
-# modelos online: uma chave já basta
+# modelos online: uma chave já basta. A segunda da mesma empresa, separada por vírgula, fica de reserva
 NVIDIA_API_KEY=cole-aqui-a-chave-da-nvidia
 GEMINI_API_KEY=cole-aqui-a-chave-do-google
 GROQ_API_KEY=                  # opcional: mais rápido e reserva

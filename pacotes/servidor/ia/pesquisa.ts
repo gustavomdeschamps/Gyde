@@ -2,6 +2,7 @@
 // quem confere é ia/conferir-fontes.ts. O Gyde nunca baixa um endereço vindo de fora: ou o Groq abre as páginas nos
 // servidores dele (ferramenta browser_search), ou o texto vem da API da Wikipédia, que tem endereço fixo.
 import { redigir } from '../seguranca.ts';
+import { chaveDe, recusarChave } from './chaves.ts';
 import { PROVEDORES_GRATIS, urlDe } from './provedores-gratis.ts';
 
 export interface Fonte { id: number; titulo: string; url: string; texto: string }
@@ -79,7 +80,7 @@ export function criarPesquisa({ buscar = fetch, permitida = () => true }: { busc
   const wikipedia = () => process.env.GYDE_URL_WIKIPEDIA || 'https://pt.wikipedia.org';
 
   async function peloGroq(pergunta: string, signal: AbortSignal): Promise<Fonte[]> {
-    const chave = process.env[groq.chaveEnv];
+    const chave = chaveDe(groq.chaveEnv);
     if (!chave) return [];
     for (const model of MODELOS_BUSCA) {
       try {
@@ -93,6 +94,7 @@ export function criarPesquisa({ buscar = fetch, permitida = () => true }: { busc
             ],
           }),
         });
+        if (r.status === 401 && recusarChave(groq.chaveEnv, chave)) return await peloGroq(pergunta, signal); // com a chave de reserva
         if (!r.ok) continue; // limite ou modelo fora do ar: tenta o outro
         const fontes = fontesDoGroq(await r.json() as RespostaGroq);
         if (fontes.length) return fontes;

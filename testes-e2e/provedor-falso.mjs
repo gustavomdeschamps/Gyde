@@ -123,18 +123,20 @@ function forja(mensagens) {
 export async function provedorFalso() {
   const pedidos = [];
   const revisoes = new Set();
+  const recusar = new Set(); // chaves que deixaram de valer no meio do teste (a que tem "ruim" nunca valeu)
   const servidor = http.createServer(async (req, res) => {
     const json = (status, corpo) => { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(corpo)); };
     if (req.url === '/health') return json(200, { ok: true });
     if (req.url?.startsWith('/v1/models')) return json(200, { data: ['qwen3.8-27b', 'codestral', 'mistral-code'].map((id) => ({ id })) });
     if (req.url?.startsWith('/v1/usage')) return json(200, {});
-    if (/ruim/.test(req.headers.authorization ?? '')) return json(403, { error: { message: 'Authorization failed' } });
+    const chave = (req.headers.authorization ?? '').replace('Bearer ', '');
+    if (/ruim/.test(chave) || recusar.has(chave)) return json(403, { status: 403, title: 'Forbidden', detail: 'Authorization failed' }); // como a NVIDIA
     if (req.method !== 'POST' || !req.url?.startsWith('/v1/chat/completions')) return json(404, { error: { message: 'rota falsa inexistente' } });
     let bruto = '';
     for await (const pedaco of req) bruto += pedaco;
     const corpo = JSON.parse(bruto);
     const mensagens = corpo.messages ?? [];
-    pedidos.push({ modelo: corpo.model, stream: Boolean(corpo.stream), mensagens, chave: (req.headers.authorization ?? '').replace('Bearer ', '') });
+    pedidos.push({ modelo: corpo.model, stream: Boolean(corpo.stream), mensagens, chave });
     const usage = { prompt_tokens: 100, completion_tokens: 20, total_tokens: 120 };
     // como os modelos que raciocinam antes: limite curto acaba no raciocínio e o texto vem vazio
     if (corpo.max_tokens < 2000) return json(200, { model: MODELO, usage, choices: [{ finish_reason: 'length', message: { role: 'assistant', content: '' } }] });
@@ -199,5 +201,5 @@ export async function provedorFalso() {
   });
   await new Promise((r) => servidor.listen(0, '127.0.0.1', r)); // porta escolhida pelo sistema na hora (sem corrida)
   const { port: porta } = servidor.address();
-  return { url: `http://127.0.0.1:${porta}`, pedidos, fechar: () => new Promise((r) => { servidor.closeAllConnections(); servidor.close(r); }) };
+  return { url: `http://127.0.0.1:${porta}`, pedidos, recusar, fechar: () => new Promise((r) => { servidor.closeAllConnections(); servidor.close(r); }) };
 }

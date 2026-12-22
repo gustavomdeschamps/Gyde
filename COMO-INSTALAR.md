@@ -66,7 +66,8 @@ empresa dá de graça, parecido com uma senha, só que para programas. **Uma cha
 - **OpenRouter** ([openrouter.ai/settings/keys](https://openrouter.ai/settings/keys)): mais uma reserva, com 50 pedidos grátis
   por dia (conferido em 21/12/2026).
 
-Uma chave por empresa basta: várias contas na mesma empresa não são uma opção no Gyde. Já usa o **FreeLLMAPI**? Ele continua em **Conectar IA > Avançado**.
+Uma chave por empresa basta. Se tiver mais de uma, cole em **Chave de reserva**: ela só entra se a empresa recusar a
+primeira, e não aumenta o limite grátis. Já usa o **FreeLLMAPI**? Ele continua em **Conectar IA > Avançado**.
 
 ## 5. A primeira conversa
 
@@ -143,6 +144,7 @@ livre, se a IA responde de verdade, o Python e o git, e diz o que fazer em cada 
 | "O Windows protegeu o computador" | Clique em **Mais informações** e em **Executar assim mesmo** (passo 2). |
 | "A IA ainda não está conectada" | Faça o passo 4: **Configurações > Conectar IA** e cole uma chave grátis. |
 | "A NVIDIA (ou o Google) recusou essa chave" | Copie a chave de novo, inteira, sem espaço no começo nem no fim. Se continuar, crie uma chave nova no site. |
+| "A NVIDIA recusou a chave", numa conversa | A chave salva deixou de valer (foi apagada ou venceu). Em **Configurações > Conectar IA**, crie uma nova e cole. |
 | Respostas lentas ou "limite" | Os serviços grátis têm limite por minuto. Espere um pouco ou conecte uma segunda chave (por exemplo o Groq). O Gyde troca de modelo sozinho quando um está no limite. |
 | A extensão diz "Não consegui falar com o Gyde" | Abra o app do Gyde e tente de novo. |
 | A extensão diz "Token inválido" | Gere outro token em **Configurações > Extensões** e cole de novo. |

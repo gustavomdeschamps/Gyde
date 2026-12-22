@@ -29,9 +29,10 @@ const ARQUIVO_DE_CODIGO = /\.([cm]?[jt]sx?|svelte|vue|astro|html?|py|rb|php|go|r
 const VALOR_E_CODIGO = /^[^\w]*[A-Za-z_$][\w$]*([?!]?\.[A-Za-z_$][\w$]*)*[([<]|^[^\w]*[A-Za-z_$][\w$]*([?!]?\.[A-Za-z_$][\w$]*)+[^\w]*$|^[^\w]*[A-Za-z_$]+\d?[^\w]*$/;
 const LINHA_DE_ENV = /^\s*(export\s+)?[A-Z][A-Z0-9_]*=$/; // CHAVE=valor, como num .env: sempre some
 // Valor exato das chaves que o Gyde carregou (.env): some de qualquer texto, mesmo sem formato reconhecível (a chave do
-// Mistral, por exemplo, não tem prefixo). Lido na hora, porque a chave pode ser trocada sem reiniciar.
+// Mistral, por exemplo, não tem prefixo). Lido na hora, porque a chave pode ser trocada sem reiniciar. Uma variável pode ter
+// várias chaves, separadas por vírgula (ia/chaves.ts): some cada uma.
 const NOME_DE_SEGREDO = /(KEY|TOKEN|SECRET|PASSWORD|SENHA)$/i;
-const valoresSecretos = () => Object.entries(process.env).filter(([k, v]) => NOME_DE_SEGREDO.test(k) && typeof v === 'string' && v.length >= 12).map(([, v]) => v as string);
+const valoresSecretos = () => Object.entries(process.env).flatMap(([k, v]) => (NOME_DE_SEGREDO.test(k) && v ? [v, ...v.split(',').map((c) => c.trim())] : [])).filter((v) => v.length >= 12);
 /** arquivo: de onde o texto veio; só em arquivo de código um valor sem aspas pode ser mantido. */
 export function redigir(texto: unknown, arquivo = ''): string {
   const codigo = ARQUIVO_DE_CODIGO.test(arquivo);

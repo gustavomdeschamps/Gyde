@@ -522,6 +522,7 @@ label.btn.desligado { opacity: .6; pointer-events: none; }
 .conexao-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .conexao-topo h3 { margin: 0; font-size: 16px; }
 .conexao-selo { font-size: 12px; font-weight: 600; color: var(--success); background: var(--success-soft); border-radius: 99px; padding: 3px 10px; white-space: nowrap; }
+.conexao-selo.recusada { color: var(--danger); background: var(--danger-soft); }
 .conexao-desc { margin: 0; color: var(--text-soft); }
 .conexao-aviso { margin: 0; font-size: 13px; line-height: 1.5; color: var(--text-soft); background: var(--bg-soft); border-left: 3px solid var(--accent); border-radius: 8px; padding: 8px 12px; }
 .conexao-aviso.idade { font-size: 14px; color: var(--text); }

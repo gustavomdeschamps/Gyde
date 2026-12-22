@@ -10,20 +10,16 @@ import { createHash } from 'node:crypto';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { redigir } from '../pacotes/servidor/seguranca.ts';
+import { arg, espera, lerEnv, limparErro, RAIZ } from './ambiente.mjs';
 import { cenariosDificeis } from './cenarios-forja-dificeis.mjs';
 import { cenarioSite } from './cenario-forja-site.mjs';
 import { apagarSeguro } from './limpeza-segura.mjs';
-const limparErro = (t) => redigir(t).replace(/org_[A-Za-z0-9]{10,}/g, 'org_[oculto]'); // sem chaves e sem o ID da conta no provedor
 
-const RAIZ = path.join(import.meta.dirname, '..');
-const arg = (nome, padrao) => { const i = process.argv.indexOf(`--${nome}`); return i > 0 ? process.argv[i + 1] : padrao; };
 const CODIGO = path.resolve(arg('codigo', RAIZ));
 const REPETICOES = Number(arg('repeticoes', '1'));
-const env = Object.fromEntries(readFileSync(path.join(RAIZ, '.env'), 'utf8').split(/\r?\n/).filter((l) => /^\w+=/.test(l)).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).trim()]));
+const env = lerEnv();
 const SO = arg('provedor', null); // ex.: --provedor groq ou --provedor nvidia,groq: o Gyde usa só esses provedores grátis, direto (precisa das medições deles)
 if (SO ? !Object.keys(env).some((k) => k.endsWith('_API_KEY')) : !env.FREELLMAPI_KEY) { console.error('Faltam chaves no .env.'); process.exit(1); }
-const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 const sha = (t) => createHash('sha1').update(t).digest('hex');
 const portaLivre = () => new Promise((ok) => { const s = createServer(); s.listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => ok(port)); }); });
 

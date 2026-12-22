@@ -33,6 +33,7 @@ export function criarDesempenho(db: Db) {
   const tetos = new Map<string, { chars: number; ate: number }>(); // maior pedido que o modelo provou não aceitar agora
 
   function observar({ modelo, ok, tipo, ms, tamanho, agora = Date.now() }: Observacao) {
+    if (tipo === 'chave') return; // recusaram a chave, não o modelo
     const a = q.ler.get(modelo);
     const taxa = a ? a.taxa_ok * (1 - SUAVIZACAO) + (ok ? SUAVIZACAO : 0) : ok ? 1 : 0;
     const tempo = ok ? (a?.ms != null ? a.ms * (1 - SUAVIZACAO) + ms * SUAVIZACAO : ms) : (a?.ms ?? null);
@@ -44,7 +45,7 @@ export function criarDesempenho(db: Db) {
       tetos.set(real, { chars: t && t.ate > agora ? Math.min(t.chars, tamanho) : tamanho, ate: agora + TETO_VALE });
       return;
     }
-    if (tipo === 'chave' || tipo === 'outro') return; // não é disponibilidade do modelo
+    if (tipo === 'outro') return; // não é disponibilidade do modelo
     const seguidas = (frio.get(real)?.seguidas ?? 0) + 1;
     const base = tipo === 'limite' ? FRIO_LIMITE : FRIO_FALHA;
     frio.set(real, { ate: agora + Math.min(base * 2 ** (seguidas - 1), FRIO_MAX), seguidas });

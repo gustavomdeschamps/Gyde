@@ -1,5 +1,6 @@
 // Conectar IA, do zero: sem nenhuma chave, o aviso leva à tela; chave em formato errado, chave recusada e chave certa dizem
-// claramente o que houve; a chave nunca volta para a tela; depois de conectar, o chat responde pela NVIDIA (falsa).
+// claramente o que houve; a chave nunca volta para a tela; depois de conectar, o chat responde pela NVIDIA (falsa). Uma
+// segunda chave fica de reserva: só entra quando a empresa recusa a primeira.
 import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { subirServidor, abrirNavegador, clienteApi, placar } from './ajuda.mjs';
@@ -12,7 +13,7 @@ const api = clienteApi(servidor.base);
 const conta = await api.criarConta({ nome: 'Lia' });
 const nav = await abrirNavegador();
 const { avaliar, esperar } = nav;
-const CHAVE = `nvapi-${'teste0'.repeat(6)}`;
+const CHAVE = `nvapi-${'teste0'.repeat(6)}`, RESERVA = `nvapi-${'teste0'.repeat(5)}segunda`;
 const cartao = (id) => `[...document.querySelectorAll('.conexao')].find((c) => c.querySelector('h3')?.id === 'conexao-${id}')`;
 const colar = (id, valor) => avaliar(`(() => { const c = ${cartao(id)}; const i = c.querySelector('input'); i.value = ${JSON.stringify(valor)}; i.dispatchEvent(new Event('input', { bubbles: true })); c.querySelector('form').requestSubmit(); return 1; })()`);
 const resultado = (id) => `(${cartao(id)}?.querySelector('.conexao-resultado')?.textContent || '')`;
@@ -53,12 +54,35 @@ try {
   ok('o aviso do topo some', await esperar(`document.querySelector('#banner').hidden || !/IA ainda não está conectada/.test(document.querySelector('#banner').textContent)`, 5000));
   await avaliar(`([...${cartao('nvidia')}.querySelectorAll('button')].find((b) => /Testar de novo/.test(b.textContent)).click(), 1)`);
   ok('"Testar de novo" usa a chave salva', await esperar(`/Funcionou/.test(${resultado('nvidia')})`, 8000));
-  await avaliar(`document.querySelector('dialog.config').close()`);
 
-  const antes = ia.pedidos.length;
-  const conv = await (await api.pedir('POST', '/api/conversations', {})).json();
-  const sse = await (await api.pedir('POST', `/api/conversations/${conv.id}/messages`, { mode: 'new', content: 'o que é uma variável?', attachments: [], model: 'gyde-1', kind: 'chat' })).text();
-  ok('depois de conectar, o chat responde pela NVIDIA, direto, sem FreeLLMAPI', /"type":"done"/.test(sse) && ia.pedidos.slice(antes).some((p) => p.stream && p.chave === CHAVE), sse.slice(0, 200));
+  const perguntar = async () => {
+    const antes = ia.pedidos.length, conv = await (await api.pedir('POST', '/api/conversations', {})).json();
+    const sse = await (await api.pedir('POST', `/api/conversations/${conv.id}/messages`, { mode: 'new', content: 'o que é uma variável?', attachments: [], model: 'gyde-1', kind: 'chat' })).text();
+    return { sse, chaves: ia.pedidos.slice(antes).filter((p) => p.stream).map((p) => p.chave) };
+  };
+  const clicar = (id, texto) => avaliar(`([...${cartao(id)}.querySelectorAll('button')].find((b) => b.textContent.trim() === ${JSON.stringify(texto)}).click(), 1)`);
+  const uma = await perguntar();
+  ok('depois de conectar, o chat responde pela NVIDIA, direto, sem FreeLLMAPI', /"type":"done"/.test(uma.sse) && uma.chaves.includes(CHAVE), uma.sse.slice(0, 200));
+
+  await clicar('nvidia', 'Chave de reserva');
+  ok('"Chave de reserva" abre o campo e avisa que ela não aumenta o limite', await esperar(`${cartao('nvidia')}.querySelector('input') && /não aumenta o seu limite grátis/.test(${cartao('nvidia')}.textContent)`, 3000));
+  await colar('nvidia', RESERVA);
+  ok('a segunda chave é salva como reserva, e o campo some', await esperar(`/São 2 chaves salvas neste computador: uma em uso e 1 de reserva/.test(${cartao('nvidia')}.textContent) && !${cartao('nvidia')}.querySelector('input')`, 8000));
+  ok('as duas chaves ficam no .env, numa linha só', readFileSync(path.join(servidor.pasta, '.env'), 'utf8').split('\n').filter((l) => l.startsWith('NVIDIA_API_KEY=')).join() === `NVIDIA_API_KEY=${CHAVE},${RESERVA}`);
+  const duas = await perguntar();
+  ok('com as duas valendo, só a primeira é usada', duas.chaves.length > 0 && duas.chaves.every((c) => c === CHAVE));
+  ia.recusar.add(CHAVE);
+  const tres = await perguntar();
+  ok('a empresa recusou a primeira: a reserva responde na mesma pergunta', /"type":"done"/.test(tres.sse) && tres.chaves.every((c) => c === RESERVA) && tres.chaves.length > 0, tres.sse.slice(0, 200));
+  await clicar('nvidia', 'Testar de novo');
+  ok('"Testar de novo" confere as duas e diz quantas funcionam', await esperar(`/1 de 2 chaves funciona/.test(${resultado('nvidia')}) && /uma em uso e 1 recusada/.test(${cartao('nvidia')}.textContent)`, 8000));
+  ia.recusar.add(RESERVA);
+  const quatro = await perguntar();
+  ok('todas recusadas: o chat diz que a chave foi recusada e onde trocar', /A NVIDIA recusou a chave\. Abra Configurações > Conectar IA/.test(quatro.sse), quatro.sse.slice(0, 300));
+  await clicar('nvidia', 'Testar de novo');
+  ok('a tela mostra "Chave recusada" e já traz o campo para colar outra', await esperar(`/Chave recusada/.test(${cartao('nvidia')}.textContent) && !/Conectado/.test(${cartao('nvidia')}.textContent) && ${cartao('nvidia')}.querySelector('input')`, 8000));
+  ok('nenhuma chave aparece na tela', await avaliar(`!document.documentElement.outerHTML.includes(${JSON.stringify(CHAVE)}) && !document.documentElement.outerHTML.includes(${JSON.stringify(RESERVA)})`));
+  await avaliar(`document.querySelector('dialog.config').close()`);
   ok('sem erro de JavaScript', nav.erros.length === 0, nav.erros.slice(0, 3).join(' | '));
   ok('sem resposta fora do contrato', !servidor.foraDoContrato(), servidor.foraDoContrato() ?? '');
 } finally { await nav.fechar(); await servidor.parar(); await ia.fechar(); }

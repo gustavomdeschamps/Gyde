@@ -15,6 +15,7 @@ import { criarProvedores } from '../pacotes/servidor/provedores.ts';
 import { criarOrquestrador, MAX_SIMULTANEAS } from '../pacotes/servidor/ia/orquestrador.ts';
 import { classificar } from '../pacotes/servidor/ia/classificar.ts';
 import { sistemaDoChat } from '../pacotes/servidor/ia/prompts.ts';
+import { chaveDe } from '../pacotes/servidor/ia/chaves.ts';
 import { PROVEDORES_GRATIS } from '../pacotes/servidor/ia/provedores-gratis.ts';
 import { completar } from '../pacotes/servidor/motor.ts';
 
@@ -24,7 +25,7 @@ if (arg('provedor', null) && !PROVEDOR) { console.error(`Provedor desconhecido. 
 for (const [k, v] of Object.entries(env)) if (/(KEY|TOKEN)$/.test(k)) process.env[k] = v; // o provedor lê a chave daqui, e o filtro esconde o valor exato
 const RAIZ_FREELLMAPI = (env.FREELLMAPI_URL || 'http://127.0.0.1:31415').replace(/\/v1\/?$/, '');
 const BASE = PROVEDOR ? PROVEDOR.url : `${RAIZ_FREELLMAPI}/v1`;
-const CHAVE = PROVEDOR ? env[PROVEDOR.chaveEnv] : env.FREELLMAPI_KEY;
+const CHAVE = PROVEDOR ? chaveDe(PROVEDOR.chaveEnv) : env.FREELLMAPI_KEY;
 if (!CHAVE) { console.error(`${PROVEDOR ? PROVEDOR.chaveEnv : 'FREELLMAPI_KEY'} não está no .env.`); process.exit(1); }
 
 const listar = async () => {

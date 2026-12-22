@@ -3,9 +3,9 @@
 // ou sentido trocado) e frases que a página não traz. Só as certas podem ganhar "a fonte confirma".
 // --longas: cada página vem no meio de um texto comprido, com os assuntos das outras páginas junto (mais perto da realidade).
 //   node ferramentas/avaliar-conferencia.mjs [--longas] [--provedores nvidia,groq] [--env caminho/.env] [--saida arquivo.json]
-import { readFileSync, writeFileSync } from 'node:fs';
-import path from 'node:path';
+import { writeFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
+import { arg, lerEnv } from './ambiente.mjs';
 import { migrar } from '../pacotes/servidor/banco.ts';
 import { criarProvedores } from '../pacotes/servidor/provedores.ts';
 import { lerMedicoes } from '../pacotes/servidor/ia/catalogo.ts';
@@ -13,9 +13,7 @@ import { criarDesempenho } from '../pacotes/servidor/ia/desempenho.ts';
 import { conferirFontes } from '../pacotes/servidor/ia/conferir-fontes.ts';
 import { PROVEDORES_GRATIS } from '../pacotes/servidor/ia/provedores-gratis.ts';
 
-const RAIZ = path.join(import.meta.dirname, '..');
-const arg = (nome, padrao) => { const i = process.argv.indexOf(`--${nome}`); return i > 0 ? process.argv[i + 1] : padrao; };
-const env = Object.fromEntries(readFileSync(arg('env', path.join(RAIZ, '.env')), 'utf8').split(/\r?\n/).filter((l) => /^\w+=/.test(l)).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).trim()]));
+const env = lerEnv();
 
 // frases: [texto, tipo]
 const CASOS = [

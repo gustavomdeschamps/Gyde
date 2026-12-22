@@ -3,17 +3,17 @@
 // corrigindo o projeto de exemplo C:\Projetos\calculadora até o "Verificado" e a Cidade. As chaves do .env vão só
 // para o processo do servidor de teste (nunca na tela nem em log). Sem dependências: o GIF é montado por gif.mjs.
 //   node ferramentas/gravar-tutorial.mjs
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { writeFileSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
+import { lerEnv } from './ambiente.mjs';
 import { subirServidor, abrirNavegador, clienteApi, espera, RAIZ } from '../testes-e2e/ajuda.mjs';
 import { lerPng, montarGif } from './gif.mjs';
 
 const PROJETO = 'C:/Projetos/calculadora';
 if (!existsSync(PROJETO)) { console.error('Falta o projeto de exemplo C:/Projetos/calculadora'); process.exit(1); }
 spawnSync('git', ['-C', PROJETO, 'checkout', '--', '.']); // volta o erro de propósito do projeto de exemplo
-const chaves = Object.fromEntries(readFileSync(path.join(RAIZ, '.env'), 'utf8').split(/\r?\n/)
-  .filter((l) => /^(NVIDIA_API_KEY|GROQ_API_KEY|GEMINI_API_KEY)=/.test(l)).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).trim()]));
+const chaves = Object.fromEntries(Object.entries(lerEnv()).filter(([nome]) => ['NVIDIA_API_KEY', 'GROQ_API_KEY', 'GEMINI_API_KEY'].includes(nome)));
 const servidor = await subirServidor({ env: { ...chaves, FREELLMAPI_URL: 'http://127.0.0.1:9' } });
 const api = clienteApi(servidor.base);
 const conta = await api.criarConta({ nome: 'Estudante', email: 'estudante@exemplo.com' });

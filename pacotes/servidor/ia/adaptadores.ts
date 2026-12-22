@@ -3,18 +3,22 @@
 // Para ligar um provedor novo, basta o arquivo modelos-extras.json na pasta de dados (veja lerExtras); a chave fica no .env.
 import { existsSync, readFileSync } from 'node:fs';
 import { z } from 'zod';
+import { chaveDe } from './chaves.ts';
 
 export type TipoErroIA = 'limite' | 'tamanho' | 'chave' | 'indisponivel' | 'outro';
 export interface CorpoChat { model?: string; stream?: boolean; stream_options?: unknown; [campo: string]: unknown }
 
 export interface Adaptador {
   id: string;
+  chaveEnv?: string; // onde ficam as chaves, quando a pessoa pode ter mais de uma (chaves.ts)
   url(caminho: string): string;
-  cabecalhos(): Record<string, string>;
+  cabecalhos(chave: string): Record<string, string>;
   corpo(j: CorpoChat): CorpoChat;
-  mensagemErro(status: number, detalhe: string): string;
+  mensagemErro(status: number, detalhe: string): string; // 401: a chave foi recusada
   temChave(): boolean;
 }
+
+export const maiuscula = (t: string): string => t[0]!.toUpperCase() + t.slice(1);
 
 export function tipoDoErro(status: number): TipoErroIA {
   if (status === 429) return 'limite';
@@ -59,19 +63,19 @@ export function adaptadorOllama({ url, modelo }: { url: string; modelo: string }
 }
 
 // Qualquer provedor no formato da API da OpenAI (Groq, OpenRouter, Mistral...). O modelo é pedido como "<id>:<modelo>".
-export function adaptadorOpenAI({ id, url, chaveEnv, naoAceita = [] }: { id: string; url: string; chaveEnv: string; naoAceita?: string[] }): Adaptador {
-  const base = url.replace(/\/$/, '');
+export function adaptadorOpenAI({ id, nome = `o provedor ${id}`, url, chaveEnv, naoAceita = [] }: { id: string; nome?: string; url: string; chaveEnv: string; naoAceita?: string[] }): Adaptador {
+  const base = url.replace(/\/$/, ''), Nome = maiuscula(nome);
   return {
-    id,
+    id, chaveEnv,
     url: (c) => `${base}${c.replace(/^\/v1/, '')}`,
-    cabecalhos: () => ({ Authorization: `Bearer ${process.env[chaveEnv] ?? ''}` }),
+    cabecalhos: (chave) => ({ Authorization: `Bearer ${chave}` }),
     corpo: (j) => {
       const c = preparar({ ...j, ...(j.model ? { model: j.model.slice(id.length + 1) } : {}) });
       for (const campo of naoAceita) delete c[campo];
       return c;
     },
-    mensagemErro: (status, d) => `O provedor ${id} respondeu ${status}${d ? `: ${d}` : ''}`,
-    temChave: () => Boolean(process.env[chaveEnv]),
+    mensagemErro: (status, d) => (status === 401 ? `${Nome} recusou a chave. Abra Configurações > Conectar IA e cole uma nova.` : `${Nome} respondeu ${status}${d ? `: ${d}` : ''}`),
+    temChave: () => Boolean(chaveDe(chaveEnv)),
   };
 }
 

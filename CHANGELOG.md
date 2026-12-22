@@ -21,6 +21,13 @@ As extensões seguem a versão do app desde a 2.1.0. Histórico da extensão do 
 - A fila de modelos nunca fica com uma empresa só quando outra também pode responder, e não gasta dois lugares com o mesmo
   modelo da mesma empresa.
 
+### Chaves
+- Dá para guardar mais de uma chave da mesma empresa: uma em uso e as outras de reserva. Se a empresa recusar a primeira, a
+  reserva responde na mesma pergunta. As chaves não somam limites: isso contornaria as regras dos planos grátis.
+- Conectar IA mostra quando a chave salva foi recusada e já traz o campo para colar outra. "Testar de novo" confere todas.
+- Chave repetida em várias linhas do `.env` não se perde mais: antes só a última linha valia.
+- Quando a empresa recusa a chave, o aviso na conversa diz o que fazer, em vez de "O provedor nvidia respondeu 403".
+
 ### Correções
 - Só com chaves coladas em Conectar IA, sem o FreeLLMAPI, agora também funcionam a memória, o "Mostrar o erro" e o agente
   do navegador. Antes eles só procuravam os modelos do FreeLLMAPI.

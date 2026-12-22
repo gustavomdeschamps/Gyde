@@ -2,7 +2,7 @@
 import express from 'express';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { parseEnv } from 'node:util';
+import { lerEnv } from './ia/chaves.ts';
 import path from 'node:path';
 import { abrirBanco } from './banco.ts';
 import { aplicarRestauracaoPendente } from './copia.ts';
@@ -46,7 +46,7 @@ const BASE = path.join(ROOT, '..', '..'); // pasta principal do Gyde (.env, data
 const ENV_FILE = process.env.GYDE_ENV_FILE ? path.resolve(process.env.GYDE_ENV_FILE) : path.join(BASE, '.env');
 if (existsSync(ENV_FILE)) {
   const doDesktop = process.env.GYDE_DESKTOP === '1' ? { PORT: process.env.PORT, DATA_DIR: process.env.DATA_DIR } : {};
-  Object.assign(process.env, parseEnv(readFileSync(ENV_FILE, 'utf8')), doDesktop); // porta e pasta de dados são do app de desktop
+  Object.assign(process.env, lerEnv(readFileSync(ENV_FILE, 'utf8')), doDesktop); // porta e pasta de dados são do app de desktop
 }
 
 const PORT = Number(process.env.PORT || 3210);

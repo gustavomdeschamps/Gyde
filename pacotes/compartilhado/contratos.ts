@@ -191,6 +191,7 @@ export const Conexoes = z.object({
   provedores: z.array(z.object({
     id: z.string(), nome: z.string(), artigo: z.string(), de: z.string(), papel: z.enum(['inicial', 'opcional']), descricao: z.string(), avisos: z.array(z.string()),
     linkChave: z.string(), prefixo: z.string(), conectado: z.boolean(),
+    chaves: z.number().int(), recusadas: z.number().int(), // quantas estão salvas e, delas, quantas a empresa recusou na última vez
   })),
   freellmapi: z.boolean(),
 });
