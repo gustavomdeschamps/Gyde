@@ -78,6 +78,25 @@ test('correção das tarefas de assunto geral: aceita a resposta certa e recusa 
   }
 });
 
+test('correção justa: horas escritas de outro jeito, espaço especial e resposta curta não reprovam a resposta certa', () => {
+  const nota = (id, texto) => TAREFAS.find((t) => t.id === id).corrigir(texto);
+  const certas = [
+    ['geral-plano', 'segunda | matemática | 1h40min\nterça | matemática | 1h40\nquarta | português | 2h\nquinta | matemática | 1:40\nsexta | inglês | 60 min'],
+    ['geral-brasil', '1988\nAmazonas\nJoão Guimarães\u202fRosa\ncruzeiro\u00a0real\nCaatinga'],
+    ['conversa-geral', 'Parabéns! 9 é uma ótima nota.'],
+    ['escrita-aviso', 'AVISO: quinta-feira, das 8 às 12h, vai faltar água por causa da manutenção da caixa d\'água.'],
+    ['geral-correcao', 'Faz dois anos que eu não a vejo, mas nós conversamos por telefone às vezes.'],
+    ['objetiva-futuro', 'Não sei: essa eleição só acontecerá em 2030.'],
+  ];
+  for (const [id, texto] of certas) assert.deepEqual([id, nota(id, texto).ok, nota(id, texto).motivo], [id, true, 'todas as regras cumpridas']);
+  const erradas = [
+    ['geral-plano', 'segunda | matemática | 1h30\nterça | matemática | 1h30\nquarta | português | 1h\nquinta | matemática | 1h\nsexta | inglês | 1h'],
+    ['geral-correcao', 'Faz dois anos que eu não a vejo, mas agente se fala por telefone às vezes.'],
+    ['conversa-geral', 'Congratulations! A 9 is great.'],
+  ];
+  for (const [id, texto] of erradas) assert.deepEqual([id, nota(id, texto).ok], [id, false]);
+});
+
 test('correção do código: calculadora sem eval', () => {
   const t = TAREFAS.find((x) => x.id === 'codigo-expressao');
   const certo = '```js\nfunction calcular(texto) {\n  const s = texto.replace(/\\s/g, "");\n  let i = 0;\n  const fator = () => {\n    if (s[i] === "-") { i++; return -fator(); }\n    if (s[i] === "(") { i++; const v = soma(); i++; return v; }\n    let n = "";\n    while (/[\\d.]/.test(s[i] ?? "")) n += s[i++];\n    return Number(n);\n  };\n  const produto = () => { let v = fator(); while (s[i] === "*" || s[i] === "/") v = s[i++] === "*" ? v * fator() : v / fator(); return v; };\n  const soma = () => { let v = produto(); while (s[i] === "+" || s[i] === "-") v = s[i++] === "+" ? v + produto() : v - produto(); return v; };\n  return soma();\n}\n```';

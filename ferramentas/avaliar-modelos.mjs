@@ -4,7 +4,7 @@
 // pedidos por minuto o modelo descansa e tenta de novo: quem acabou com a cota foi a medição.
 // Amostra pequena: serve para comparar, não para ranking geral.
 //   node ferramentas/avaliar-modelos.mjs [--provedor nvidia] [--modelos a,b] [--tarefas id,categoria] [--repeticoes 2]
-//        [--por-minuto 30] [--juntos 6] [--env caminho/.env] [--saida arquivo.json]
+//        [--por-minuto 30] [--por-modelo 2] [--juntos 6] [--env caminho/.env] [--saida arquivo.json]
 //   node ferramentas/avaliar-modelos.mjs [--provedor nvidia] --listar     só os nomes que a chave enxerga
 // Sem --provedor, vai pelo FreeLLMAPI. Com ele, direto no provedor, e o modelo fica gravado como "<provedor>:<modelo>".
 // As tarefas estão em avaliacao-tarefas.mjs. Depois: node ferramentas/gerar-medicoes.mjs (grava o que o orquestrador usa).
@@ -40,6 +40,7 @@ const SO_TAREFAS = arg('tarefas', null)?.split(',');
 const LISTA = SO_TAREFAS ? TAREFAS.filter((t) => SO_TAREFAS.includes(t.id) || SO_TAREFAS.includes(t.categoria)) : TAREFAS;
 const REPETICOES = Number(arg('repeticoes', '1'));
 const POR_MINUTO = Number(arg('por-minuto', '20')); // chamadas começadas por minuto, somando todos os modelos: a cota grátis é por conta
+const POR_MODELO = Number(arg('por-modelo', '0')); // e por modelo, quando o provedor limita assim (Mistral: 2)
 const JUNTOS = Math.min(Number(arg('juntos', '6')), MAX_SIMULTANEAS); // ao mesmo tempo, nunca duas do mesmo modelo; mais que isso ficaria na fila do app e estragaria o tempo medido
 const SAIDA = arg('saida', null);
 const PRAZO_TOTAL = 150_000;
@@ -110,6 +111,7 @@ async function trabalhar() {
     erros.delete(id);
     const r = await responder(id, p.t).catch((e) => ({ erro: limparErro(e.message).slice(0, 160), tipo: erros.get(id), ms: Date.now() - inicio }));
     ocupados.delete(p.modelo);
+    if (POR_MODELO) volta.set(p.modelo, inicio + 60_000 / POR_MODELO);
     if (r.erro && r.tipo === 'limite') { semCota(p); continue; }
     limites.delete(p.modelo);
     mudas.set(p.modelo, r.erro ? (mudas.get(p.modelo) ?? 0) + 1 : 0);

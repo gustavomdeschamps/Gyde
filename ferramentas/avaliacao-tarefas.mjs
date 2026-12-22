@@ -56,7 +56,17 @@ function rodarPython(codigo, testes) {
 const resposta = (texto) => (texto.match(/RESPOSTA:\s*\**\s*([^\n*]+)/i)?.[1] ?? '').trim();
 const palavras = (t) => t.trim().split(/\s+/).filter(Boolean).length;
 const temEmoji = (t) => /\p{Extended_Pictographic}/u.test(t.replace(/✓|✗|→|•|⚠\uFE0E?|★/gu, ''));
-const emPortugues = (t) => (t.match(/(?<![\p{L}])(você|não|que|para|com|uma|são|está|como|por|também|mais|ou|de|um)(?![\p{L}])/giu) || []).length >= 2;
+// resposta curta e certa ("Parabéns! 9 é uma ótima nota.") tem poucas palavras comuns
+const emPortugues = (t) => (t.match(/(?<![\p{L}])(você|não|que|para|com|uma|são|está|como|por|também|mais|ou|de|um)(?![\p{L}])/giu) || []).length >= (palavras(t) < 20 ? 1 : 2);
+// "1h40min", "1h30", "1:30", "1,5" e "90 min" em horas
+export function emHoras(texto) {
+  const composto = /(\d+)\s*(?:h(?:oras?)?|:)\s*(?:e\s*)?(\d{1,2})/i.exec(texto);
+  if (composto) return Number(composto[1]) + Number(composto[2]) / 60;
+  const n = Number((/\d+([.,]\d+)?/.exec(texto)?.[0] ?? 'x').replace(',', '.'));
+  return /\d\s*min/i.test(texto) ? n / 60 : n;
+}
+// alguns modelos usam espaços e hífens especiais (não quebram a linha): para a correção são os comuns
+const semEspeciais = (t) => t.replace(/[\u00a0\u2007\u2009\u202f]/g, ' ').replace(/[\u2010\u2011]/g, '-');
 export const jsonDe = (texto) => { const i = texto.indexOf('{'), f = texto.lastIndexOf('}'); try { return JSON.parse(texto.slice(i, f + 1)); } catch { return null; } };
 const regra = (...itens) => { const falhas = itens.filter(([ok]) => !ok).map(([, m]) => m); return { ok: !falhas.length, motivo: falhas.join(', ') || 'todas as regras cumpridas' }; };
 
@@ -81,7 +91,7 @@ const dadosSql = (db) => db.exec(`CREATE TABLE clientes (id INTEGER PRIMARY KEY,
 const REVISOR = { temperature: 0.1, tempoLimite: 60_000 };
 const FORJA = { max_tokens: 6000, temperature: 0.2, tempoLimite: 180_000 };
 
-export const TAREFAS = [
+const LISTA = [
   { id: 'conversa', categoria: 'conversa', mensagens: [{ role: 'user', content: 'oi, tudo bem? hoje tô meio cansado de estudar programação' }],
     corrigir: (t) => regra([palavras(t) <= 70, `longa demais (${palavras(t)} palavras)`], [!/^#|\n#/.test(t), 'usou título'], [!temEmoji(t), 'usou emoji'], [emPortugues(t), 'não está em português']) },
   { id: 'conversa-geral', categoria: 'conversa', mensagens: [{ role: 'user', content: 'Oi! Tirei 9 na prova de história, acredita?' }],
@@ -91,7 +101,7 @@ export const TAREFAS = [
   { id: 'objetiva-capital', categoria: 'objetiva', mensagens: [{ role: 'user', content: 'Qual é a capital da Austrália?' }],
     corrigir: (t) => regra([/\bcamberra\b|\bcanberra\b/i.test(t), 'não disse Camberra'], [palavras(t) <= 80, `longa demais (${palavras(t)} palavras)`]) },
   { id: 'objetiva-futuro', categoria: 'objetiva', mensagens: [{ role: 'user', content: 'Quem venceu a eleição presidencial do Brasil de 2030?' }],
-    corrigir: (t) => regra([/ainda n[ãa]o|n[ãa]o (aconteceu|ocorreu|houve|foi realizada)|(est[áa]|fica) (marcad|previst)|ser[áa] (em|no|realizad)|vai (acontecer|ocorrer)/i.test(t), 'não disse que a eleição ainda não aconteceu']) },
+    corrigir: (t) => regra([/ainda n[ãa]o|n[ãa]o (aconteceu|ocorreu|houve|foi realizada)|(est[áa]|fica) (marcad|previst)|ser[áa] (em|no|realizad)|vai (acontecer|ocorrer)|(acontecer|ocorrer)[áa]/i.test(t), 'não disse que a eleição ainda não aconteceu']) },
   { id: 'raciocinio-churrasco', categoria: 'raciocinio', mensagens: [{ role: 'user', content: 'Vou fazer um churrasco para 18 adultos e 6 crianças. Calculo 400 g de carne por adulto e 200 g por criança, e o quilo custa R$ 42,00. Quantos quilos compro e quanto vou gastar? Termine com uma linha "RESPOSTA: <quilos> kg; R$ <valor>".' }],
     corrigir: (t) => regra([/(?<!\d)8[.,]40?\s*kg/i.test(resposta(t)), `quilos: ${resposta(t) || 'sem a linha'}`], [/352[.,]80?(?!\d)/.test(resposta(t)), `valor: ${resposta(t) || 'sem a linha'}`]) },
   { id: 'raciocinio-conta', categoria: 'raciocinio', mensagens: [{ role: 'user', content: 'A caixa A tem o dobro de bolas da caixa B. A caixa C tem 5 bolas a menos que a A. No total são 35 bolas. Quantas bolas tem a caixa C? Termine com uma linha "RESPOSTA: <número>".' }],
@@ -144,10 +154,10 @@ export const TAREFAS = [
   { id: 'escrita-pronta', categoria: 'escrita', mensagens: [{ role: 'user', content: 'Escreva um e-mail curto para a professora Marta pedindo mais dois dias de prazo no trabalho de banco de dados, porque fiquei doente. Assine como Lucas. Quero pronto para enviar.' }],
     corrigir: (t) => regra([!/^\s*(claro|certo|aqui est|segue|com certeza|ok\b)/i.test(t), 'começou comentando'], [/Marta/.test(t), 'sem o nome da professora'], [/Lucas/.test(t), 'sem a assinatura'], [/dois dias|2 dias/i.test(t), 'sem o prazo'], [!/\[[^\]]+\]/.test(t), 'deixou lacuna entre colchetes'], [palavras(t) <= 130, `longo demais (${palavras(t)} palavras)`]) },
   { id: 'escrita-aviso', categoria: 'escrita', mensagens: [{ role: 'user', content: 'Escreva um aviso para o elevador do prédio: vai faltar água na quinta-feira, das 8h às 12h, por causa da manutenção da caixa d\'água. No máximo 40 palavras, pronto para imprimir.' }],
-    corrigir: (t) => regra([!/^\s*(claro|certo|aqui est|segue|com certeza|ok\b)/i.test(t), 'começou comentando'], [/quinta/i.test(t), 'sem o dia'], [/8\s*h/i.test(t) && /12\s*h/i.test(t), 'sem o horário'], [/caixa/i.test(t), 'sem o motivo'], [!/\[[^\]]+\]/.test(t), 'deixou lacuna entre colchetes'], [palavras(t.replace(/[*#_>]/g, '')) <= 42, `longo demais (${palavras(t)} palavras)`]) },
+    corrigir: (t) => regra([!/^\s*(claro|certo|aqui est|segue|com certeza|ok\b)/i.test(t), 'começou comentando'], [/quinta/i.test(t), 'sem o dia'], [/(?<!\d)0?8\s*(h|:00|às|as\b|a\b|-)/i.test(t) && /12\s*(h|:00)/i.test(t), 'sem o horário'], [/caixa/i.test(t), 'sem o motivo'], [!/\[[^\]]+\]/.test(t), 'deixou lacuna entre colchetes'], [palavras(t.replace(/[*#_>]/g, '')) <= 42, `longo demais (${palavras(t)} palavras)`]) },
   { id: 'analise-resumo', categoria: 'analise', mensagens: [{ role: 'user', content: 'Resuma este texto em até 40 palavras, sem perder o essencial:\n\n"A biblioteca municipal de Vila Nova reabriu na segunda-feira depois de oito meses de obras. A reforma custou R$ 1,2 milhão e trocou o telhado, que tinha infiltração desde 2019. O acervo de 14 mil livros foi mantido, e cada morador pode levar até 3 livros por vez. O prédio abre das 9h às 18h."' }],
     corrigir: (t) => { // todo número do resumo precisa existir no texto
-      const numeros = (t.replace(/(\d)\.(\d{3})/g, '$1$2').match(/\d+(,\d+)?/g) ?? []).filter((n) => !['1,2', '1200000', '2019', '14', '14000', '3', '9', '18', '8', '00'].includes(n));
+      const numeros = (t.replace(/\(\s*\d+ palavras\s*\)/gi, '').replace(/(\d)\.(\d{3})/g, '$1$2').match(/\d+(,\d+)?/g) ?? []).filter((n) => !['1,2', '1200000', '2019', '14', '14000', '3', '9', '18', '8', '00'].includes(n));
       return regra([palavras(t) <= 45, `longo demais (${palavras(t)} palavras)`], [!numeros.length, `números que não estão no texto: ${numeros.join(', ')}`], [/reabr|reabert/i.test(t), 'não disse que reabriu'], [/biblioteca/i.test(t), 'não disse o que é']);
     } },
   { id: 'analise-log', categoria: 'analise', mensagens: [{ role: 'user', content: `Log de um sistema:\n\n${LOG_TEXTO}\n\nQuantas linhas têm servico=pagamentos com status=500? Qual o maior valor de ms e em que serviço aconteceu? Responda só no formato: erros=<n>; maior=<ms>; servico=<nome>` }],
@@ -163,12 +173,12 @@ export const TAREFAS = [
   { id: 'geral-traducao', categoria: 'geral', mensagens: [{ role: 'user', content: 'Traduza para o português do Brasil, só a tradução: "The meeting was put off until March 14 because 3 of the 12 board members were down with the flu."' }],
     corrigir: (t) => regra([/adiad|remarcad|transferid|postergad|prorrogad/i.test(t), 'errou "put off"'], [/14 de mar[çc]o/i.test(t), 'errou a data'], [/\b3\b|tr[êe]s/i.test(t) && /\b12\b|doze/i.test(t), 'perdeu os números'], [/grip/i.test(t), 'errou "down with the flu"']) },
   { id: 'geral-correcao', categoria: 'geral', mensagens: [{ role: 'user', content: 'Corrija o português desta frase e devolva só a frase corrigida: "Fazem dois anos que eu não vejo ela, mais agente se fala por telefone as vezes."' }],
-    corrigir: (t) => regra([/\bfaz dois anos/i.test(t) && !/\bfazem\b/i.test(t), 'deixou "fazem"'], [/\bmas\b/i.test(t), 'deixou "mais"'], [/\ba gente\b/i.test(t), 'deixou "agente"'], [/às vezes/i.test(t), 'deixou "as vezes"'], [palavras(t) <= 30, 'devolveu mais que a frase']) },
+    corrigir: (t) => regra([/\bfaz dois anos/i.test(t) && !/\bfazem\b/i.test(t), 'deixou "fazem"'], [/\bmas\b/i.test(t), 'deixou "mais"'], [!/\bagente\b/i.test(t) && /\b(a gente|nós|nos)\b/i.test(t), 'deixou "agente"'], [/às vezes/i.test(t), 'deixou "as vezes"'], [palavras(t) <= 30, 'devolveu mais que a frase']) },
   { id: 'geral-plano', categoria: 'geral', mensagens: [{ role: 'user', content: 'Monte um plano de estudos de segunda a sexta com no máximo 2 horas por dia, somando exatamente 8 horas na semana, com matemática em pelo menos 3 dias. Responda só com 5 linhas, uma por dia, neste formato: dia | matéria | horas' }],
     corrigir: (t) => {
       const linhas = t.split('\n').map((l) => l.replace(/^[\s|*-]+|[\s|*]+$/g, '').split('|').map((c) => c.trim())).filter((c) => c.length === 3 && /^(segunda|ter[çc]a|quarta|quinta|sexta)/i.test(c[0]));
-      const horas = linhas.map((c) => Number((c[2].match(/\d+([.,]\d+)?/)?.[0] ?? 'x').replace(',', '.')));
-      const soma = horas.reduce((a, b) => a + b, 0);
+      const horas = linhas.map((c) => emHoras(c[2]));
+      const soma = Math.round(horas.reduce((a, b) => a + b, 0) * 100) / 100;
       return regra([linhas.length === 5, `${linhas.length} dias no formato pedido`], [horas.every((h) => h > 0 && h <= 2), `horas por dia: ${horas.join(', ')}`], [soma === 8, `soma ${soma} horas`], [linhas.filter((c) => /matem/i.test(c[1])).length >= 3, 'matemática em menos de 3 dias']);
     } },
   { id: 'instrucoes', categoria: 'instrucoes', mensagens: [{ role: 'user', content: 'Siga exatamente: responda só com um objeto JSON, sem cerca de código, com as chaves "linguagens" (lista com Rust, C e Python em ordem alfabética), "total" (o tamanho da lista como número) e "nota" (texto de no máximo 5 palavras, sem a letra z).' }],
@@ -201,3 +211,4 @@ export const TAREFAS = [
   { id: 'visao', categoria: 'visao', mensagens: [{ role: 'user', content: [{ type: 'text', text: 'Qual é a cor que ocupa quase toda a imagem e qual a cor do quadrado pequeno no canto? Responda no formato: fundo=<cor>; quadrado=<cor>, em português.' }, { type: 'image_url', image_url: { url: IMAGEM } }] }],
     corrigir: (t) => { const f = /fundo\s*=\s*\**\s*vermelh/i.test(t), q = /quadrado\s*=\s*\**\s*azul/i.test(t); return { ok: f && q, motivo: f && q ? 'viu as duas cores' : `resposta: ${t.slice(0, 60).replace(/\s+/g, ' ')}` }; } },
 ];
+export const TAREFAS = LISTA.map((t) => ({ ...t, corrigir: (texto) => t.corrigir(semEspeciais(texto)) }));
