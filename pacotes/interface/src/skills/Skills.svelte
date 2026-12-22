@@ -6,6 +6,7 @@
   import type { TSkill, TItemLoja, TObjetivosSkills, TPacoteSkills } from '$contratos';
   import { pedir, corpo, mensagemDe } from '../api.ts';
   import { toast } from '../util.ts';
+  import { marcador } from '../movimento.ts';
   import EditorSkill from './EditorSkill.svelte';
   import { skillsState, definirSkills } from './estado.svelte.ts';
   import { corDe, notaPacote, notaSkill, textoDoTeste } from './catalogo.ts';
@@ -226,7 +227,7 @@
       </div>
     </header>
 
-    <div class="tabs" role="tablist" aria-label="Partes da tela de Skills">
+    <div class="tabs" role="tablist" aria-label="Partes da tela de Skills" use:marcador={aba}>
       {#each ABAS as [a, rotulo]}
         <button role="tab" class="tab" class:active={aba === a} aria-selected={aba === a} onclick={() => trocarAba(a)}>{#if a === 'loja'}{@html svgIcone('store')}{/if}{rotulo}<span>{contagem(a)}</span></button>
       {/each}

@@ -33,6 +33,7 @@
 
   let thread: HTMLElement | undefined = $state();
   let respostaMd: HTMLElement | undefined = $state();
+  let conversa: HTMLElement | undefined = $state();
   let editando = $state<string | null>(null); // id da mensagem em edição
   let textoEdicao = $state('');
   const temMensagens = $derived(chat.mensagens.length > 0 || Boolean(chat.temporaria) || Boolean(chat.resposta));
@@ -50,6 +51,9 @@
     if (respostaMd) mostrarTexto(respostaMd, htmlResposta);
     untrack(() => { if (seguindo) aoFim(); else medirFim(); });
   });
+
+  // outra conversa aberta: as mensagens entram juntas. No meio de um envio, não: a conversa nova só está ganhando endereço
+  $effect(() => { if (chat.convId && conversa && !untrack(() => chat.transmitindo)) surgir(conversa, { y: 8 }); });
 
   // longe do fim (a pessoa subiu para ler): aparece o botão "Ir para o fim", em vez de a tela pular sozinha
   let longeDoFim = $state(false);
@@ -120,7 +124,7 @@
     </div>
     <p class="atalhos">Atalhos: <kbd>Enter</kbd> envia · <kbd>Shift</kbd>+<kbd>Enter</kbd> quebra a linha · <kbd>Esc</kbd> para a resposta · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> copia a última resposta · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> nova conversa</p>
   </div>
-  <div class="messages" id="messages">
+  <div class="messages" id="messages" bind:this={conversa}>
     {#each lista as m (chat.chaves[m.id] ?? m.id)}
       <!-- só a pergunta que acabou de sair do campo entra com movimento: conversa aberta da lista aparece inteira -->
       <article class="msg {m.role}" data-id={m.id} use:chegada={m.id} in:fly={{ y: 18, duration: m.id === chat.temporaria?.id ? tempo('t2') : 0 }}>

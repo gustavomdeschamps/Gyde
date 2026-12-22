@@ -7,6 +7,7 @@
   import type { TMemoria, TTokens } from '$contratos';
   import { pedir, enviar, corpo, mensagemDe } from '../api.ts';
   import { temaSalvo, definirTema, type Tema } from '../tema.ts';
+  import { marcador } from '../movimento.ts';
   import { uso, atualizarUso, nomeModelo, NOME_PROVEDOR } from './uso.svelte.ts';
   import UsoAba from './UsoAba.svelte';
   import InteligenciaIA from './InteligenciaIA.svelte';
@@ -138,7 +139,7 @@
       <button type="button" class="icon-btn" aria-label="Fechar" onclick={fechar}>{@html svgIcone('x')}</button>
     </header>
     <div class="config-corpo">
-      <div class="config-abas" role="tablist" aria-label="Seções das configurações" tabindex="-1" onkeydown={teclaAbas}>
+      <div class="config-abas" role="tablist" aria-label="Seções das configurações" tabindex="-1" onkeydown={teclaAbas} use:marcador={aba}>
         {#each ABAS as [id, rotulo]}
           <button type="button" role="tab" data-aba={id} aria-selected={aba === id} tabindex={aba === id ? 0 : -1} onclick={() => (aba = id)}>{rotulo}</button>
         {/each}

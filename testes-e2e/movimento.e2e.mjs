@@ -21,7 +21,7 @@ const VIGIA = `(() => {
       const el = a.effect.target, onde = (el?.className?.baseVal ?? el?.className ?? '') || el?.tagName, nome = a.animationName ?? a.transitionProperty ?? 'js';
       if (a.transitionProperty) v.transicoes[a.transitionProperty] = onde;
       else for (const quadro of a.effect.getKeyframes()) for (const p of Object.keys(quadro)) if (!['offset', 'computedOffset', 'easing', 'composite'].includes(p)) v.propriedades[p] = nome + ' em ' + onde;
-      if (a.playState === 'running' && a.effect.getComputedTiming().duration > 5) v.rodando[nome] = onde;
+      if (a.playState === 'running' && a.effect.getComputedTiming().duration > 5) v.rodando[nome + ' em ' + onde] = 1;
     }
     requestAnimationFrame(olhar);
   };
@@ -53,6 +53,12 @@ const enviar = () => avaliar(`document.querySelector('#composer').requestSubmit(
 const transmitindo = `document.querySelector('#sendBtn').classList.contains('streaming')`;
 const menosMovimento = (ligado) => nav.enviar('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: ligado ? 'reduce' : 'no-preference' }] });
 const texto = `document.querySelector('.msg.assistant .md')`;
+const clicar = (sel, i = 0) => avaliar(`document.querySelectorAll(${JSON.stringify(sel)})[${i}].click()`);
+// rodou (ou não) uma animação com este nome, neste elemento, desde o último __vigia.limpar()
+const animou = (nome) => esperar(`Object.keys(__vigia.rodando).some((k) => ${nome}.test(k))`, 1500);
+const criarConversa = async (titulo) => { const { id } = await (await api.pedir('POST', '/api/conversations', {})).json(); await api.pedir('PATCH', `/api/conversations/${id}`, { title: titulo }); return id; };
+const titulos = `[...document.querySelectorAll('#convList .conv a')].map((a) => a.textContent).join('|')`;
+const doMenu = async (i, rotulo) => { await clicar('#convList .conv-menu-btn', i); await esperar(`document.querySelector('.menu')`, 2000); await avaliar(`[...document.querySelectorAll('.menu button')].find((b) => b.textContent.includes('${rotulo}')).click()`); };
 
 try {
   await nav.entrar(servidor.base, conta);
@@ -91,6 +97,38 @@ try {
   await conferirRepouso('depois da resposta');
   await conferirLeveza('chat');
 
+  // ---------- navegação: página, destaque que desliza, conversa aberta e lista de conversas ----------
+  await avaliar('__vigia.limpar()');
+  await clicar('[data-nav="skills"]');
+  ok('trocar de página: a tela entra e o destaque desliza até o item dela', await animou('/^rise em (sk-topo|tabs)/') && await animou('/^js em nav-item active/'));
+  ok('o item certo fica destacado', await avaliar(`document.querySelectorAll('.nav-item.active').length === 1 && document.querySelector('.nav-item.active').dataset.nav === 'skills'`));
+  await conferirRepouso('Skills');
+  await clicar('.tab', 1);
+  ok('trocar de aba: o destaque desliza e a aba certa fica ativa', await animou('/^js em tab active/') && await avaliar(`document.querySelector('.tab.active').textContent.startsWith('Instaladas')`));
+  await conferirRepouso('aba das Skills');
+  await conferirLeveza('páginas e abas');
+
+  for (const nome of ['Terceira', 'Segunda', 'Primeira']) { await criarConversa(nome); await espera(15); }
+  await nav.ir(`${servidor.base}/?r=3#/`, 1500);
+  await esperar(`document.querySelectorAll('#convList .conv').length === 4`, 5000);
+  await conferirRepouso('lista carregada');
+  await avaliar('__vigia.limpar()');
+  await doMenu(1, 'Excluir');
+  ok('conversa apagada sai com movimento e as de baixo sobem', await animou('/^js em conv$/') && await esperar(`${titulos} === 'Primeira|Terceira|Conversa de teste'`, 3000), await avaliar(titulos));
+  await conferirRepouso('depois de apagar');
+  await doMenu(2, 'Fixar');
+  ok('conversa fixada anda até o topo, no grupo dela', await esperar(`${titulos} === 'Conversa de teste|Primeira|Terceira' && document.querySelector('#convList > div').textContent.trim() === 'Fixadas'`, 3000), await avaliar(titulos));
+  await conferirRepouso('depois de fixar');
+  ok('no fim, as linhas estão inteiras, no lugar e sem sobra', await avaliar(`[...document.querySelectorAll('#convList > div')].every((l, i, todas) => { const c = getComputedStyle(l), r = l.getBoundingClientRect(); return c.transform === 'none' && c.opacity === '1' && c.position !== 'absolute' && (i === 0 || r.top >= todas[i - 1].getBoundingClientRect().bottom - 1); })`));
+  await digitar('Quanto é 2 + 2?'); await enviar();
+  ok('conversa nova entra na lista já com o título', await esperar(`document.querySelectorAll('#convList .conv').length === 4 && document.querySelector('#convList .conv.active a')?.textContent === 'Conversa de teste'`, 10_000));
+  await conferirRepouso('conversa nova na lista');
+  await conferirLeveza('lista de conversas');
+  // a busca troca a lista de uma vez: nenhuma linha fica passeando enquanto a pessoa digita
+  await avaliar('__vigia.limpar()');
+  await avaliar(`(()=>{ const b = document.querySelector('#search'); b.value = 'Terceira'; b.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`);
+  ok('buscar troca a lista de uma vez', await esperar(`${titulos} === 'Terceira'`, 3000) && !(await avaliar(`Object.keys(__vigia.rodando).some((k) => /^js em conv/.test(k))`)));
+
   // ---------- menos movimento: tudo direto no estado final ----------
   await menosMovimento(true);
   await nav.ir(`${servidor.base}/?r=2#/`, 2500);
@@ -99,6 +137,10 @@ try {
   ok('menos movimento: a pergunta aparece inteira de uma vez', await esperar(`getComputedStyle(document.querySelector('.msg.user')).opacity === '1'`, 2000));
   await esperar(`(${texto}?.querySelectorAll('li').length ?? 0) > 10`, 8000);
   await avaliar(`document.querySelector('#sendBtn').click()`); await esperar(`!${transmitindo}`, 8000);
+  await clicar('[data-nav="skills"]'); await esperar(`document.querySelector('.tab') !== null`, 3000);
+  ok('menos movimento: a página troca na hora', await esperar(`getComputedStyle(document.querySelector('.sk-topo')).opacity === '1'`, 300));
+  await clicar('.tab', 2);
+  await clicar('[data-nav="chat"]'); await espera(300);
   await conferirRepouso('menos movimento');
   const rodou = await avaliar('__vigia.rodando');
   ok('menos movimento: nenhuma animação rodou', Object.keys(rodou).length === 0, JSON.stringify(rodou));

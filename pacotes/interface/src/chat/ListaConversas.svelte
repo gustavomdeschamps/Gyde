@@ -1,9 +1,12 @@
 <script lang="ts">
   // Lista de conversas da barra lateral, agrupadas por data, com menu (renomear, fixar, exportar, excluir).
   import { icone as svgIcone } from '../icones.ts';
+  import { flip } from 'svelte/animate';
+  import { fly } from 'svelte/transition';
   import type { TResumoConversa } from '$contratos';
   import { chat, renomear, fixar, excluir, exportar } from './estado.svelte.ts';
   import { toast } from '../util.ts';
+  import { surgir, tempo } from '../movimento.ts';
   import { mensagemDe } from '../api.ts';
 
   const icone = {
@@ -25,20 +28,33 @@
     if (dias < 30) return 'Últimos 30 dias';
     return d.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
   }
-  const grupos = $derived.by(() => {
-    const lista: { nome: string; itens: TResumoConversa[] }[] = [];
+  // nomes dos grupos e conversas numa lista só: quando a conversa muda de grupo (fixar, conversar de novo), a mesma linha
+  // anda até o lugar novo
+  const linhas = $derived.by(() => {
+    const lista: { chave: string; conversa?: TResumoConversa }[] = [];
+    let nomeAntes = '';
     for (const c of chat.conversas) {
       const nome = c.pinned ? 'Fixadas' : grupo(c.updated_at);
-      if (lista.at(-1)?.nome !== nome) lista.push({ nome, itens: [] });
-      lista.at(-1)!.itens.push(c);
+      if (nome !== nomeAntes) lista.push({ chave: nome });
+      nomeAntes = nome;
+      lista.push({ chave: c.id, conversa: c });
     }
     return lista;
   });
 
-  // a lista só anima na primeira vez (ela recarrega a cada mensagem)
-  let animar = $state(true);
-  $effect(() => { if (chat.conversas.length) setTimeout(() => { animar = false; }, 800); });
-  $effect(() => { document.getElementById('convList')?.classList.toggle('no-anim', !animar); });
+  // primeira carga: as conversas à vista entram em sequência
+  $effect(() => { if (chat.listaCarregada) [...document.querySelectorAll('#convList > div')].slice(0, 14).forEach((linha, i) => surgir(linha, { y: 8, atraso: i * 18 })); });
+  // depois, movimento só quando uma conversa entra, sai ou muda de lugar; a busca e "apagar tudo" trocam a lista de uma vez
+  let ritmo = 0, quantasAntes = 0;
+  $effect.pre(() => {
+    ritmo = Math.abs(chat.conversas.length - quantasAntes) > 1 ? 0 : tempo('t2');
+    quantasAntes = chat.conversas.length;
+  });
+  const entra = (el: Element) => fly(el, { x: -14, duration: ritmo });
+  const sai = (el: Element) => fly(el, { x: -14, duration: ritmo / 2 });
+  // só anda quem está à vista: a lista chega a 500 conversas
+  const anda = (el: Element, lugar: { from: DOMRect; to: DOMRect }) =>
+    (Math.min(lugar.from.top, lugar.to.top) < innerHeight ? flip(el, lugar, { duration: ritmo }) : { duration: 0 });
 
   let menu = $state<{ conversa: TResumoConversa; x: number; y: number } | null>(null);
   let renomeando = $state<string | null>(null);
@@ -74,24 +90,21 @@
 
   {#if !chat.listaCarregada}
     <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
-  {:else if !chat.conversas.length}
-    <p class="empty-list">{chat.busca.trim() ? 'Nenhuma conversa encontrada.' : 'Suas conversas aparecem aqui.'}</p>
   {:else}
-    {#each grupos as g, gi (g.nome)}
-      <div class="conv-group">{g.nome}</div>
-      {#each g.itens as c, i (c.id)}
-        <div class="conv" class:active={c.id === chat.convId} style="--i:{Math.min(gi * 4 + i, 24)}">
-          {#if renomeando === c.id}
-            <input class="conv-rename" bind:value={novoTitulo} use:focar aria-label="Novo título"
-              onkeydown={(e) => { if (e.key === 'Enter') terminarRenomear(true, c); if (e.key === 'Escape') terminarRenomear(false, c); }}
-              onblur={() => terminarRenomear(true, c)}>
-          {:else}
-            <a href="#/c/{c.id}" title={c.title}>{c.title}</a>
-            {#if c.pinned}{@html svgIcone('pin', undefined, 'pin')}{/if}
-            <button class="conv-menu-btn" aria-label="Opções da conversa" aria-haspopup="menu" aria-expanded={menu?.conversa.id === c.id} onclick={(e) => abrirMenu(e, c)}>{@html icone.pontos}</button>
-          {/if}
-        </div>
-      {/each}
+    {#if !chat.conversas.length}<p class="empty-list">{chat.busca.trim() ? 'Nenhuma conversa encontrada.' : 'Suas conversas aparecem aqui.'}</p>{/if}
+    {#each linhas as { chave, conversa: c } (chave)}
+      <div class={c ? 'conv' : 'conv-group'} class:active={c && c.id === chat.convId} in:entra out:sai animate:anda>
+        {#if !c}{chave}
+        {:else if renomeando === c.id}
+          <input class="conv-rename" bind:value={novoTitulo} use:focar aria-label="Novo título"
+            onkeydown={(e) => { if (e.key === 'Enter') terminarRenomear(true, c); if (e.key === 'Escape') terminarRenomear(false, c); }}
+            onblur={() => terminarRenomear(true, c)}>
+        {:else}
+          <a href="#/c/{c.id}" title={c.title}>{c.title}</a>
+          {#if c.pinned}{@html svgIcone('pin', undefined, 'pin')}{/if}
+          <button class="conv-menu-btn" aria-label="Opções da conversa" aria-haspopup="menu" aria-expanded={menu?.conversa.id === c.id} onclick={(e) => abrirMenu(e, c)}>{@html icone.pontos}</button>
+        {/if}
+      </div>
     {/each}
   {/if}
 

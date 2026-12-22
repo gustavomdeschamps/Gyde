@@ -1,5 +1,6 @@
 // Movimento feito em JavaScript (transições do Svelte e Web Animations). A regra de "menos movimento" do style.css só
 // alcança animação de CSS; aqui a duração já sai zerada quando a pessoa pediu isso, e o estado final aparece direto.
+import { tick } from 'svelte';
 import { prefersReducedMotion } from 'svelte/motion';
 
 /** Os mesmos tempos (ms) e a mesma curva do style.css: --t1, --t2, --t3 e --ease (um teste confere). */
@@ -11,4 +12,20 @@ export const tempo = (t: keyof typeof TEMPOS): number => (prefersReducedMotion.c
 export function surgir(el: Element, { y = 0, atraso = 0 }: { y?: number; atraso?: number } = {}): void {
   const duration = tempo('t2');
   if (duration) el.animate([{ opacity: 0, transform: `translateY(${y}px)` }, { opacity: 1, transform: 'none' }], { duration, delay: atraso, easing: SUAVE, fill: 'backwards' });
+}
+
+/** O destaque do item ativo (o ::before dele, por baixo do texto) sai do lugar do item anterior e desliza até o dele. */
+export function deslizar(de: Element | null, para: Element | null): void {
+  const duration = tempo('t2');
+  if (!duration || !de || !para || de === para) return;
+  const a = de.getBoundingClientRect(), b = para.getBoundingClientRect();
+  if (!a.width || !b.width) return; // fora da tela (menu fechado no celular, aba que ainda não apareceu)
+  para.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})` }, { transform: 'none' }], { duration, easing: SUAVE, pseudoElement: '::before' });
+}
+
+/** Numa caixa de abas: quando a aba muda, o destaque desliza. Uso: use:marcador={aba} */
+export function marcador(caixa: Element, _aba: unknown) {
+  const ativa = () => caixa.querySelector('[aria-selected="true"]');
+  let antes = ativa();
+  return { update() { tick().then(() => { const agora = ativa(); deslizar(antes, agora); antes = agora; }); } };
 }

@@ -90,6 +90,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes pop-in { from { opacity: 0; transform: scale(.96) translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes sobe { from { transform: translateY(8px); } to { transform: none; } }
 @keyframes slide-in-right { from { opacity: 0; transform: translateX(22px); } to { opacity: 1; transform: none; } }
 @keyframes slide-in-left { from { opacity: 0; transform: translateX(-22px); } to { opacity: 1; transform: none; } }
 @keyframes pulse { 50% { opacity: .3; } }
@@ -125,7 +126,14 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .main-nav { display: grid; gap: 2px; }
 .nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; color: var(--text-soft); text-decoration: none; font-weight: 550; font-size: 14px; position: relative; transition: background-color var(--t2) var(--ease), color var(--t2) var(--ease); }
 .nav-item:hover { background: var(--hover); color: var(--text); }
-.nav-item.active { background: var(--accent-soft); color: var(--accent-text); }
+.nav-item.active { background: none; color: var(--accent-text); }
+/* o destaque do item ativo é uma peça à parte, por baixo do texto de todos (z-index dentro da caixa), para poder deslizar de
+   um item para o outro (movimento.ts). Vale para a barra lateral e para as abas */
+.main-nav, .tabs, .config-abas, .forja-abas { isolation: isolate; }
+.tab, .config-abas button, .forja-abas button { position: relative; }
+:is(.nav-item.active, .tab.active, .config-abas button[aria-selected="true"], .forja-abas button[aria-selected="true"])::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; transform-origin: 0 0; }
+.nav-item.active::before { background: var(--accent-soft); }
+:is(.tab.active, .config-abas button[aria-selected="true"])::before { background: var(--surface); box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--border-strong); }
 .nav-badge { margin-left: auto; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--accent); color: var(--accent-ink); }
 .nav-badge:empty { display: none; }
 
@@ -134,8 +142,8 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .search svg { width: 17px; height: 17px; }
 .search input { flex: 1; border: 0; background: none; padding: 8px 0; outline: none; color: var(--text); min-width: 0; }
 .conv-list { flex: 1; overflow-y: auto; margin: 0 -4px; padding: 0 4px; }
-.conv-group { font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-faint); padding: 14px 10px 4px; animation: fade var(--t3) var(--ease) both; }
-.conv { position: relative; display: flex; align-items: center; border-radius: 10px; animation: rise var(--t3) var(--ease) both; animation-delay: calc(var(--i, 0) * 18ms); transition: background-color var(--t1) var(--ease); }
+.conv-group { font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-faint); padding: 14px 10px 4px; }
+.conv { position: relative; display: flex; align-items: center; border-radius: 10px; transition: background-color var(--t1) var(--ease); }
 .conv a { flex: 1; min-width: 0; padding: 7px 10px; color: var(--text); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
 .conv:hover { background: var(--hover); }
 .conv.active { background: var(--surface); box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--border); }
@@ -189,11 +197,11 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .thread { flex: 1; overflow-y: auto; }
 .empty { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 16px 40px; text-align: center; background: var(--glow); }
 .empty-logo { width: 68px; height: 68px; margin-bottom: 16px; border-radius: 18px; box-shadow: var(--shadow); animation: pop-in var(--t3) var(--ease) both; }
-.empty h1 { font: 700 clamp(26px, 3.6vw, 34px)/1.15 var(--font-display); letter-spacing: -.03em; margin: 0 0 8px; animation: rise var(--t3) var(--ease) 60ms both; }
+.empty h1 { font: 700 clamp(26px, 3.6vw, 34px)/1.15 var(--font-display); letter-spacing: -.03em; margin: 0 0 8px; animation: rise var(--t3) var(--ease) 40ms both; }
 .empty h1 .accent { color: var(--accent-text); }
-.empty-sub { color: var(--text-soft); margin: 0 0 24px; max-width: 480px; animation: rise var(--t3) var(--ease) 120ms both; }
+.empty-sub { color: var(--text-soft); margin: 0 0 24px; max-width: 480px; animation: rise var(--t3) var(--ease) 80ms both; }
 .suggestions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 660px; }
-.suggestions button { border: 1px solid var(--border); background: var(--surface); padding: 9px 15px; border-radius: 999px; font-size: 14px; color: var(--text-soft); box-shadow: var(--shadow-sm); animation: rise var(--t3) var(--ease) both; animation-delay: calc(180ms + var(--i, 0) * 50ms); transition: transform var(--t2) var(--ease), border-color var(--t2) var(--ease), color var(--t2) var(--ease), box-shadow var(--t2) var(--ease); }
+.suggestions button { border: 1px solid var(--border); background: var(--surface); padding: 9px 15px; border-radius: 999px; font-size: 14px; color: var(--text-soft); box-shadow: var(--shadow-sm); animation: rise var(--t2) var(--ease) both; animation-delay: calc(120ms + var(--i, 0) * 30ms); transition: transform var(--t2) var(--ease), border-color var(--t2) var(--ease), color var(--t2) var(--ease), box-shadow var(--t2) var(--ease); }
 .suggestions button:hover { color: var(--text); border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); transform: translateY(-2px); box-shadow: var(--shadow); }
 .suggestions button:active { transform: translateY(0) scale(.98); }
 .thread.has-messages .empty { display: none; }
@@ -420,7 +428,9 @@ a.cita:hover { background: var(--accent); color: var(--accent-ink); }
 .console:empty::before { content: "A saída do seu código aparece aqui."; color: var(--text-faint); font-family: var(--font); }
 .console .err { color: var(--danger); }
 .console .ok { color: var(--success); font-family: var(--font); font-weight: 650; }.loading-line { display: flex; align-items: center; gap: 10px; color: var(--text-soft); font-family: var(--font); }
-/* Seções: o chat some quando outra página (Forja, Skills) está aberta. */
+/* Seções: o chat some quando outra página (Forja, Skills) está aberta. A que aparece entra com movimento: a animação toca
+   sozinha quando o elemento deixa de ser display:none (e, nas Skills, quando a aba ou a página de uma skill abre) */
+.thread, #composer, .footnote, .skills-inner > *, .forja-chat { animation: rise var(--t2) var(--ease); }
 .main:not([data-page="chat"]) :is(.thread, #composer, .footnote, .model-picker, .topbar-title, .comparar-abrir) { display: none; }
 .main:not([data-page="agente"]) #agenteView, .main:not([data-page="skills"]) #skillsView { display: none; }
 
@@ -443,7 +453,6 @@ a.cita:hover { background: var(--accent); color: var(--accent-ink); }
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; animation-delay: 0ms !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
   .confetti { display: none; }
 }
-.conv-list.no-anim .conv, .conv-list.no-anim .conv-group { animation: none; }
 
 /* Consumo e limites da IA (rodapé do chat) */
 .footnote { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; }
@@ -461,9 +470,9 @@ a.cita:hover { background: var(--accent); color: var(--accent-ink); }
 .config-abas { display: grid; align-content: start; gap: 2px; padding: 12px; border-right: 1px solid var(--border); background: var(--bg-soft); }
 .config-abas button { text-align: left; padding: 8px 12px; border: 0; border-radius: 10px; background: none; color: var(--text-soft); font-size: 14px; }
 .config-abas button:hover { background: var(--hover); color: var(--text); }
-.config-abas button[aria-selected="true"] { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--border-strong); }
+.config-abas button[aria-selected="true"] { background: none; color: var(--text); font-weight: 600; }
 .config-abas button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.config-painel { padding: 18px 22px 22px; overflow-y: auto; min-height: 0; }
+.config-painel { padding: 18px 22px 22px; overflow-y: auto; min-height: 0; animation: sobe var(--t2) var(--ease); }
 .config-linha { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--border); }
 .config-linha:last-child { border-bottom: 0; }
 .config-linha > div { display: grid; gap: 2px; min-width: 0; }

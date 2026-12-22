@@ -10,6 +10,7 @@ import { mostrarLogin, mostrarQuestionario, esconderEntrada } from './entrada.ts
 import { createSkillsPage } from './skills.svelte.ts';
 import { createAgentePage } from './agente.ts';
 import { aplicarTema, definirTema, temaAtual } from './tema.ts';
+import { deslizar } from './movimento.ts';
 import { vigiarErros } from './diagnostico.ts';
 import { desktop } from './desktop.ts';
 
@@ -48,7 +49,9 @@ async function rota() {
   const s = h.match(/^#\/skills(?:\/([\w-]+))?/), a = h.match(/^#\/agente(?:\/([\w-]+))?/);
   const secao = s ? 'skills' : a ? 'agente' : 'chat';
   $('.main').dataset.page = secao;
+  const naTela = document.querySelector('.nav-item.active');
   document.querySelectorAll<HTMLElement>('.nav-item').forEach((el) => el.classList.toggle('active', el.dataset.nav === secao));
+  deslizar(naTela, document.querySelector('.nav-item.active'));
   if (a) { document.title = 'Forja · Gyde'; return forja.show(a[1]); }
   if (s) { document.title = 'Skills · Gyde'; return skills.show(s[1]); }
   const c = h.match(/^#\/c\/([\w-]+)/);

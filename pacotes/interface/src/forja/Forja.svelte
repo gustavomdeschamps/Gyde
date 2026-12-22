@@ -6,6 +6,7 @@
   import type { TSessaoForja } from '$contratos';
   import { desktop } from '../desktop.ts';
   import { pedir, enviar, corpo, mensagemDe } from '../api.ts';
+  import { marcador } from '../movimento.ts';
   import { ic } from './icones.ts';
   import { aplicar, fecharPendentes, type Item, type Evento } from './estado.ts';
   import Turno from './Turno.svelte';
@@ -302,7 +303,7 @@
   </header>
 
   {#if sessao}
-    <div class="forja-abas" role="tablist" aria-label="Forja">
+    <div class="forja-abas" role="tablist" aria-label="Forja" use:marcador={vista}>
       <button type="button" role="tab" id="abaConversa" aria-selected={vista === 'conversa'} aria-controls="painelForja" onclick={() => (vista = 'conversa')}>Conversa</button>
       <button type="button" role="tab" id="abaCidade" aria-selected={vista === 'cidade'} aria-controls="painelForja" disabled={!sessao.pastaEstado.ok} title={sessao.pastaEstado.ok ? 'A pasta do projeto vista como uma cidade' : 'Reconecte a pasta para ver a cidade'} onclick={() => (vista = 'cidade')}>Cidade</button>
     </div>
