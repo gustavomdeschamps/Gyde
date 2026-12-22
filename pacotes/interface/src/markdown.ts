@@ -1,5 +1,5 @@
 // Markdown das respostas: código colorido com botões (Executar, Passo a passo, Copiar) e HTML sempre sanitizado.
-import { icone as svgIcone } from './icones.ts';
+import { icone as svgIcone, PENSANDO } from './icones.ts';
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
 import hljs from '@highlightjs/cdn-assets/es/highlight.min.js';
@@ -61,7 +61,7 @@ async function executarBloco(botao: HTMLButtonElement) {
   let saida = bloco.querySelector<HTMLElement>('.run-output');
   if (!saida) { saida = document.createElement('div'); saida.className = 'run-output'; bloco.append(saida); }
   const alvo = saida;
-  alvo.innerHTML = '<span class="run-label">Saída</span><div class="loading-line"><div class="thinking"><i></i><i></i><i></i></div>Executando…</div>';
+  alvo.innerHTML = `<span class="run-label">Saída</span><div class="loading-line">${PENSANDO}Executando…</div>`;
   botao.disabled = true;
   const r = await execute(botao.dataset.lang as Linguagem, { mode: 'run', code: codigo, fn: '__nenhuma__', tests: [] }, () => {
     const linha = alvo.querySelector('.loading-line');

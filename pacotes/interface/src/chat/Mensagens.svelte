@@ -1,11 +1,14 @@
 <script lang="ts">
   // A conversa: tela vazia com sugestões, mensagens, a resposta chegando ao vivo e as ações de cada mensagem.
-  import { icone as svgIcone } from '../icones.ts';
-  import { tick } from 'svelte';
+  import { icone as svgIcone, PENSANDO } from '../icones.ts';
+  import { tick, untrack } from 'svelte';
+  import { fade, fly } from 'svelte/transition';
   import type { TMensagem } from '$contratos';
   import { chat, enviar, tentarDeNovo, rotuloModelo, votar, type Anexo, type SkillAtiva, type AgenteAtivo, type SugestaoSkill } from './estado.svelte.ts';
   import { renderMarkdown } from '../markdown.ts';
   import { copiarTexto } from '../util.ts';
+  import { surgir, tempo } from '../movimento.ts';
+  import { brilhar, mostrarTexto, textoParcial } from './texto-vivo.ts';
   import { falar, temVoz } from '../voz.ts';
   import Apontar from './Apontar.svelte';
   import Fontes from './Fontes.svelte';
@@ -34,21 +37,29 @@
   let textoEdicao = $state('');
   const temMensagens = $derived(chat.mensagens.length > 0 || Boolean(chat.temporaria) || Boolean(chat.resposta));
   const ultimaResposta = $derived([...chat.mensagens].reverse().find((m) => m.role === 'assistant')?.id);
-  const htmlResposta = $derived(chat.resposta?.texto ? renderMarkdown(chat.resposta.texto) : '');
+  const htmlResposta = $derived(chat.resposta?.texto ? renderMarkdown(textoParcial(chat.resposta.texto)) : '');
+  // a pergunta recém-enviada entra na mesma lista: quando o servidor confirma, ela continua sendo o mesmo elemento na tela
+  const lista = $derived<TMensagem[]>(chat.temporaria ? [...chat.mensagens, { ...chat.temporaria, role: 'user', created_at: 0 }] : chat.mensagens);
 
-  // descer até o fim: forçado quando pedido (chat.rolar), e acompanhando a resposta se a pessoa já estava lá embaixo
-  $effect(() => { void chat.rolar; tick().then(() => { if (thread) thread.scrollTop = thread.scrollHeight; }); });
+  // descer até o fim: forçado quando pedido (chat.rolar), e acompanhando a resposta enquanto a pessoa está lá embaixo.
+  // Subiu um pouco que seja, a tela para de acompanhar; voltou ao fim, acompanha de novo
+  let seguindo = true, topoAntes = 0;
+  const aoFim = () => { if (thread) thread.scrollTop = thread.scrollHeight; };
+  $effect(() => { void chat.rolar; seguindo = true; tick().then(aoFim); });
   $effect(() => {
-    void htmlResposta;
-    tick().then(() => {
-      respostaMd?.lastElementChild?.classList.add('cursor');
-      if (thread && thread.scrollHeight - thread.scrollTop - thread.clientHeight < 160) thread.scrollTop = thread.scrollHeight;
-    });
+    if (respostaMd) mostrarTexto(respostaMd, htmlResposta);
+    untrack(() => { if (seguindo) aoFim(); else medirFim(); });
   });
 
   // longe do fim (a pessoa subiu para ler): aparece o botão "Ir para o fim", em vez de a tela pular sozinha
   let longeDoFim = $state(false);
-  const medirFim = () => { if (thread) longeDoFim = thread.scrollHeight - thread.scrollTop - thread.clientHeight > 320; };
+  function medirFim() {
+    if (!thread) return;
+    const falta = thread.scrollHeight - thread.scrollTop - thread.clientHeight;
+    if (falta < 2) seguindo = true; else if (thread.scrollTop < topoAntes) seguindo = false;
+    topoAntes = thread.scrollTop;
+    longeDoFim = falta > 320;
+  }
   const irParaOFim = () => { thread?.scrollTo({ top: thread.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
 
   function sugestao(texto: string) {
@@ -59,6 +70,14 @@
     if (!textoEdicao.trim()) return;
     const texto = textoEdicao; editando = null;
     enviar({ mode: 'edit', messageId: m.id, content: texto, attachments: m.attachments as Anexo[] });
+  }
+  // a resposta acabou de ficar pronta: a estrela brilha no fim do texto e as ações entram uma depois da outra
+  function chegada(el: HTMLElement, id: string) {
+    if (chat.chegou !== id) return;
+    chat.chegou = '';
+    const texto = el.querySelector('.md');
+    if (texto) brilhar(texto);
+    el.querySelectorAll('.msg-actions > *').forEach((acao, i) => surgir(acao, { y: 4, atraso: i * 35 }));
   }
   const autoAjuste = (el: HTMLTextAreaElement) => { const f = () => { el.style.height = 'auto'; el.style.height = `${Math.min(el.scrollHeight, 220)}px`; }; f(); el.focus(); el.addEventListener('input', f); };
 </script>
@@ -75,9 +94,14 @@
   {/if}
 {/snippet}
 
-{#snippet anexos(lista: Anexo[] | undefined, pergunta: string | null = null)}
-  {#if lista?.length}
-    <div class="msg-attachments">{#each lista as a}{#if a.kind === 'image'}
+<!-- a trilha da marca acesa e, ao lado, o que está sendo feito; a frase nova entra suave no lugar da anterior -->
+{#snippet trabalhando(frase: string)}
+  <div class="status-line">{@html PENSANDO}{#key frase}<span in:fade={{ duration: tempo('t2') }}>{frase}</span>{/key}</div>
+{/snippet}
+
+{#snippet anexos(arquivos: Anexo[] | undefined, pergunta: string | null = null)}
+  {#if arquivos?.length}
+    <div class="msg-attachments">{#each arquivos as a}{#if a.kind === 'image'}
       {#if pergunta !== null && a.dataUrl}
         <span class="anexo-imagem"><img src={a.dataUrl} alt={a.name}><button type="button" class="btn small apontar-btn" onclick={() => (apontando = { imagem: a.dataUrl!, nome: a.name, pergunta })}>Mostrar o erro</button></span>
       {:else}<img src={a.dataUrl} alt={a.name}>{/if}
@@ -97,8 +121,9 @@
     <p class="atalhos">Atalhos: <kbd>Enter</kbd> envia · <kbd>Shift</kbd>+<kbd>Enter</kbd> quebra a linha · <kbd>Esc</kbd> para a resposta · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> copia a última resposta · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> nova conversa</p>
   </div>
   <div class="messages" id="messages">
-    {#each chat.mensagens as m (m.id)}
-      <article class="msg {m.role}" data-id={m.id}>
+    {#each lista as m (chat.chaves[m.id] ?? m.id)}
+      <!-- só a pergunta que acabou de sair do campo entra com movimento: conversa aberta da lista aparece inteira -->
+      <article class="msg {m.role}" data-id={m.id} use:chegada={m.id} in:fly={{ y: 18, duration: m.id === chat.temporaria?.id ? tempo('t2') : 0 }}>
         {#if m.role === 'user'}
           {#if editando === m.id}
             <div class="edit-box"><textarea bind:value={textoEdicao} use:autoAjuste aria-label="Editar mensagem"></textarea>
@@ -107,8 +132,10 @@
             {@render anexos(m.attachments as Anexo[], m.content)}
             {#if m.content}<div class="bubble">{m.content}</div>{/if}
             <div class="msg-actions">
-              <button title="Copiar" onclick={(e) => copiarTexto(m.content, e.currentTarget)}>{@html icone.copiar}</button>
-              <button title="Editar" onclick={() => { if (!chat.transmitindo) { textoEdicao = m.content; editando = m.id; } }}>{@html icone.editar}</button>
+              {#if m.id !== chat.temporaria?.id}
+                <button title="Copiar" onclick={(e) => copiarTexto(m.content, e.currentTarget)}>{@html icone.copiar}</button>
+                <button title="Editar" onclick={() => { if (!chat.transmitindo) { textoEdicao = m.content; editando = m.id; } }}>{@html icone.editar}</button>
+              {/if}
             </div>
           {/if}
         {:else}
@@ -126,25 +153,19 @@
         {/if}
       </article>
     {/each}
-    {#if chat.temporaria}
-      <article class="msg user" data-id="temp">{@render anexos(chat.temporaria.attachments)}{#if chat.temporaria.content}<div class="bubble">{chat.temporaria.content}</div>{/if}</article>
-    {/if}
     {#if !chat.transmitindo && !chat.resposta && !chat.temporaria && chat.mensagens.at(-1)?.role === 'user'}
       <article class="msg assistant"><div class="msg-error"><span>Esta pergunta ficou sem resposta.</span><button type="button" onclick={tentarDeNovo}>Tentar de novo</button></div></article>
     {/if}
     {#if chat.resposta}
-      <article class="msg assistant">
+      <article class="msg assistant" in:fly={{ y: 8, duration: tempo('t2') }}>
         {#if chat.resposta.erro}
           <div class="msg-error"><span>{chat.resposta.erro}</span><button type="button" onclick={tentarDeNovo}>Tentar de novo</button></div>
         {:else}
           {@render quemAjudou(chat.resposta.skills, chat.resposta.agente, chat.resposta.sugestao)}
-          <div class="md" bind:this={respostaMd}>
-            {#if htmlResposta}{@html htmlResposta}
-            {:else if chat.resposta.status}<div class="status-line"><div class="thinking"><i></i><i></i><i></i></div><span>{chat.resposta.status}</span></div>
-            {:else}<div class="thinking"><i></i><i></i><i></i></div>{/if}
-          </div>
+          {#if !htmlResposta}{@render trabalhando(chat.resposta.status || 'Pensando')}{/if}
+          <div class="md" bind:this={respostaMd}></div>
           <!-- depois do texto: o que o Gyde ainda está fazendo (ex.: conferindo o código), para a pessoa saber que não terminou -->
-          {#if htmlResposta && chat.resposta.status}<div class="status-line depois" role="status"><div class="thinking"><i></i><i></i><i></i></div><span>{chat.resposta.status}</span></div>{/if}
+          {#if htmlResposta && chat.resposta.status}<div class="depois" role="status" in:fade={{ duration: tempo('t2') }}>{@render trabalhando(chat.resposta.status)}</div>{/if}
         {/if}
       </article>
     {/if}

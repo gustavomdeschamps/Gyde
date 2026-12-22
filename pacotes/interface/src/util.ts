@@ -1,6 +1,6 @@
 // Utilidades de tela compartilhadas: aviso rápido (toast) e copiar texto.
 import { icone as svgIcone } from './icones.ts';
-const ICONE_OK = svgIcone('check');
+const ICONE_OK = svgIcone('check', undefined, 'surge');
 
 let tempoToast: ReturnType<typeof setTimeout> | undefined;
 export function toast(texto: string) {

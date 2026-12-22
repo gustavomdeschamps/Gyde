@@ -41,7 +41,9 @@ export const chat = $state({
   pendentes: [] as Pendente[],
   texto: '',
   transmitindo: false,
-  temporaria: null as { content: string; attachments: Anexo[] } | null, // pergunta enviada, ainda não confirmada
+  temporaria: null as { id: string; content: string; attachments: Anexo[] } | null, // pergunta enviada, ainda não confirmada
+  chaves: {} as Record<string, string>, // pergunta confirmada -> id provisório dela: na tela continua sendo o mesmo elemento
+  chegou: '', // resposta que acabou de ficar pronta: a tela mostra isso uma vez (Mensagens.svelte)
   resposta: null as null | { texto: string; status: string; skills: SkillAtiva[]; agente: AgenteAtivo | null; sugestao: SugestaoSkill | null; erro: string | null; envio: Envio | null },
   marcas: [{ id: MODELO_PADRAO, label: 'Gyde 1', hint: '' }] as Opcao[],
   modelos: [] as Opcao[],
@@ -77,6 +79,7 @@ export async function carregarConversas() {
 // cada abertura ganha um número; uma resposta que chega depois de outra abertura (ou de "Nova conversa") é ignorada,
 // senão a conversa antiga voltaria para a tela por cima da nova
 let ultimaAbertura = 0;
+let provisorias = 0;
 export async function abrirConversa(id: string, { manterRolagem = false } = {}) {
   const esta = ++ultimaAbertura;
   try {
@@ -243,7 +246,7 @@ export async function enviar({ mode = 'new', messageId, content, attachments }: 
   const abertura = ultimaAbertura; // reabrir a mesma conversa também recarrega as mensagens
   const atual = () => chat.convId === minhaConversa;
   chat.transmitindo = true;
-  chat.temporaria = mode === 'new' || mode === 'edit' ? { content: content ?? '', attachments: attachments ?? [] } : null;
+  chat.temporaria = mode === 'new' || mode === 'edit' ? { id: `provisoria-${++provisorias}`, content: content ?? '', attachments: attachments ?? [] } : null;
   chat.resposta = { texto: '', status: '', skills: [], agente: null, sugestao: null, erro: null, envio };
   chat.rolar++;
   const resposta = chat.resposta; // continua recebendo o texto mesmo com outra conversa na tela
@@ -269,7 +272,7 @@ export async function enviar({ mode = 'new', messageId, content, attachments }: 
         if (ev.type === 'user') {
           aceita = true;
           const m = C.Mensagem.parse(ev.message);
-          if (atual() && !chat.mensagens.some((x) => x.id === m.id)) chat.mensagens.push(m);
+          if (atual() && !chat.mensagens.some((x) => x.id === m.id)) { if (chat.temporaria) chat.chaves[m.id] = chat.temporaria.id; chat.mensagens.push(m); }
           if (atual()) chat.temporaria = null;
         }
         else if (ev.type === 'skills') resposta.skills = ev.skills as SkillAtiva[];
@@ -298,7 +301,7 @@ export async function enviar({ mode = 'new', messageId, content, attachments }: 
           if (resposta.skills.length) chat.metaSkills[m.id] = resposta.skills;
           if (resposta.agente) chat.metaAgente[m.id] = resposta.agente;
           if (resposta.sugestao) chat.metaSugestao[m.id] = resposta.sugestao;
-          if (atual()) { if (!chat.mensagens.some((x) => x.id === m.id)) chat.mensagens.push(m); chat.resposta = null; }
+          if (atual()) { if (!chat.mensagens.some((x) => x.id === m.id)) { chat.chegou = ev.stopped ? '' : m.id; chat.mensagens.push(m); } chat.resposta = null; }
           terminou(); // a conexão segue aberta só para o título: o campo já pode ser usado
         } else if (ev.type === 'title') {
           if (atual()) { chat.titulo = String(ev.title); document.title = `${ev.title} · Gyde`; }

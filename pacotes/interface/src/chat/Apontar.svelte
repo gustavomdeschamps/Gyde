@@ -1,6 +1,6 @@
 <script lang="ts">
   // "Mostrar o erro": o print com a região do problema destacada (estimada por um modelo com visão) e a explicação.
-  import { icone as svgIcone } from '../icones.ts';
+  import { icone as svgIcone, PENSANDO } from '../icones.ts';
   import { onMount } from 'svelte';
   import * as C from '$contratos';
   import type { TApontamento } from '$contratos';
@@ -30,7 +30,7 @@
   {#if erro}
     <p class="msg-error">{erro}</p><button type="button" class="btn small primary" onclick={analisar}>Tentar de novo</button>
   {:else if !r}
-    <div class="loading-line"><div class="thinking"><i></i><i></i><i></i></div>Procurando o erro no print…</div>
+    <div class="loading-line">{@html PENSANDO}Procurando o erro no print…</div>
   {:else}
     <p class="apontar-texto">{r.explicacao}</p>
     <p class="apontar-nota">{r.achou ? 'A posição do destaque é uma estimativa do modelo e pode não ser exata.' : 'Nenhum erro visível foi encontrado.'} Analisado por {r.modelo}.</p>

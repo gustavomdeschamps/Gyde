@@ -1,6 +1,8 @@
 <script lang="ts">
   // Um turno da Forja: o pedido do usuário, a atividade (abre e fecha) e a resposta com o resumo das mudanças.
-  import { icone as svgIcone } from '../icones.ts';
+  import { icone as svgIcone, PENSANDO } from '../icones.ts';
+  import { fly } from 'svelte/transition';
+  import { tempo } from '../movimento.ts';
   import { ic, verbo, verboFeito } from './icones.ts';
   import { duracao, relogio, type Turno, type EtapaAcao } from './estado.ts';
   import { contarLinhas, mudancasDoArquivo } from './diferencas.ts';
@@ -29,7 +31,8 @@
   const rotulo = $derived(!turno.fim ? 'Trabalhando' : turno.fim.estado === 'ok' ? 'Trabalhou' : turno.fim.estado === 'parado' ? 'Parado' : 'Não terminou');
 </script>
 
-<div class="msg user">
+<!-- só o turno que está começando entra com movimento; o histórico aparece inteiro -->
+<div class="msg user" in:fly={{ y: 18, duration: turno.fim ? 0 : tempo('t2') }}>
   {#if turno.anexos.length}
     <div class="forja-anexos-msg">
       {#each turno.anexos as a (a.id)}
@@ -44,7 +47,7 @@
   {#if turno.texto}<div class="bubble">{turno.texto}</div>{/if}
 </div>
 
-<div class="msg assistant forja-turno" class:trabalhando={!turno.fim} class:fechado={!aberto} class:sem-atividade={turno.fim && !turno.fim.acoes}>
+<div class="msg assistant forja-turno" in:fly={{ y: 8, duration: turno.fim ? 0 : tempo('t2') }} class:trabalhando={!turno.fim} class:fechado={!aberto} class:sem-atividade={turno.fim && !turno.fim.acoes}>
   <button type="button" class="forja-cab" aria-expanded={aberto} onclick={() => (abertoManual = !aberto)}>
     <span class="forja-marca">{@html ic.forja}</span>
     <span class="forja-status">
@@ -64,7 +67,7 @@
   <div class="forja-atividade"><div class="forja-passos">
     {#each turno.etapas as e, i (i)}
       {#if e.tipo === 'acao'}
-        <div class="ag-passo" class:rodando={e.estado === 'rodando'} class:ok={e.estado === 'ok'} class:falhou={e.estado === 'falhou'} data-nome={e.nome}>
+        <div class="ag-passo" in:fly={{ y: 8, duration: tempo('t2') }} class:rodando={e.estado === 'rodando'} class:ok={e.estado === 'ok'} class:falhou={e.estado === 'falhou'} data-nome={e.nome}>
           <div class="ag-cab">
             <span class="ag-ic">{@html icone(e.nome)}</span>
             <span class="ag-tit"><b>{(e.estado === 'ok' ? verboFeito : verbo)[e.nome] || e.nome}</b> <code>{alvo(e)}</code></span>
@@ -103,7 +106,7 @@
         </div>
       {/if}
     {/each}
-    {#if turno.pensando}<div class="ag-pensando"><i></i><i></i><i></i> pensando</div>{/if}
+    {#if turno.pensando}<div class="ag-pensando">{@html PENSANDO}pensando</div>{/if}
   </div></div>
 
   <div class="forja-resposta md">

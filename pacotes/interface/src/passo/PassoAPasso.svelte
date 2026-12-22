@@ -1,7 +1,7 @@
 <script lang="ts">
   // Passo a passo visual: a linha que vai rodar, a memória desenhada (pilha de chamadas, objetos e setas) ou em tabela,
   // e a saída.
-  import { icone as svgIcone } from '../icones.ts';
+  import { icone as svgIcone, PENSANDO } from '../icones.ts';
   import { onMount, tick } from 'svelte';
   import hljs from '@highlightjs/cdn-assets/es/highlight.min.js';
   import { execute } from '../runner.ts';
@@ -75,7 +75,7 @@
     {#if erro}
       <p class="msg-error">{erro}</p>
     {:else if !atual}
-      <div class="loading-line"><div class="thinking"><i></i><i></i><i></i></div>{carregando}</div>
+      <div class="loading-line">{@html PENSANDO}{carregando}</div>
     {:else}
       <div class="trace-grid">
         <div class="trace-code" aria-label="Código" bind:this={caixaCodigo}>
