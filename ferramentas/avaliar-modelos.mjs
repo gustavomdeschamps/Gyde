@@ -1,6 +1,7 @@
 // Avaliação dos modelos nas tarefas do Gyde, com chamadas reais e correção automática, pelo MESMO caminho do app: as
 // instruções, o filtro do texto, o streaming e os prazos são os do orquestrador. Assim a nota vale para o uso de verdade.
-// Quem não responde (limite, erro ou demora) é contado à parte: não é erro do modelo, é indisponibilidade naquela hora.
+// Quem não responde (erro ou demora) é contado à parte: não é erro do modelo, é indisponibilidade naquela hora. No limite de
+// pedidos por minuto o modelo descansa e tenta de novo: quem acabou com a cota foi a medição.
 // Amostra pequena: serve para comparar, não para ranking geral.
 //   node ferramentas/avaliar-modelos.mjs [--provedor nvidia] [--modelos a,b] [--tarefas id,categoria] [--repeticoes 2]
 //        [--por-minuto 30] [--juntos 6] [--env caminho/.env] [--saida arquivo.json]
@@ -43,6 +44,7 @@ const JUNTOS = Math.min(Number(arg('juntos', '6')), MAX_SIMULTANEAS); // ao mesm
 const SAIDA = arg('saida', null);
 const PRAZO_TOTAL = 150_000;
 const DESISTE = 4; // sem responder tantas vezes seguidas, o resto da rodada conta como sem resposta
+const DESCANSO = 60_000; // no limite por minuto; depois de tantos descansos seguidos (DESISTE), a cota do dia acabou e o resto fica sem medir
 
 const erros = new Map(); // modelo → motivo da última recusa (limite, tamanho, indisponivel...), contado por quem fez a chamada
 const desempenho = { observar: (o) => erros.set(o.modelo, o.tipo ?? null), decisao: () => {} };
@@ -83,12 +85,22 @@ function anotar({ modelo, t }, r) {
 let proxima = 0;
 const minhaVez = () => { const agora = Date.now(), quando = Math.max(agora, proxima); proxima = quando + 60_000 / POR_MINUTO; return espera(quando - agora); };
 const pedidos = [];
-for (let n = 0; n < REPETICOES; n++) for (const t of LISTA) for (const modelo of MODELOS) pedidos.push({ modelo, t, adiado: false });
-const ocupados = new Set(), mudas = new Map();
+for (let n = 0; n < REPETICOES; n++) for (const t of LISTA) for (const modelo of MODELOS) pedidos.push({ modelo, t });
+const ocupados = new Set(), mudas = new Map(), limites = new Map(), volta = new Map();
+
+function semCota(p) {
+  const vezes = (limites.get(p.modelo) ?? 0) + 1;
+  limites.set(p.modelo, vezes);
+  volta.set(p.modelo, Date.now() + DESCANSO);
+  if (vezes <= DESISTE) return void pedidos.unshift(p);
+  const fora = pedidos.filter((x) => x.modelo === p.modelo).length + 1;
+  pedidos.splice(0, pedidos.length, ...pedidos.filter((x) => x.modelo !== p.modelo));
+  console.log(`COTA  ${p.modelo.padEnd(38)} acabou a cota: ${fora} tarefas ficaram sem medir`);
+}
 
 async function trabalhar() {
   while (pedidos.length) {
-    const i = pedidos.findIndex((p) => !ocupados.has(p.modelo));
+    const i = pedidos.findIndex((p) => !ocupados.has(p.modelo) && (volta.get(p.modelo) ?? 0) <= Date.now());
     if (i < 0) { await espera(200); continue; }
     const [p] = pedidos.splice(i, 1);
     if ((mudas.get(p.modelo) ?? 0) >= DESISTE) { anotar(p, { erro: `pulado: ${DESISTE} vezes seguidas sem responder`, ms: 0 }); continue; }
@@ -98,9 +110,10 @@ async function trabalhar() {
     erros.delete(id);
     const r = await responder(id, p.t).catch((e) => ({ erro: limparErro(e.message).slice(0, 160), tipo: erros.get(id), ms: Date.now() - inicio }));
     ocupados.delete(p.modelo);
+    if (r.erro && r.tipo === 'limite') { semCota(p); continue; }
+    limites.delete(p.modelo);
     mudas.set(p.modelo, r.erro ? (mudas.get(p.modelo) ?? 0) + 1 : 0);
-    if (r.erro && r.tipo === 'limite' && !p.adiado) pedidos.push({ ...p, adiado: true }); // a cota do minuto volta: tenta mais uma vez, no fim
-    else anotar(p, r);
+    anotar(p, r);
   }
 }
 await Promise.all(Array.from({ length: Math.min(JUNTOS, MODELOS.length) }, trabalhar));

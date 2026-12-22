@@ -68,7 +68,8 @@ export async function completar(router: Router, { cadeia, messages, max_tokens =
       const raciocinio = j.choices?.[0]?.message?.reasoning ?? j.choices?.[0]?.message?.reasoning_content;
       if (!texto.trim() && typeof raciocinio === 'string') {
         const ultimo = valida ? extrairJson(raciocinio) : null;
-        texto = ultimo ? JSON.stringify(ultimo) : j.choices?.[0]?.finish_reason === 'stop' ? codigoNoRaciocinio(raciocinio) : '';
+        if (ultimo) texto = JSON.stringify(ultimo);
+        else if (!valida && j.choices?.[0]?.finish_reason === 'stop') texto = codigoNoRaciocinio(raciocinio);
       }
       if (!texto.trim()) throw new Error(`${model} respondeu vazio`);
       if (valida && !valida(texto)) throw new Error(`${model} respondeu num formato inválido`);

@@ -89,7 +89,7 @@ export function setupAgente(app: Express, { router, catalogo, asyncRoute }: { ro
     try {
       await catalogo.atualizar();
       const { texto } = await completar(router, {
-        cadeia: catalogo.fixa(CADEIAS.agente ?? ['auto'], catalogo.cadeia(['instrucoes', 'agente'])), temperature: 0.2,
+        cadeia: catalogo.cadeia(['agente', 'instrucoes'], { tamanho: user.length, reserva: CADEIAS.agente ?? [] }), temperature: 0.2, tempoLimite: 60_000,
         messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: user }],
         valida: (t) => Boolean(parseAction(t)),
       });

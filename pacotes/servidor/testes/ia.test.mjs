@@ -49,7 +49,7 @@ function provedorFalso(comportamento) {
       if (r.travar) return; // nunca termina
       if (r.raciocinio && corpo.stream) res.write(`data: ${JSON.stringify({ choices: [{ delta: { reasoning_content: r.raciocinio } }] })}\n\n`);
       if (r.pensar) { res.write(`data: ${JSON.stringify({ choices: [{ delta: { reasoning_content: 'pensando' } }] })}\n\n`); await new Promise((ok) => setTimeout(ok, r.pensar)); }
-      if (!corpo.stream) return res.end(JSON.stringify({ usage: { total_tokens: 5 }, choices: [{ message: { content: r.texto, ...(r.raciocinio ? { [r.campo ?? 'reasoning']: r.raciocinio } : {}) } }] }));
+      if (!corpo.stream) return res.end(JSON.stringify({ usage: { total_tokens: 5 }, choices: [{ finish_reason: r.fim ?? 'stop', message: { content: r.texto, ...(r.raciocinio ? { [r.campo ?? 'reasoning']: r.raciocinio } : {}) } }] }));
       for (const p of r.pedacos ?? [r.texto]) res.write(`data: ${JSON.stringify({ choices: [{ delta: { content: p } }] })}\n\n`);
       if (r.quebrar) return setTimeout(() => res.destroy(), 30);
       if (r.fim) res.write(`data: ${JSON.stringify({ choices: [{ delta: {}, finish_reason: r.fim }] })}\n\n`);
@@ -306,6 +306,11 @@ test('resposta que ficou no campo do raciocínio (NVIDIA): o código do fim é a
   const r = await completar(ctx.provedores.router, { cadeia: ['bom'], messages: [], valida: (t) => Array.isArray(extrairJson(t)?.acoes) });
   assert.equal(extrairJson(r.texto).acoes[0].args.caminho, 'a.js');
   ctx.srv.close();
+  // código solto no raciocínio nunca encerra uma tarefa da Forja: quem confere o formato só aceita o JSON
+  const solto = await montar(() => ({ texto: null, campo: 'reasoning_content', raciocinio: pensou, fim: 'stop' }));
+  await assert.rejects(completar(solto.provedores.router, { cadeia: ['bom'], messages: [], valida: () => true }), /vazio/);
+  assert.equal((await completar(solto.provedores.router, { cadeia: ['bom'], messages: [] })).texto, codigo, 'sem formato pedido, o código é a resposta');
+  solto.srv.close();
 });
 
 test('pedidos internos deixam espaço para o modelo que raciocina antes de responder', async () => {
