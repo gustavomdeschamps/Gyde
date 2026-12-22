@@ -197,7 +197,7 @@ async function iniciar() {
   conferirRascunho();
 }
 
-// o vídeo de abertura toca só na primeira vez; a tela real é montada por trás dele, perto do fim
+// a abertura toca só na primeira vez; a tela real é montada por trás dela, antes de a cena começar
 aplicarTema();
 (async () => {
   let comecou = false;

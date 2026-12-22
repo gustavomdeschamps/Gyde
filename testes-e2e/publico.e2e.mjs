@@ -19,7 +19,7 @@ const { avaliar, esperar } = nav;
 const preencher = (sel, valor) => avaliar(`(()=>{ const el = document.querySelector(${JSON.stringify(sel)}); el.value = ${JSON.stringify(valor)}; el.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`);
 try {
   await nav.ir(`${servidor.base}/`, 800);
-  await avaliar(`(localStorage.setItem('gyde-intro-vista', '1'), 1)`);
+  await avaliar(`(localStorage.setItem('gyde-abertura', '1'), 1)`);
   await nav.ir(`${servidor.base}/?r=1`, 1500);
 
   // cadastro com confirmação por e-mail

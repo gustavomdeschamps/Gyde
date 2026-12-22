@@ -17,7 +17,7 @@ const OUTRA = { name: 'Outra Pessoa', email: `outra-${sufixo}@t.test`, password:
 const CMD = `/t${sufixo.slice(-6)}`;
 
 const H = `{'x-gyde':'1','Content-Type':'application/json'}`;
-const entrarComo = (u) => ev(`(async()=>{ localStorage.setItem('gyde-intro-vista','1'); await fetch('/api/auth/logout',{method:'POST',headers:${H}});
+const entrarComo = (u) => ev(`(async()=>{ localStorage.setItem('gyde-abertura','1'); await fetch('/api/auth/logout',{method:'POST',headers:${H}});
   await fetch('/api/auth/register',{method:'POST',headers:${H},body:${JSON.stringify(JSON.stringify(u))}});
   await fetch('/api/auth/login',{method:'POST',headers:${H},body:${JSON.stringify(JSON.stringify({ email: u.email, password: u.password }))}});
   await fetch('/api/profile/skip',{method:'POST',headers:${H},body:'{}'}); return 1; })()`);

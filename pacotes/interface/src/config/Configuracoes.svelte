@@ -1,6 +1,6 @@
 <script lang="ts">
   // Configurações do Gyde: cada controle salva na hora. Preferências da conta vão para o servidor (contrato
-  // Preferencias); tema e vídeo de abertura são deste navegador.
+  // Preferencias); tema e abertura são deste navegador.
   import { icone as svgIcone } from '../icones.ts';
   import { untrack } from 'svelte';
   import * as C from '$contratos';
@@ -159,7 +159,7 @@
             <button type="button" class="btn ghost" id="redoQuiz" onclick={() => { fechar(); refazerQuiz(); }}>Refazer o questionário</button>
           </div>
           <div class="config-linha">
-            <div><b>Vídeo de abertura</b><small>Aparece só na primeira vez em cada navegador.</small></div>
+            <div><b>Abertura</b><small>A animação do Gyde aparece só na primeira vez em cada navegador.</small></div>
             <button type="button" class="btn ghost" id="replayIntro" onclick={() => { fechar(); verAbertura(); }}>Ver de novo</button>
           </div>
           <div class="config-linha">

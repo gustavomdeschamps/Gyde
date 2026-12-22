@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="/src/skills.css">
   <link rel="stylesheet" href="/src/recursos.css">
   <link rel="stylesheet" href="/src/agente.css">
+  <link rel="stylesheet" href="/src/abertura.css">
   <link rel="stylesheet" id="hljs-theme" href="/vendor/hljs/styles/github.min.css">
   <script>
     try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
@@ -97,12 +98,10 @@
     </main>
   </div>
 
-
   <div class="intro" id="intro" hidden>
-    <video id="introVideo" data-src="/intro.mp4?v=9" playsinline preload="none"></video>
-    <p class="intro-legenda" id="introLegenda" aria-live="polite"></p>
-    <p class="intro-som" id="introSom" hidden>Clique em qualquer lugar para ouvir</p>
-    <button type="button" class="intro-som-btn" id="introSomBtn" aria-label="Som do vídeo" aria-pressed="true"><svg class="icone onda" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg><svg class="icone mudo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z"/><path d="m16.5 14.5 5-5"/><path d="m16.5 9.5 5 5"/></svg></button>
+    <canvas id="introCena" aria-hidden="true"></canvas>
+    <div class="intro-marca" id="introMarca" aria-hidden="true"><b><i>G</i><i>y</i><i>d</i><i>e</i></b><span>Seu guia para qualquer assunto</span></div>
+    <button type="button" class="intro-pular" aria-label="Pular a abertura">Pular</button>
   </div>
   <div class="gate" id="gate" hidden></div>
   <div class="toast" id="toast" role="status" hidden></div>

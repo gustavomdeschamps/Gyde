@@ -4,6 +4,12 @@ As extensões seguem a versão do app desde a 2.1.0. Histórico da extensão do 
 [pacotes/extensao-vscode/CHANGELOG.md](pacotes/extensao-vscode/CHANGELOG.md).
 
 ## 2.13.0 (em preparo)
+
+### Abertura nova
+- Curta e só do Gyde: uma luz percorre a trilha do logo e termina na tela de entrada, em poucos segundos. Um clique ou uma
+  tecla pula, e dá para rever em Configurações > Geral. O vídeo antigo, de 72 segundos e 13 MB, saiu.
+
+### Respostas
 - Quando mais de um modelo participa de uma resposta, o Gyde mostra o nome deles, e não só "um 2º modelo".
 
 ### Correções

@@ -123,10 +123,10 @@ export async function abrirNavegador({ largura = 1280, altura = 860, movel = fal
     erros, dialogos, enviar, avaliar,
     async ir(url, pausa = 2000) { await enviar('Page.navigate', { url }); await espera(pausa); },
     async esperar(condicao, ms = 10_000) { const t = Date.now(); while (Date.now() - t < ms) { try { if (await avaliar(condicao)) return true; } catch { /* página trocando */ } await espera(200); } return false; },
-    // entra com uma conta e pula o vídeo de abertura
+    // entra com uma conta e pula a abertura
     async entrar(base, { email, senha }) {
       await this.ir(`${base}/`, 800);
-      await avaliar(`(async()=>{ localStorage.setItem('gyde-intro-vista','1'); await fetch('/api/auth/login',{method:'POST',headers:{'x-gyde':'1','Content-Type':'application/json'},body:${JSON.stringify(JSON.stringify({ email, password: senha }))}}); return 1; })()`);
+      await avaliar(`(async()=>{ localStorage.setItem('gyde-abertura','1'); await fetch('/api/auth/login',{method:'POST',headers:{'x-gyde':'1','Content-Type':'application/json'},body:${JSON.stringify(JSON.stringify({ email, password: senha }))}}); return 1; })()`);
     },
     async fechar() {
       ws.close();

@@ -107,7 +107,7 @@ try {
   let app = await abrir();
   ok('o Gyde instalado abre a interface na própria janela', !app.falhou, app.base);
   const H = `{'x-gyde':'1','Content-Type':'application/json'}`;
-  await app.avaliar(`(async()=>{ localStorage.setItem('gyde-intro-vista','1');
+  await app.avaliar(`(async()=>{ localStorage.setItem('gyde-abertura','1');
     await fetch('/api/auth/register',{method:'POST',headers:${H},body:JSON.stringify({name:'Instalada',email:'inst@t.test',password:'teste2026x'})});
     await fetch('/api/profile/skip',{method:'POST',headers:${H},body:'{}'});
     const c = await (await fetch('/api/conversations',{method:'POST',headers:${H},body:'{}'})).json();
@@ -133,7 +133,7 @@ try {
   // ---------- 3. porta 3210 ocupada e reabertura ----------
   app = await abrir({ ocuparPorta: true });
   ok('com a porta 3210 ocupada, abre noutra porta', !app.falhou && !app.base.endsWith(':3210'), app.base);
-  await app.avaliar(`(localStorage.setItem('gyde-intro-vista','1'), location.reload(), 1)`); await espera(2500);
+  await app.avaliar(`(localStorage.setItem('gyde-abertura','1'), location.reload(), 1)`); await espera(2500);
   ok('depois de fechar e abrir, a conversa e a conta continuam', await app.esperar(`[...document.querySelectorAll('#convList .conv a')].some((a) => a.textContent === 'Conversa do teste de instalação')`, 20000));
   await fechar(app);
 
@@ -163,7 +163,7 @@ try {
   ok(`atualiza da ${ANTIGA} para a ${versao} por cima`, instalar(INSTALADOR) && registroDesinstalar().startsWith(`${versao}|`), registroDesinstalar());
   ok('a atualização não apagou os dados da pessoa', existsSync(MARCADOR));
   app = await abrir();
-  await app.avaliar(`(localStorage.setItem('gyde-intro-vista','1'), location.reload(), 1)`); await espera(2500);
+  await app.avaliar(`(localStorage.setItem('gyde-abertura','1'), location.reload(), 1)`); await espera(2500);
   ok('versão nova abre com as conversas de antes', !app.falhou && await app.esperar(`[...document.querySelectorAll('#convList .conv a')].some((a) => a.textContent === 'Conversa do teste de instalação')`, 20000));
   const versaoNaTela = await app.avaliar(`fetch('/api/diagnostico').then((r) => r.json()).then((d) => d.gyde)`);
   ok(`o servidor que responde é o da ${versao}`, versaoNaTela === versao, versaoNaTela);

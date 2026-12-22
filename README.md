@@ -197,7 +197,7 @@ foram medidos por resultado, não melhoraram e saíram ([docs/avaliacao](docs/av
 
 ### Configurações
 No menu lateral, **Configurações** reúne tudo em seções: **Geral** (tema automático, claro ou escuro; página inicial;
-refazer o questionário; vídeo de abertura; restaurar padrões; **Diagnóstico**, que confere banco, pasta de dados,
+refazer o questionário; rever a abertura; restaurar padrões; **Diagnóstico**, que confere banco, pasta de dados,
 espaço livre, se a IA responde de verdade, Python e git e diz o que fazer; copiar um relatório de erro), **Conectar IA** (as chaves
 grátis), **IA e modelos** (geração de imagens, modo online, offline ou automático, como o Gyde deve responder, memória),
 **Uso e limites**, **Privacidade e dados** (o que fica no PC, o que vai para a IA, cópia de segurança para baixar e
@@ -214,7 +214,8 @@ pergunta), marcados conforme acontecem de verdade.
 - **Revisar projeto inteiro:** anexe uma pasta ou um `.zip` e peça a revisão.
 - **Imagens e voz:** gera imagens (Cloudflare, ligado em Configurações > IA) e lê as respostas em voz alta com a voz do Windows.
 - **App de desktop:** janela própria (Electron), uma instância só, seletor de pasta nativo, registro de diagnóstico e atualização pelo GitHub. Tema claro e escuro.
-- **Vídeo de abertura** em 3D, com narração e legendas.
+- **Abertura** de poucos segundos, desenhada na hora: uma luz percorre a trilha do logo e termina na tela de entrada.
+  Aparece só na primeira vez, dá para pular e respeita a opção de movimento reduzido do sistema.
 
 ## Extensões
 

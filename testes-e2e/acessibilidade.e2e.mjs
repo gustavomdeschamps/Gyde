@@ -81,7 +81,7 @@ for (const tema of ['light', 'dark']) {
   const nav = await abrirNavegador();
   try {
     await nav.ir(`${servidor.base}/`, 800);
-    await nav.avaliar(`(localStorage.setItem('gyde-intro-vista', '1'), 1)`);
+    await nav.avaliar(`(localStorage.setItem('gyde-abertura', '1'), 1)`);
     await nav.ir(`${servidor.base}/?r=1`, 1500);
     await auditar(nav, 'entrar');
   } finally { await nav.fechar(); }
