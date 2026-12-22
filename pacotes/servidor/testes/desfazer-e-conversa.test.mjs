@@ -117,3 +117,13 @@ test('a pessoa salvou o arquivo enquanto um comando rodava: o Desfazer não apag
   assert.match(r.error, /alterado depois da Forja/);
   assert.match(readFileSync(arq, 'utf8'), /TRABALHO DA PESSOA/);
 });
+
+test('"Apagar todas as conversas da Forja" apaga também as que não cabem na lista da tela (50)', async () => {
+  const pasta = pastaNova();
+  for (let i = 0; i < 53; i++) assert.equal((await pedir('POST', '/api/codigo/sessoes', { pasta })).status, 201);
+  const antes = (await (await pedir('GET', '/api/codigo/sessoes')).json()).sessoes.length;
+  assert.equal(antes, 50);
+  const { apagadas } = await (await pedir('DELETE', '/api/codigo/sessoes')).json();
+  assert.ok(apagadas >= 53, `apagou ${apagadas}`);
+  assert.deepEqual((await (await pedir('GET', '/api/codigo/sessoes')).json()).sessoes, []);
+});
