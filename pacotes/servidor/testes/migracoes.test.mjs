@@ -2,11 +2,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { migrar, versaoDoBanco, copiarBanco, abrirBanco } from '../banco.ts';
 import { MIGRACOES } from '../migracoes.ts';
+import { apagarSeguro } from '../../../ferramentas/limpeza-segura.mjs';
 
 const tabelas = (db) => db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all().map((r) => r.name);
 const colunas = (db, t) => db.prepare(`SELECT name FROM pragma_table_info('${t}')`).all().map((r) => r.name);
@@ -139,13 +140,14 @@ test('lista de migrações fora de ordem é recusada', () => {
 
 test('arquivo de verdade: abrir migra, cópia é um banco válido e só as 5 últimas ficam', () => {
   const pasta = mkdtempSync(path.join(tmpdir(), 'gyde-mig-'));
+  let db;
   try {
     const arquivo = path.join(pasta, 'chat.db');
     const velho = new DatabaseSync(arquivo);
     velho.exec("CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL); INSERT INTO settings VALUES ('a', 'b');");
     velho.close();
     const copias = path.join(pasta, 'copias');
-    const db = abrirBanco(arquivo, { pastaCopias: copias, log: { log() {} } });
+    db = abrirBanco(arquivo, { pastaCopias: copias, log: { log() {} } });
     assert.equal(versaoDoBanco(db), MIGRACOES.length);
     const [copia] = readdirSync(copias);
     const antes = new DatabaseSync(path.join(copias, copia), { readOnly: true });
@@ -154,6 +156,8 @@ test('arquivo de verdade: abrir migra, cópia é um banco válido e só as 5 úl
     antes.close();
     for (let i = 0; i < 7; i++) copiarBanco(db, copias, i);
     assert.equal(readdirSync(copias).length, 5);
-    db.close();
-  } finally { rmSync(pasta, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }); }
+    // as que ficam são as mais novas, também quando o número do esquema passa de um para dois algarismos
+    const feitas = [7, 8, 9, 10, 11, 12].map((v) => path.basename(copiarBanco(db, copias, v)));
+    assert.deepEqual(readdirSync(copias).sort(), feitas.slice(-5).sort());
+  } finally { db?.close(); apagarSeguro(pasta); }
 });

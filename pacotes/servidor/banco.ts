@@ -52,10 +52,16 @@ export function copiarBanco(db: Db, pasta: string, versaoAtual: number) {
   let arquivo = path.join(pasta, `chat-esquema${versaoAtual}-${carimbo}.db`);
   for (let n = 2; existsSync(arquivo); n++) arquivo = path.join(pasta, `chat-esquema${versaoAtual}-${carimbo}-${n}.db`);
   db.prepare('VACUUM INTO ?').run(arquivo);
-  // guarda só as mais recentes
-  const copias = readdirSync(pasta).filter((f) => /^chat-esquema\d+-.*\.db$/.test(f)).sort();
-  for (const velha of copias.slice(0, Math.max(0, copias.length - COPIAS_GUARDADAS))) rmSync(path.join(pasta, velha), { force: true });
+  podarCopias(pasta, /^chat-esquema\d+-(.*)\.db$/);
   return arquivo;
+}
+
+// Deixa só as mais novas entre as cópias com este nome. A idade vem da data (o grupo do padrão): pelo nome inteiro,
+// "esquema10" ficaria antes de "esquema9" e a cópia recém-feita sairia no lugar da mais velha.
+function podarCopias(pasta: string, nome: RegExp): void {
+  const data = (arquivo: string) => nome.exec(arquivo)?.[1] ?? '';
+  const copias = readdirSync(pasta).filter((f) => nome.test(f)).sort((a, b) => (data(a) < data(b) ? -1 : 1));
+  for (const velha of copias.slice(0, -COPIAS_GUARDADAS)) rmSync(path.join(pasta, velha), { force: true });
 }
 
 export function abrirBanco(arquivo: string, { pastaCopias, log = console }: { pastaCopias: string; log?: Pick<Console, 'log'> }) {
