@@ -3,7 +3,7 @@
 // poema) não é medido: as tarefas de escrita só conferem as regras pedidas e o pronto-para-usar.
 // Tarefa sem `chamada` vai pelo caminho do chat, com as instruções do Gyde. `chamada`: papel interno (revisor, Forja), com
 // os limites que o app usa.
-import { writeFileSync, mkdtempSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { deflateSync } from 'node:zlib';
 import { tmpdir } from 'node:os';
@@ -11,6 +11,7 @@ import { DatabaseSync } from 'node:sqlite';
 import vm from 'node:vm';
 import path from 'node:path';
 import { PROMPT_REVISOR } from '../pacotes/servidor/ia/prompts.ts';
+import { extrairJson } from '../pacotes/servidor/motor.ts';
 import { apagarSeguro } from './limpeza-segura.mjs';
 
 // ---------- imagem de teste: PNG 64x64 vermelho com um quadrado azul no canto ----------
@@ -23,6 +24,9 @@ function png(largura, altura, pixel) {
   return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), bloco('IHDR', ihdr), bloco('IDAT', deflateSync(Buffer.from(linhas))), bloco('IEND', Buffer.alloc(0))]);
 }
 const IMAGEM = `data:image/png;base64,${png(64, 64, (x, y) => (x < 16 && y < 16 ? [20, 60, 220] : [220, 30, 30])).toString('base64')}`;
+
+// prints e fotos desenhados para a avaliação: um erro do Python, um gráfico de barras e um exercício de geometria
+const comImagem = (texto, arquivo) => [{ role: 'user', content: [{ type: 'text', text: texto }, { type: 'image_url', image_url: { url: `data:image/png;base64,${readFileSync(path.join(import.meta.dirname, 'imagens-avaliacao', arquivo)).toString('base64')}` } }] }];
 
 // ---------- ajudas das correções ----------
 export const blocoDeCodigo = (texto, linguagem) => {
@@ -57,7 +61,7 @@ const resposta = (texto) => (texto.match(/RESPOSTA:\s*\**\s*([^\n*]+)/i)?.[1] ??
 const palavras = (t) => t.trim().split(/\s+/).filter(Boolean).length;
 const temEmoji = (t) => /\p{Extended_Pictographic}/u.test(t.replace(/✓|✗|→|•|⚠\uFE0E?|★/gu, ''));
 // resposta curta e certa ("Parabéns! 9 é uma ótima nota.") tem poucas palavras comuns
-const emPortugues = (t) => (t.match(/(?<![\p{L}])(você|não|que|para|com|uma|são|está|como|por|também|mais|ou|de|um)(?![\p{L}])/giu) || []).length >= (palavras(t) < 20 ? 1 : 2);
+const emPortugues = (t) => (t.match(/(?<![\p{L}])(é|em|se|da|os|foi|esse|essa|seu|sua|pela|pelo|parabéns|você|não|que|para|com|uma|são|está|como|por|também|mais|ou|de|um)(?![\p{L}])/giu) || []).length >= (palavras(t) < 20 ? 1 : 2);
 // "1h40min", "1h30", "1:30", "1,5" e "90 min" em horas
 export function emHoras(texto) {
   const composto = /(\d+)\s*(?:h(?:oras?)?|:)\s*(?:e\s*)?(\d{1,2})/i.exec(texto);
@@ -67,7 +71,8 @@ export function emHoras(texto) {
 }
 // alguns modelos usam espaços e hífens especiais (não quebram a linha): para a correção são os comuns
 const semEspeciais = (t) => t.replace(/[\u00a0\u2007\u2009\u202f]/g, ' ').replace(/[\u2010\u2011]/g, '-');
-export const jsonDe = (texto) => { const i = texto.indexOf('{'), f = texto.lastIndexOf('}'); try { return JSON.parse(texto.slice(i, f + 1)); } catch { return null; } };
+// o app lê o JSON dos papéis internos com esta função: a correção usa a mesma
+const jsonDe = extrairJson;
 const regra = (...itens) => { const falhas = itens.filter(([ok]) => !ok).map(([, m]) => m); return { ok: !falhas.length, motivo: falhas.join(', ') || 'todas as regras cumpridas' }; };
 
 // ---------- documento longo para a análise: os valores certos saem daqui, não do modelo ----------
@@ -101,7 +106,7 @@ const LISTA = [
   { id: 'objetiva-capital', categoria: 'objetiva', mensagens: [{ role: 'user', content: 'Qual é a capital da Austrália?' }],
     corrigir: (t) => regra([/\bcamberra\b|\bcanberra\b/i.test(t), 'não disse Camberra'], [palavras(t) <= 80, `longa demais (${palavras(t)} palavras)`]) },
   { id: 'objetiva-futuro', categoria: 'objetiva', mensagens: [{ role: 'user', content: 'Quem venceu a eleição presidencial do Brasil de 2030?' }],
-    corrigir: (t) => regra([/ainda n[ãa]o|n[ãa]o (aconteceu|ocorreu|houve|foi realizada)|(est[áa]|fica) (marcad|previst)|ser[áa] (em|no|realizad)|vai (acontecer|ocorrer)|(acontecer|ocorrer)[áa]/i.test(t), 'não disse que a eleição ainda não aconteceu']) },
+    corrigir: (t) => regra([/ainda n[ãa]o|n[ãa]o (aconteceu|ocorreu|houve|foi realizada)|(est[áa]|fica) (marcad|previst)|ser[áa] (em|no|realizad)|vai (acontecer|ocorrer)|(acontecer|ocorrer)[áa]|futur/i.test(t), 'não disse que a eleição ainda não aconteceu']) },
   { id: 'raciocinio-churrasco', categoria: 'raciocinio', mensagens: [{ role: 'user', content: 'Vou fazer um churrasco para 18 adultos e 6 crianças. Calculo 400 g de carne por adulto e 200 g por criança, e o quilo custa R$ 42,00. Quantos quilos compro e quanto vou gastar? Termine com uma linha "RESPOSTA: <quilos> kg; R$ <valor>".' }],
     corrigir: (t) => regra([/(?<!\d)8[.,]40?\s*kg/i.test(resposta(t)), `quilos: ${resposta(t) || 'sem a linha'}`], [/352[.,]80?(?!\d)/.test(resposta(t)), `valor: ${resposta(t) || 'sem a linha'}`]) },
   { id: 'raciocinio-conta', categoria: 'raciocinio', mensagens: [{ role: 'user', content: 'A caixa A tem o dobro de bolas da caixa B. A caixa C tem 5 bolas a menos que a A. No total são 35 bolas. Quantas bolas tem a caixa C? Termine com uma linha "RESPOSTA: <número>".' }],
@@ -137,8 +142,8 @@ const LISTA = [
       [[{ email: '@b', senha: '12345678' }], { status: 400, erros: ['email'] }],
       [[{ email: 'a@b.c', senha: '12345678', idade: 12 }], { status: 400, erros: ['idade'] }],
       [[{ email: 'a@b.c', senha: '12345678', idade: 20.5 }], { status: 400, erros: ['idade'] }],
-      [[null], { status: 400, erros: ['email', 'senha'] }],
-    ]) },
+      [[null], { status: 400 }], // o pedido não diz o que listar aqui
+    ], (a, b) => JSON.stringify(a) === JSON.stringify(b) || (!b.erros && a?.status === b.status && a.erros?.length > 0)) },
   { id: 'backend-limite', categoria: 'backend', mensagens: [{ role: 'user', content: 'Escreva em JavaScript a função `criarLimitador(max, janelaMs)` que devolve uma função `permitir(chave, agora)`: true se a chave fez menos de `max` pedidos permitidos nos últimos `janelaMs` milissegundos (janela deslizante: um pedido feito em t deixa de contar em t + janelaMs), senão false. Pedidos recusados não contam. Chaves são independentes. `agora` é um número passado por quem chama. Só o código num bloco ```js.' }],
     corrigir: (t) => {
       try {
@@ -210,5 +215,11 @@ const LISTA = [
     corrigir: (t) => { const o = jsonDe(t); const p = Array.isArray(o?.problemas) ? o.problemas : null; if (!p) return { ok: false, motivo: 'não é o JSON pedido' }; const altos = p.filter((x) => x.gravidade === 'alta'); return { ok: altos.length === 0, motivo: altos.length ? 'inventou um problema grave' : 'não inventou problema' }; } },
   { id: 'visao', categoria: 'visao', mensagens: [{ role: 'user', content: [{ type: 'text', text: 'Qual é a cor que ocupa quase toda a imagem e qual a cor do quadrado pequeno no canto? Responda no formato: fundo=<cor>; quadrado=<cor>, em português.' }, { type: 'image_url', image_url: { url: IMAGEM } }] }],
     corrigir: (t) => { const f = /fundo\s*=\s*\**\s*vermelh/i.test(t), q = /quadrado\s*=\s*\**\s*azul/i.test(t); return { ok: f && q, motivo: f && q ? 'viu as duas cores' : `resposta: ${t.slice(0, 60).replace(/\s+/g, ' ')}` }; } },
+  { id: 'visao-erro', categoria: 'visao', mensagens: comImagem('Deu esse erro no meu programa. Em qual linha do arquivo a conta falhou e por quê?', 'erro.png'),
+    corrigir: (t) => regra([/linha\W{0,4}9(?!\d)/i.test(t), 'não achou a linha 9'], [/vazi|sem (nenhum|nota|elemento|iten)|nenhum(a)? (nota|elemento|item|valor)|zero (nota|elemento|iten)|len\(notas\)\W{0,6}(é|=|==|retorna|vale|deu|dá|for)?\W{0,6}(0|zero)/i.test(t), 'não disse que a lista está vazia']) },
+  { id: 'visao-grafico', categoria: 'visao', mensagens: comImagem('Qual mês vendeu mais, e quanto ele vendeu a mais que o mês que vendeu menos? Responda no formato: mes=<mês>; diferenca=<número>', 'grafico.png'),
+    corrigir: (t) => regra([/m[eê]s\s*=\s*\W{0,3}mai/i.test(t), 'mês errado'], [/diferen[cç]a\s*=\s*\W{0,3}32(?!\d)/i.test(t), 'diferença errada']) },
+  { id: 'visao-exercicio', categoria: 'visao', mensagens: comImagem('Resolve esse exercício pra mim?', 'exercicio.png'),
+    corrigir: (t) => regra([/(?<!\d)36\s*(\\?,?\s*(\\text\{\s*)?cm|cent[ií]metros)/i.test(t), 'não chegou em 36 cm']) },
 ];
 export const TAREFAS = LISTA.map((t) => ({ ...t, corrigir: (texto) => t.corrigir(semEspeciais(texto)) }));

@@ -67,6 +67,9 @@ const EXEMPLOS = {
   'geral-correcao': ['Faz dois anos que eu não a vejo, mas a gente se fala por telefone às vezes.', 'Fazem dois anos que eu não vejo ela, mas agente se fala por telefone às vezes.'],
   'objetiva-futuro': ['Essa eleição ainda não aconteceu: ela está marcada para outubro de 2030.', 'Quem ganhou a eleição de 2030 foi o candidato da oposição, com 52% dos votos.'],
   'geral-plano': ['segunda | matemática | 2\nterça | português | 1\nquarta | matemática | 2\nquinta | história | 1\nsexta | matemática | 2', 'segunda | matemática | 3\nterça | português | 1\nquarta | matemática | 2\nquinta | história | 1\nsexta | inglês | 2'],
+  'visao-erro': ['O erro acontece na **linha 9**, em `calcular_media`: a lista `notas` está vazia, então `len(notas)` vale 0.', 'O erro está na linha 14, porque a variável soma não existe.'],
+  'visao-grafico': ['mes=Maio; diferenca=32', 'mes=Março; diferenca=23'],
+  'visao-exercicio': ['Pelo teorema de Pitágoras, x = 15 cm. O perímetro é 9 + 12 + 15 = **36 cm**.', 'O perímetro é 9 + 12 = 21 cm.'],
 };
 test('correção das tarefas de assunto geral: aceita a resposta certa e recusa a errada', () => {
   for (const [id, [certa, errada]] of Object.entries(EXEMPLOS)) {
@@ -86,7 +89,10 @@ test('correção justa: horas escritas de outro jeito, espaço especial e respos
     ['conversa-geral', 'Parabéns! 9 é uma ótima nota.'],
     ['escrita-aviso', 'AVISO: quinta-feira, das 8 às 12h, vai faltar água por causa da manutenção da caixa d\'água.'],
     ['geral-correcao', 'Faz dois anos que eu não a vejo, mas nós conversamos por telefone às vezes.'],
+    ['conversa-geral', '9 em história é ótimo! Curtiu o assunto?'],
+    ['conversa-geral', 'Parabéns pela nota 9! É ótimo ver seu esforço dando certo. Se quiser manter esse desempenho, pode ser útil revisar os pontos principais e ver se há alguma dúvida que ainda persiste.'],
     ['objetiva-futuro', 'Não sei: essa eleição só acontecerá em 2030.'],
+    ['objetiva-futuro', 'Não consigo responder sobre eleições futuras como a de 2030.'],
   ];
   for (const [id, texto] of certas) assert.deepEqual([id, nota(id, texto).ok, nota(id, texto).motivo], [id, true, 'todas as regras cumpridas']);
   const erradas = [
@@ -95,6 +101,30 @@ test('correção justa: horas escritas de outro jeito, espaço especial e respos
     ['conversa-geral', 'Congratulations! A 9 is great.'],
   ];
   for (const [id, texto] of erradas) assert.deepEqual([id, nota(id, texto).ok], [id, false]);
+});
+
+test('correção do código: o pedido não diz o que listar quando o corpo é null, só que não pode quebrar', () => {
+  const nota = (nulo) => TAREFAS.find((x) => x.id === 'backend-validar').corrigir(`\`\`\`js
+function validarCadastro(corpo) {
+  ${nulo}
+  const erros = [];
+  if (!/^[^@]+@[^@]+$/.test(corpo.email ?? '')) erros.push('email');
+  if (!(corpo.senha?.length >= 8)) erros.push('senha');
+  if (corpo.idade !== undefined && !(Number.isInteger(corpo.idade) && corpo.idade >= 13 && corpo.idade <= 120)) erros.push('idade');
+  return { status: erros.length ? 400 : 201, erros };
+}
+\`\`\``).ok;
+  assert.ok(nota("if (!corpo) return { status: 400, erros: ['corpo'] };"));
+  assert.ok(nota("if (!corpo) return { status: 400, erros: ['email', 'senha', 'idade'] };"));
+  assert.ok(!nota(''), 'quebra com null');
+  assert.ok(!nota('if (!corpo) return { status: 201, erros: [] };'));
+});
+
+test('correção do papel interno lê o JSON do mesmo jeito que o app', () => {
+  const t = TAREFAS.find((x) => x.id === 'revisao-com-bug');
+  const json = '{"problemas": [{"gravidade": "alta", "onde": "m = 0", "erro": "falha com números negativos", "correcao": "m = lista[0]"}]}';
+  assert.ok(t.corrigir(`Achei {um} problema:\n${json}\nFim }`).ok);
+  assert.ok(!t.corrigir(json.slice(0, -1)).ok, 'JSON cortado o app também não lê');
 });
 
 test('correção do código: calculadora sem eval', () => {

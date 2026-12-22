@@ -7,7 +7,7 @@
 // melhor que existir até ali. Revisão só é anunciada se veio de outro modelo real (x-routed-via), não de outro apelido.
 import type { ErroGyde, MensagemIA, Registro, Router } from '../tipos.ts';
 import { comoErro, erroGyde } from '../tipos.ts';
-import { CADEIAS, codigoNoRaciocinio, completar, depoisDoRaciocinio, extrairJson, textoDoConteudo } from '../motor.ts';
+import { CADEIAS, codigoNoRaciocinio, completar, depoisDoRaciocinio, extrairJson, semModelo, textoDoConteudo } from '../motor.ts';
 import type { Provedores } from '../provedores.ts';
 import { semVariante } from './adaptadores.ts';
 import type { Catalogo, ModoResposta } from './catalogo.ts';
@@ -34,7 +34,7 @@ interface Execucao {
 export const CATEGORIAS: Record<Tarefa, string[]> = {
   conversa: ['conversa', 'contexto'], objetiva: ['objetiva'], raciocinio: ['raciocinio'],
   codigo: ['codigo', 'tutor'], sql: ['sql', 'codigo'], frontend: ['frontend', 'codigo'], backend: ['backend', 'codigo'],
-  escrita: ['escrita'], analise: ['analise'], etapas: ['etapas', 'instrucoes'], visao: ['visao'], geral: ['raciocinio', 'objetiva', 'instrucoes'],
+  escrita: ['escrita'], analise: ['analise'], etapas: ['etapas', 'instrucoes'], visao: ['visao'], geral: ['geral', 'objetiva', 'instrucoes'],
 };
 const NOMES: Record<Estrategia, number> = { direta: 1, revisada: 3, comparada: 3, especialistas: 4 }; // chamadas que cada estratégia precisa
 
@@ -99,7 +99,6 @@ const cercaAberta = (texto: string) => texto.split('\n').reduce((aberta, linha) 
 }, '');
 const avisoDeCorte = (texto: string, motivo: string) => `${cercaAberta(texto) ? `\n${cercaAberta(texto)}` : ''}\n\n*(${motivo} Peça para continuar.)*`;
 const POR_TAMANHO = 'A resposta chegou ao limite de tamanho do modelo e parou aqui.';
-const provedorDe = (modelo: string) => (modelo.includes(':') ? modelo.slice(0, modelo.indexOf(':')) : ''); // sem prefixo: FreeLLMAPI
 export const respostaCortada = (texto: string) => /\*\([^()]* Peça para continuar\.\)\*\s*$/.test(texto);
 interface PedacoStream { error?: { message?: string }; model?: string; usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number }; choices?: { finish_reason?: string | null; delta?: { content?: unknown; reasoning?: unknown; reasoning_content?: unknown } }[] }
 
@@ -224,14 +223,14 @@ export function criarOrquestrador({ router, provedores, catalogo, desempenho, es
   // Resposta em streaming. Enquanto nada foi para a tela, quem falha é trocado pelo próximo da fila, e quem demora ganha
   // companhia: o próximo começa junto (no máximo dois ao mesmo tempo), a pessoa lê o primeiro que escrever e o outro é cancelado.
   async function transmitir(cadeia: string[], mensagens: MensagemIA[], ex: Execucao, conta: Conta): Promise<Transmissao> {
-    if (!cadeia.length) throw erroGyde('A IA ainda não está conectada. Abra Configurações > Conectar IA e cole uma chave grátis.', { status: 503, final: true });
+    if (!cadeia.length) throw semModelo(mensagens);
     let restantes = cadeia.slice(0, MAX_TENTATIVAS), noAr: Chamada[] = [];
     let dona = null as Chamada | null, erro: Error = erroGyde('Nenhum modelo respondeu.', { status: 502 }), definitivo = false;
     let acordar = () => {};
     const assumir = (c: Chamada) => { if (!dona && noAr.includes(c)) { dona = c; for (const x of noAr) if (x !== c) x.dispensar(); } return dona === c; };
     const comecar = () => {
       // quem travou costuma levar junto o provedor inteiro: a reserva vem de outro, se houver
-      const proximo = restantes.find((m) => noAr[0] && provedorDe(m) !== provedorDe(noAr[0].modelo)) ?? restantes[0]!;
+      const proximo = restantes.find((m) => noAr[0] && catalogo.empresaDe(m) !== catalogo.empresaDe(noAr[0].modelo)) ?? restantes[0]!;
       restantes = restantes.filter((m) => m !== proximo);
       if (noAr.length) ex.aoStatus?.('Está demorando. Chamei outro modelo para responder junto…');
       noAr = [...noAr, chamarAoVivo(proximo, mensagens, ex, conta, { assumir, aoAtrasar: () => acordar() })];

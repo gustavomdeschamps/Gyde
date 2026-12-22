@@ -16,7 +16,7 @@ const MEDICOES = {
   em: '2026-12-22T00:00:00.000Z',
   modelos: {
     'nvidia:a/ultra': { via: ['nvidia/a/ultra'], categorias: { conversa: med(4, 4, 9000), codigo: med(8, 8, 9000) } },
-    'nvidia:a/ultra#direto': { via: ['nvidia/a/ultra'], categorias: { conversa: med(4, 4, 900), codigo: med(3, 8, 900) } },
+    'nvidia:a/ultra#direto': { via: ['nvidia/a/ultra'], categorias: { conversa: med(4, 4, 900), codigo: med(6, 8, 900) } },
     'nvidia:a/outro': { via: ['nvidia/a/outro'], categorias: { conversa: med(3, 4, 2000), codigo: med(5, 8, 2000) } },
   },
 };
@@ -57,8 +57,8 @@ test('a tela mostra o modelo uma vez só, com o que foi medido nas duas versões
   const perfis = catalogo(desempenho).perfis();
   assert.deepEqual(perfis.map((p) => p.id), ['nvidia:a/ultra', 'nvidia:a/outro']);
   const [ultra] = perfis;
-  assert.deepEqual([ultra.acertos, ultra.respondidas], [19, 24]);
-  assert.deepEqual(ultra.categorias.codigo, { acertos: 11, respondidas: 16 });
+  assert.deepEqual([ultra.acertos, ultra.respondidas], [22, 24]);
+  assert.deepEqual(ultra.categorias.codigo, { acertos: 14, respondidas: 16 });
   assert.deepEqual([ultra.observado.chamadas, ultra.observado.ms], [2, 2000]);
 });
 

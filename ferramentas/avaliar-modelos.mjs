@@ -77,7 +77,7 @@ function anotar({ modelo, t }, r) {
   const nota = r.erro ? { ok: false, motivo: r.erro } : t.corrigir(r.texto);
   resultados.push({
     modelo: nome(modelo), tarefa: t.id, categoria: t.categoria, ok: nota.ok, motivo: nota.motivo, via: r.via ? (PROVEDOR ? `${PROVEDOR.id}/${r.via}` : r.via) : null,
-    ms: r.ms, total: r.total ?? null, erro: Boolean(r.erro), ...(r.erro ? { tipo: r.tipo ?? null } : nota.ok ? {} : { texto: r.texto.slice(0, 500) }),
+    ms: r.ms, total: r.total ?? null, erro: Boolean(r.erro), ...(r.erro ? { tipo: r.tipo ?? null } : nota.ok ? {} : { texto: r.texto.slice(0, 4000) }),
   });
   gravar();
   console.log(`${nota.ok ? 'OK   ' : r.erro ? 'MUDO ' : 'ERROU'} ${modelo.padEnd(38)} ${t.id.padEnd(24)} ${String(r.ms).padStart(6)} ms  ${nota.motivo.slice(0, 110)}`);

@@ -12,6 +12,7 @@ export interface ProvedorGratis {
   naoAceita?: string[];
   prefixoAntigo?: string; // como começam as chaves de antes, que ainda valem
   dicaRecusa?: string; // o que mais pode ter acontecido quando a empresa recusa a chave
+  leImagens?: RegExp; // modelos que leem imagens segundo o provedor: entram de reserva mesmo sem medição
   soModelos?: RegExp; // provedor que também vende modelos: só estes entram na fila e no teste da chave
 }
 
@@ -23,6 +24,7 @@ export const PROVEDORES_GRATIS: ProvedorGratis[] = [
     linkChave: 'https://build.nvidia.com/settings/api-keys', formatoChave: /^nvapi-[A-Za-z0-9_-]{20,}$/, prefixo: 'nvapi-', naTela: true, papel: 'inicial',
     descricao: 'Tem vários modelos e funcionou bem nos nossos testes, inclusive na Forja.',
     avisos: ['É um teste grátis da NVIDIA: as regras e os limites podem mudar, e a NVIDIA pode encerrar o teste.'],
+    leImagens: /-vl\b|omni|inkling/, // em 22/12/2026 a leitura de imagens dela estava fora do ar (503) e não deu para medir
   },
   {
     id: 'google', nome: 'Google AI Studio', artigo: 'o Google', de: 'do Google', url: 'https://generativelanguage.googleapis.com/v1beta/openai', chaveEnv: 'GEMINI_API_KEY',

@@ -54,7 +54,7 @@ export function criarConexoes({ medicoes, buscar = fetch }: { medicoes: Medicoes
     return ficam.length ? ficam : vivos.filter((m) => !NAO_CONVERSA.test(m)).slice(0, 4);
   }
 
-  const extras = (): ProvedorExtraLido[] => conectados().map((p) => ({ id: p.id, url: urlDe(p), chaveEnv: p.chaveEnv, modelos: modelosDe(p).map((id) => ({ id })) }));
+  const extras = (): ProvedorExtraLido[] => conectados().map((p) => ({ id: p.id, url: urlDe(p), chaveEnv: p.chaveEnv, modelos: modelosDe(p).map((id) => ({ id, ...(p.leImagens?.test(id) ? { visao: true } : {}) })) }));
 
   // tempo médio nas medições (sem medição, vai para o fim da fila do teste)
   const rapidez = (p: ProvedorGratis, modelo: string) => {

@@ -15,6 +15,11 @@ As extensões seguem a versão do app desde a 2.1.0. Histórico da extensão do 
 - O mesmo modelo pode responder direto ou pensar antes. O Gyde usa o jeito que foi melhor nas medições de cada tipo de
   pedido, e avisa na tela quando o modelo está pensando.
 - Quando mais de um modelo participa de uma resposta, o Gyde mostra o nome deles, e não só "um 2º modelo".
+- A escolha dos modelos foi medida de novo em 22/12/2026, com 40 tarefas (antes eram 25), inclusive assuntos gerais e
+  leitura de imagens: erro num print, gráfico e exercício com figura. Os números estão em
+  [docs/avaliacao](docs/avaliacao/README.md#modelos-em-40-tarefas-22122026).
+- A fila de modelos nunca fica com uma empresa só quando outra também pode responder, e não gasta dois lugares com o mesmo
+  modelo da mesma empresa.
 
 ### Correções
 - Só com chaves coladas em Conectar IA, sem o FreeLLMAPI, agora também funcionam a memória, o "Mostrar o erro" e o agente
@@ -25,6 +30,7 @@ As extensões seguem a versão do app desde a 2.1.0. Histórico da extensão do 
   fora uma resposta certa e trocava de modelo.
 - Conectar IA aceita as chaves novas do Google, que começam com `AQ.`. Antes o Gyde dizia que não era uma chave do Google.
 - Um modelo travado não reprova mais uma chave boa: o teste passa para o próximo modelo.
+- Imagem enviada sem nenhuma IA que leia imagens: o aviso diz isso e o que conectar, em vez de "A IA ainda não está conectada".
 - O Gyde conta o tempo até a pessoa ver texto e descansa o modelo que aceita o pedido e não escreve nada. Antes, bastava
   ele aceitar para contar como rápido.
 

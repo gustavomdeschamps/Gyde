@@ -48,9 +48,16 @@ flowchart LR
 | Provedores | `adaptadores.ts` | Endereço, autenticação, parâmetros e erros de cada provedor |
 | Preferências e tela | `rotas.ts` | Modo de resposta, modelos ligados e "Como o Gyde funciona" |
 
-**Nenhuma nota é dada à mão.** A posição de um modelo vem de acertos medidos (com correção para amostra pequena: sem
-medição vale meio, abaixo de quem provou qualidade), vezes a chance de ele estar disponível, menos o custo do tempo no
-modo escolhido. Modelo que respondeu e errou todas as vezes numa categoria sai dela.
+**Nenhuma nota é dada à mão.** A posição de um modelo vem de acertos medidos na tarefa (com poucas perguntas, pesa também o
+acerto dele em todas; sem medição nenhuma vale meio, abaixo de quem provou qualidade), vezes a chance de ele estar
+disponível, menos o custo do tempo no modo escolhido. Modelo que respondeu e errou todas as vezes numa categoria sai dela.
+
+**Pensar antes ou responder direto.** Alguns modelos deixam desligar o raciocínio. O Gyde trata as duas formas como opções
+diferentes (a direta termina em `#direto` nas medições) e usa a que foi melhor em cada tipo de pedido.
+
+**Uma fila com reserva de verdade.** O mesmo modelo da mesma empresa ocupa um lugar só, mesmo com dois caminhos até ele
+(chave direta e FreeLLMAPI). Se todos os lugares ficassem com uma empresa e outra também pudesse responder, o último é dela:
+chave recusada ou queda derruba a empresa inteira.
 
 ## As estratégias
 
@@ -61,6 +68,7 @@ modo escolhido. Modelo que respondeu e errou todas as vezes numa categoria sai d
 | **Comparada** | Dois respondem sem ver um ao outro, e o Gyde escreve uma resposta só | Modo Capricho, em raciocínio ou dúvida |
 | **Especialistas** | Um analisa, outro implementa, outro confere | Desligada por padrão: precisa ser ligada, e só vale no modo Capricho, para um sistema inteiro |
 | **Troca de modelo** | Falhou, deu limite ou respondeu fora do formato: passa para o próximo, sem laço (no máximo 6 tentativas) | Em todas |
+| **Corrida** | Depois de 8 s em silêncio, ou 30 s só pensando, outro modelo começa junto (de outra empresa, se houver). Fica quem escrever primeiro, e o outro é cancelado | Em todas |
 
 Falha num papel de apoio nunca derruba a resposta: a pessoa recebe o melhor que existir até ali. A colaboração inteira tem
 prazo de 150 s; se estourar antes de mostrar algo, um modelo só responde.
@@ -93,15 +101,16 @@ corrige é o modelo que está trabalhando, então nunca há dois modelos mexendo
 ## Adicionar um modelo ou provedor
 
 **Modelo novo de um provedor que o Gyde já conhece** (NVIDIA, Google, Groq, Mistral ou o FreeLLMAPI em Avançado): meça e
-gere o arquivo que o orquestrador lê. Nada de código muda. Para medir direto num provedor, use `--provedor nvidia` (ou
-`google`, `groq`, `mistral`).
+gere o arquivo que o orquestrador lê. Nada de código muda. Em `--provedor` vai o da chave (`nvidia`, `google`, `groq`,
+`mistral` ou `openrouter`); sem ele, a medição passa pelo FreeLLMAPI. Rodadas do mesmo dia somam; as de um dia mais novo
+substituem as antigas do mesmo modelo na mesma categoria.
 
 ```bash
-node ferramentas/avaliar-modelos.mjs --modelos novo-modelo --saida docs/avaliacao/modelos-novo.json
+node ferramentas/avaliar-modelos.mjs --provedor nvidia --modelos novo-modelo --repeticoes 2 --saida docs/avaliacao/modelos-novo.json
 ```
 
 ```bash
-node ferramentas/gerar-medicoes.mjs docs/avaliacao/modelos-2026-11-04.json docs/avaliacao/modelos-2026-11-04-b.json docs/avaliacao/modelos-2026-11-04-c.json docs/avaliacao/modelos-novo.json
+node ferramentas/gerar-medicoes.mjs docs/avaliacao/modelos-*.json
 ```
 
 **Outro provedor no formato da OpenAI:** crie `modelos-extras.json` na pasta de dados e ponha a chave no `.env`. O arquivo
@@ -123,7 +132,6 @@ Arquivo com erro é ignorado sem derrubar o Gyde, e a tela "Como o Gyde funciona
 
 ## O que não foi feito
 
-- **Pesquisa externa:** o orquestrador não busca na internet, porque o Gyde não tem essa ferramenta hoje.
 - **Cache de respostas do chat:** "Gerar de novo" precisa de outra resposta, e a mesma frase muda de sentido conforme a
   conversa. Só a lista de modelos (5 minutos) e o resumo de conversas longas ficam guardados.
 - **Ferramentas nativas dos modelos:** foram medidas, mas a Forja continua no formato próprio em JSON, que funciona com

@@ -1,233 +1,345 @@
 {
- "em": "2026-11-09T04:05:53.457Z",
+ "em": "2026-12-22T23:37:18.584Z",
  "modelos": {
-  "gpt-oss-120b": {
+  "command-a-2": {
    "via": [
-    "groq/openai/gpt-oss-120b"
+    "cohere/command-a-plus-05-2026"
    ],
    "categorias": {
     "conversa": {
-     "acertos": 0,
-     "respondidas": 4,
+     "acertos": 2,
+     "respondidas": 2,
      "semResposta": 0,
-     "ms": 2257
+     "ms": 1905
     },
     "objetiva": {
      "acertos": 4,
      "respondidas": 4,
      "semResposta": 0,
-     "ms": 568
+     "ms": 1669
     },
     "raciocinio": {
-     "acertos": 12,
-     "respondidas": 12,
+     "acertos": 4,
+     "respondidas": 4,
      "semResposta": 0,
-     "ms": 964
+     "ms": 2397
     },
     "codigo": {
-     "acertos": 8,
-     "respondidas": 8,
+     "acertos": 2,
+     "respondidas": 3,
      "semResposta": 0,
-     "ms": 1124
+     "ms": 2179
     },
     "sql": {
-     "acertos": 4,
-     "respondidas": 4,
+     "acertos": 1,
+     "respondidas": 1,
      "semResposta": 0,
-     "ms": 1044
+     "ms": 1566
     },
     "frontend": {
-     "acertos": 4,
-     "respondidas": 4,
+     "acertos": 1,
+     "respondidas": 1,
      "semResposta": 0,
-     "ms": 1085
+     "ms": 2817
     },
     "backend": {
-     "acertos": 8,
-     "respondidas": 8,
+     "acertos": 2,
+     "respondidas": 2,
      "semResposta": 0,
-     "ms": 1523
+     "ms": 8122
     },
     "escrita": {
-     "acertos": 7,
-     "respondidas": 8,
+     "acertos": 2,
+     "respondidas": 3,
      "semResposta": 0,
-     "ms": 756
+     "ms": 2324
     },
     "analise": {
-     "acertos": 4,
-     "respondidas": 8,
+     "acertos": 3,
+     "respondidas": 3,
      "semResposta": 0,
-     "ms": 2595
+     "ms": 1878
+    },
+    "geral": {
+     "acertos": 6,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 3518
     },
     "instrucoes": {
-     "acertos": 4,
-     "respondidas": 4,
+     "acertos": 1,
+     "respondidas": 1,
      "semResposta": 0,
-     "ms": 852
+     "ms": 3768
     },
     "contexto": {
-     "acertos": 4,
-     "respondidas": 4,
+     "acertos": 1,
+     "respondidas": 1,
      "semResposta": 0,
-     "ms": 558
+     "ms": 1964
     },
     "etapas": {
-     "acertos": 4,
-     "respondidas": 4,
+     "acertos": 1,
+     "respondidas": 1,
      "semResposta": 0,
-     "ms": 1607
-    },
-    "tutor": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 1633
-    },
-    "agente": {
-     "acertos": 3,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 1038
-    },
-    "revisao": {
-     "acertos": 8,
-     "respondidas": 8,
-     "semResposta": 0,
-     "ms": 1049
-    },
-    "visao": {
+     "ms": 4033
+    }
+   }
+  },
+  "command-a-reasoning": {
+   "via": [
+    "cohere/command-a-reasoning-08-2025"
+   ],
+   "categorias": {
+    "conversa": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 4,
+     "semResposta": 1,
      "ms": null
     },
-    "ferramentas": {
+    "objetiva": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 2585
+    }
+   }
+  },
+  "north-mini-code": {
+   "via": [
+    "cohere/north-mini-code-1-0"
+   ],
+   "categorias": {
+    "conversa": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 2246
+    },
+    "objetiva": {
      "acertos": 4,
      "respondidas": 4,
      "semResposta": 0,
-     "ms": 528
+     "ms": 1235
+    },
+    "raciocinio": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 1255
+    },
+    "codigo": {
+     "acertos": 2,
+     "respondidas": 3,
+     "semResposta": 0,
+     "ms": 836
+    },
+    "sql": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 2179
+    },
+    "frontend": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 1953
+    },
+    "backend": {
+     "acertos": 1,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 2999
+    },
+    "escrita": {
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 0,
+     "ms": 2133
+    },
+    "analise": {
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 0,
+     "ms": 1003
+    },
+    "geral": {
+     "acertos": 4,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 1597
+    },
+    "instrucoes": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 1562
+    },
+    "contexto": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 740
+    },
+    "etapas": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 1431
+    }
+   }
+  },
+  "glm-4.6v-flash": {
+   "via": [
+    "zhipu/glm-4.6v-flash"
+   ],
+   "categorias": {
+    "conversa": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 22775
+    },
+    "objetiva": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 23163
+    }
+   }
+  },
+  "glm-4.5-flash": {
+   "via": [
+    "zhipu/glm-4.5-flash"
+   ],
+   "categorias": {
+    "conversa": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 55759
+    },
+    "objetiva": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 49476
+    },
+    "raciocinio": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 61818
+    },
+    "codigo": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 1,
+     "ms": 58117
+    },
+    "sql": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 36457
+    },
+    "frontend": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "backend": {
+     "acertos": 1,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 63433
+    },
+    "escrita": {
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 0,
+     "ms": 43024
+    },
+    "analise": {
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 0,
+     "ms": 44490
+    },
+    "geral": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 6,
+     "ms": null
+    },
+    "instrucoes": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "contexto": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "etapas": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "tutor": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "agente": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
     },
     "agente-grande": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 3,
+     "semResposta": 1,
+     "ms": null
+    },
+    "revisao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "visao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
      "ms": null
     }
    }
   },
-  "mistral-code": {
+  "glm-4.7-flash": {
    "via": [
-    "mistral/mistral-code-latest"
+    "zhipu/glm-4.7-flash"
    ],
    "categorias": {
     "conversa": {
-     "acertos": 0,
-     "respondidas": 4,
+     "acertos": 1,
+     "respondidas": 1,
      "semResposta": 0,
-     "ms": 3490
+     "ms": 16432
     },
     "objetiva": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 593
-    },
-    "raciocinio": {
-     "acertos": 8,
-     "respondidas": 11,
-     "semResposta": 1,
-     "ms": 2186
-    },
-    "codigo": {
-     "acertos": 8,
-     "respondidas": 8,
-     "semResposta": 0,
-     "ms": 773
-    },
-    "sql": {
-     "acertos": 3,
-     "respondidas": 3,
-     "semResposta": 1,
-     "ms": 904
-    },
-    "frontend": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 1320
-    },
-    "backend": {
-     "acertos": 4,
-     "respondidas": 7,
-     "semResposta": 1,
-     "ms": 1885
-    },
-    "escrita": {
-     "acertos": 7,
-     "respondidas": 7,
-     "semResposta": 1,
-     "ms": 924
-    },
-    "analise": {
-     "acertos": 8,
-     "respondidas": 8,
-     "semResposta": 0,
-     "ms": 1269
-    },
-    "instrucoes": {
-     "acertos": 0,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 894
-    },
-    "contexto": {
-     "acertos": 3,
-     "respondidas": 3,
-     "semResposta": 1,
-     "ms": 792
-    },
-    "etapas": {
-     "acertos": 0,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 1210
-    },
-    "tutor": {
-     "acertos": 3,
-     "respondidas": 3,
-     "semResposta": 1,
-     "ms": 1773
-    },
-    "agente": {
-     "acertos": 3,
-     "respondidas": 3,
-     "semResposta": 1,
-     "ms": 1214
-    },
-    "revisao": {
-     "acertos": 8,
-     "respondidas": 8,
-     "semResposta": 0,
-     "ms": 946
-    },
-    "visao": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 4,
+     "semResposta": 1,
      "ms": null
-    },
-    "ferramentas": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 621
-    },
-    "agente-grande": {
-     "acertos": 3,
-     "respondidas": 3,
-     "semResposta": 0,
-     "ms": 2110
     }
    }
   },
@@ -236,457 +348,500 @@
     "mistral/codestral-latest"
    ],
    "categorias": {
-    "conversa": {
-     "acertos": 1,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 3733
-    },
     "objetiva": {
-     "acertos": 4,
+     "acertos": 3,
      "respondidas": 4,
      "semResposta": 0,
-     "ms": 596
+     "ms": 1028
+    },
+    "conversa": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 828
     },
     "raciocinio": {
-     "acertos": 9,
-     "respondidas": 11,
-     "semResposta": 1,
-     "ms": 2062
+     "acertos": 3,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 808
     },
     "codigo": {
-     "acertos": 8,
-     "respondidas": 8,
+     "acertos": 2,
+     "respondidas": 3,
      "semResposta": 0,
-     "ms": 765
+     "ms": 517
     },
     "sql": {
-     "acertos": 4,
-     "respondidas": 4,
+     "acertos": 1,
+     "respondidas": 1,
      "semResposta": 0,
-     "ms": 932
+     "ms": 778
     },
     "frontend": {
-     "acertos": 4,
-     "respondidas": 4,
+     "acertos": 1,
+     "respondidas": 1,
      "semResposta": 0,
-     "ms": 1641
+     "ms": 567
     },
     "backend": {
-     "acertos": 4,
-     "respondidas": 7,
-     "semResposta": 1,
-     "ms": 2066
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 1152
     },
     "escrita": {
-     "acertos": 7,
-     "respondidas": 7,
-     "semResposta": 1,
-     "ms": 876
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 0,
+     "ms": 630
     },
     "analise": {
-     "acertos": 7,
-     "respondidas": 7,
-     "semResposta": 1,
-     "ms": 1053
-    },
-    "instrucoes": {
-     "acertos": 0,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 982
-    },
-    "contexto": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 2,
-     "ms": 9431
-    },
-    "etapas": {
-     "acertos": 0,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 1124
-    },
-    "tutor": {
-     "acertos": 3,
-     "respondidas": 3,
-     "semResposta": 1,
-     "ms": 2722
-    },
-    "agente": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 1397
-    },
-    "revisao": {
-     "acertos": 8,
-     "respondidas": 8,
-     "semResposta": 0,
-     "ms": 915
-    },
-    "visao": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 4,
-     "ms": null
-    },
-    "ferramentas": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 595
-    },
-    "agente-grande": {
      "acertos": 3,
      "respondidas": 3,
      "semResposta": 0,
-     "ms": 2254
-    }
-   }
-  },
-  "auto": {
-   "via": [
-    "google/gemini-3.6-flash",
-    "groq/qwen/qwen3.8-27b",
-    "groq/openai/gpt-oss-120b",
-    "google/gemini-robotics-er-2-preview",
-    "google/gemini-3.5-flash",
-    "nvidia/poolside/laguna-xs-2.1",
-    "nvidia/meta/muse-glimmer-30b",
-    "groq/openai/gpt-oss-20b"
-   ],
-   "categorias": {
-    "conversa": {
-     "acertos": 0,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 10695
+     "ms": 774
     },
-    "objetiva": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 528
-    },
-    "raciocinio": {
-     "acertos": 5,
+    "geral": {
+     "acertos": 1,
      "respondidas": 5,
      "semResposta": 1,
-     "ms": 1283
-    },
-    "codigo": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 5474
-    },
-    "sql": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 7014
-    },
-    "frontend": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 3364
-    },
-    "backend": {
-     "acertos": 2,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 3239
-    },
-    "escrita": {
-     "acertos": 3,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 60717
-    },
-    "analise": {
-     "acertos": 2,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 2740
+     "ms": 508
     },
     "instrucoes": {
-     "acertos": 2,
-     "respondidas": 2,
+     "acertos": 0,
+     "respondidas": 1,
      "semResposta": 0,
-     "ms": 809
+     "ms": 2745
     },
     "contexto": {
-     "acertos": 2,
-     "respondidas": 2,
+     "acertos": 1,
+     "respondidas": 1,
      "semResposta": 0,
-     "ms": 3040
+     "ms": 493
     },
     "etapas": {
-     "acertos": 2,
-     "respondidas": 2,
+     "acertos": 0,
+     "respondidas": 1,
      "semResposta": 0,
-     "ms": 4225
+     "ms": 716
     },
     "tutor": {
-     "acertos": 2,
-     "respondidas": 2,
+     "acertos": 1,
+     "respondidas": 1,
      "semResposta": 0,
-     "ms": 1150
+     "ms": 494
     },
     "agente": {
-     "acertos": 2,
-     "respondidas": 2,
+     "acertos": 1,
+     "respondidas": 1,
      "semResposta": 0,
-     "ms": 989
-    },
-    "revisao": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 2380
-    },
-    "visao": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 548
-    },
-    "ferramentas": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 420
+     "ms": 904
     },
     "agente-grande": {
      "acertos": 1,
      "respondidas": 1,
      "semResposta": 0,
-     "ms": 16290
-    }
-   }
-  },
-  "gemini-3.8-flash": {
-   "via": [],
-   "categorias": {
-    "conversa": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "objetiva": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "raciocinio": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 3,
-     "ms": null
-    },
-    "codigo": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "sql": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "frontend": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "backend": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "escrita": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "analise": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "instrucoes": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "contexto": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "etapas": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "tutor": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "agente": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
+     "ms": 2278
     },
     "revisao": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 1577
     },
     "visao": {
      "acertos": 0,
      "respondidas": 0,
      "semResposta": 1,
      "ms": null
-    },
-    "ferramentas": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
     }
    }
   },
-  "qwen3.8-27b": {
+  "codestral-2508": {
    "via": [
-    "groq/qwen/qwen3.8-27b"
+    "mistral/codestral-2508"
    ],
    "categorias": {
-    "conversa": {
-     "acertos": 0,
-     "respondidas": 4,
+    "objetiva": {
+     "acertos": 1,
+     "respondidas": 1,
      "semResposta": 0,
-     "ms": 762
-    },
+     "ms": 662
+    }
+   }
+  },
+  "command-a": {
+   "via": [
+    "cohere/command-a-03-2025"
+   ],
+   "categorias": {
+    "objetiva": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 537
+    }
+   }
+  },
+  "command-a-vision": {
+   "via": [
+    "cohere/command-a-vision-07-2025"
+   ],
+   "categorias": {
+    "objetiva": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 551
+    }
+   }
+  },
+  "command-r": {
+   "via": [
+    "cohere/command-r-08-2024"
+   ],
+   "categorias": {
+    "objetiva": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 453
+    }
+   }
+  },
+  "command-r-2": {
+   "via": [
+    "cohere/command-r-plus-08-2024"
+   ],
+   "categorias": {
+    "objetiva": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 516
+    }
+   }
+  },
+  "command-r7b": {
+   "via": [
+    "cohere/command-r7b-12-2024"
+   ],
+   "categorias": {
+    "objetiva": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 364
+    }
+   }
+  },
+  "gemini-3-flash-preview": {
+   "via": [
+    "google/gemini-3-flash-preview"
+   ],
+   "categorias": {
     "objetiva": {
      "acertos": 4,
      "respondidas": 4,
      "semResposta": 0,
-     "ms": 347
+     "ms": 1983
+    },
+    "conversa": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 3315
     },
     "raciocinio": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 3311
+    },
+    "codigo": {
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 0,
+     "ms": 7046
+    },
+    "sql": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 2159
+    },
+    "frontend": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 2581
+    },
+    "backend": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 13900
+    },
+    "escrita": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 24564
+    },
+    "analise": {
+     "acertos": 1,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 24630
+    },
+    "geral": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 3194
+    },
+    "instrucoes": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 4463
+    },
+    "etapas": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 12251
+    }
+   }
+  },
+  "gemini-3.1-flash-lite": {
+   "via": [
+    "google/gemini-3.1-flash-lite"
+   ],
+   "categorias": {
+    "objetiva": {
+     "acertos": 7,
+     "respondidas": 7,
+     "semResposta": 0,
+     "ms": 768
+    },
+    "conversa": {
+     "acertos": 3,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 974
+    },
+    "raciocinio": {
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 713
+    },
+    "codigo": {
+     "acertos": 6,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 1419
+    },
+    "sql": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 772
+    },
+    "frontend": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 904
+    },
+    "backend": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 2,
+     "ms": 955
+    },
+    "escrita": {
+     "acertos": 5,
+     "respondidas": 5,
+     "semResposta": 1,
+     "ms": 916
+    },
+    "analise": {
+     "acertos": 5,
+     "respondidas": 5,
+     "semResposta": 1,
+     "ms": 829
+    },
+    "geral": {
      "acertos": 12,
      "respondidas": 12,
      "semResposta": 0,
-     "ms": 1173
+     "ms": 729
     },
-    "codigo": {
+    "instrucoes": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 877
+    },
+    "contexto": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 1134
+    },
+    "etapas": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 847
+    },
+    "tutor": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 3419
+    },
+    "agente": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 13160
+    },
+    "agente-grande": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 4944
+    },
+    "revisao": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 681
+    },
+    "visao": {
+     "acertos": 10,
+     "respondidas": 10,
+     "semResposta": 0,
+     "ms": 1342
+    }
+   }
+  },
+  "gemini-3.5-flash-lite": {
+   "via": [
+    "google/gemini-3.5-flash-lite"
+   ],
+   "categorias": {
+    "objetiva": {
      "acertos": 7,
      "respondidas": 7,
+     "semResposta": 0,
+     "ms": 1499
+    },
+    "conversa": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 2045
+    },
+    "raciocinio": {
+     "acertos": 6,
+     "respondidas": 7,
      "semResposta": 1,
-     "ms": 454
+     "ms": 975
+    },
+    "codigo": {
+     "acertos": 5,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 2439
     },
     "sql": {
-     "acertos": 3,
-     "respondidas": 3,
-     "semResposta": 1,
-     "ms": 471
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 9310
     },
     "frontend": {
-     "acertos": 3,
-     "respondidas": 3,
-     "semResposta": 1,
-     "ms": 593
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 5082
     },
     "backend": {
      "acertos": 4,
-     "respondidas": 8,
+     "respondidas": 4,
      "semResposta": 0,
-     "ms": 799
+     "ms": 1207
     },
     "escrita": {
-     "acertos": 8,
-     "respondidas": 8,
+     "acertos": 5,
+     "respondidas": 6,
      "semResposta": 0,
-     "ms": 509
+     "ms": 1212
     },
     "analise": {
      "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 4,
-     "ms": 624
+     "respondidas": 5,
+     "semResposta": 1,
+     "ms": 1903
+    },
+    "geral": {
+     "acertos": 10,
+     "respondidas": 12,
+     "semResposta": 0,
+     "ms": 2912
     },
     "instrucoes": {
-     "acertos": 4,
-     "respondidas": 4,
+     "acertos": 2,
+     "respondidas": 2,
      "semResposta": 0,
-     "ms": 370
+     "ms": 2630
     },
     "contexto": {
-     "acertos": 4,
-     "respondidas": 4,
+     "acertos": 2,
+     "respondidas": 2,
      "semResposta": 0,
-     "ms": 330
+     "ms": 4545
     },
     "etapas": {
-     "acertos": 4,
-     "respondidas": 4,
+     "acertos": 2,
+     "respondidas": 2,
      "semResposta": 0,
-     "ms": 533
+     "ms": 2694
     },
     "tutor": {
-     "acertos": 4,
-     "respondidas": 4,
+     "acertos": 2,
+     "respondidas": 2,
      "semResposta": 0,
-     "ms": 1177
+     "ms": 3559
     },
     "agente": {
-     "acertos": 4,
-     "respondidas": 4,
+     "acertos": 2,
+     "respondidas": 2,
      "semResposta": 0,
-     "ms": 721
-    },
-    "revisao": {
-     "acertos": 8,
-     "respondidas": 8,
-     "semResposta": 0,
-     "ms": 617
-    },
-    "visao": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 613
-    },
-    "ferramentas": {
-     "acertos": 3,
-     "respondidas": 3,
-     "semResposta": 1,
-     "ms": 600
+     "ms": 3243
     },
     "agente-grande": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 3,
-     "ms": null
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 1,
+     "ms": 1700
+    },
+    "revisao": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 2337
+    },
+    "visao": {
+     "acertos": 10,
+     "respondidas": 10,
+     "semResposta": 0,
+     "ms": 1164
     }
    }
   },
@@ -695,141 +850,168 @@
     "google/gemini-3.5-flash"
    ],
    "categorias": {
+    "objetiva": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 2,
+     "ms": 39041
+    },
     "conversa": {
      "acertos": 0,
-     "respondidas": 3,
-     "semResposta": 0,
-     "ms": 7901
-    },
-    "objetiva": {
-     "acertos": 3,
-     "respondidas": 3,
-     "semResposta": 0,
-     "ms": 2209
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
     },
     "raciocinio": {
-     "acertos": 5,
-     "respondidas": 7,
-     "semResposta": 2,
-     "ms": 5307
-    },
-    "codigo": {
-     "acertos": 5,
-     "respondidas": 5,
-     "semResposta": 1,
-     "ms": 4636
-    },
-    "sql": {
-     "acertos": 3,
-     "respondidas": 3,
-     "semResposta": 0,
-     "ms": 4287
-    },
-    "frontend": {
      "acertos": 1,
      "respondidas": 1,
-     "semResposta": 2,
-     "ms": 7039
+     "semResposta": 3,
+     "ms": 32937
+    },
+    "codigo": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
+    },
+    "sql": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "frontend": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
     },
     "backend": {
      "acertos": 0,
-     "respondidas": 1,
-     "semResposta": 5,
-     "ms": 16823
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
     },
     "escrita": {
      "acertos": 0,
-     "respondidas": 1,
-     "semResposta": 5,
-     "ms": 7798
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
     },
     "analise": {
-     "acertos": 1,
-     "respondidas": 2,
-     "semResposta": 4,
-     "ms": 5360
-    },
-    "instrucoes": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 2,
-     "ms": 5175
-    },
-    "contexto": {
      "acertos": 0,
      "respondidas": 0,
      "semResposta": 3,
      "ms": null
     },
-    "etapas": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 3,
-     "ms": null
-    },
-    "tutor": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 3,
-     "ms": null
-    },
-    "agente": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 4,
-     "ms": null
-    },
-    "revisao": {
+    "geral": {
      "acertos": 0,
      "respondidas": 0,
      "semResposta": 6,
      "ms": null
     },
-    "visao": {
+    "instrucoes": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 3,
+     "semResposta": 1,
      "ms": null
     },
-    "ferramentas": {
+    "contexto": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 3,
+     "semResposta": 1,
+     "ms": null
+    },
+    "etapas": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "tutor": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "agente": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
      "ms": null
     },
     "agente-grande": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 3,
+     "semResposta": 1,
+     "ms": null
+    },
+    "revisao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "visao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
      "ms": null
     }
    }
   },
-  "gemini-2.5-flash": {
-   "via": [],
+  "gemini-3.6-flash": {
+   "via": [
+    "google/gemini-3.6-flash"
+   ],
    "categorias": {
+    "objetiva": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 27347
+    },
+    "conversa": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 36746
+    },
+    "raciocinio": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 3,
+     "ms": 10484
+    }
+   }
+  },
+  "gemini-3.8-flash": {
+   "via": [
+    "google/gemini-3.8-flash"
+   ],
+   "categorias": {
+    "objetiva": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 3,
+     "ms": 38698
+    },
     "conversa": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "objetiva": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
+     "semResposta": 2,
      "ms": null
     },
     "raciocinio": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 3,
+     "semResposta": 4,
      "ms": null
     },
     "codigo": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 2,
+     "semResposta": 3,
      "ms": null
     },
     "sql": {
@@ -853,13 +1035,19 @@
     "escrita": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 2,
+     "semResposta": 3,
      "ms": null
     },
     "analise": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 2,
+     "semResposta": 3,
+     "ms": null
+    },
+    "geral": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 6,
      "ms": null
     },
     "instrucoes": {
@@ -892,6 +1080,12 @@
      "semResposta": 1,
      "ms": null
     },
+    "agente-grande": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
     "revisao": {
      "acertos": 0,
      "respondidas": 0,
@@ -899,12 +1093,6 @@
      "ms": null
     },
     "visao": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "ferramentas": {
      "acertos": 0,
      "respondidas": 0,
      "semResposta": 1,
@@ -917,109 +1105,18 @@
     "google/gemini-flash-lite-latest"
    ],
    "categorias": {
-    "conversa": {
-     "acertos": 0,
-     "respondidas": 1,
-     "semResposta": 1,
-     "ms": 6675
-    },
     "objetiva": {
      "acertos": 1,
      "respondidas": 1,
-     "semResposta": 1,
-     "ms": 935
-    },
-    "raciocinio": {
-     "acertos": 3,
-     "respondidas": 3,
-     "semResposta": 3,
-     "ms": 3691
-    },
-    "codigo": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 2,
-     "ms": 3183
-    },
-    "sql": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 1,
-     "ms": 3341
-    },
-    "frontend": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 1,
-     "ms": 2064
-    },
-    "backend": {
-     "acertos": 1,
-     "respondidas": 2,
-     "semResposta": 2,
-     "ms": 3859
-    },
-    "escrita": {
-     "acertos": 1,
-     "respondidas": 2,
-     "semResposta": 2,
-     "ms": 2673
-    },
-    "analise": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 2,
-     "ms": 2359
-    },
-    "instrucoes": {
-     "acertos": 0,
-     "respondidas": 1,
-     "semResposta": 1,
-     "ms": 1634
-    },
-    "contexto": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 1,
-     "ms": 934
-    },
-    "etapas": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 1,
-     "ms": 1035
-    },
-    "tutor": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 1,
-     "ms": 3666
-    },
-    "agente": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "revisao": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 4,
-     "ms": null
-    },
-    "visao": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "ferramentas": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "agente-grande": {
+     "semResposta": 0,
+     "ms": 1664
+    }
+   }
+  },
+  "gemini-3.7-flash": {
+   "via": [],
+   "categorias": {
+    "objetiva": {
      "acertos": 0,
      "respondidas": 0,
      "semResposta": 1,
@@ -1027,359 +1124,541 @@
     }
    }
   },
-  "claude-sonnet-4-5": {
+  "gemma-4-26b-it": {
+   "via": [],
+   "categorias": {
+    "objetiva": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    }
+   }
+  },
+  "gemini-4-hydrogen": {
+   "via": [],
+   "categorias": {
+    "objetiva": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    }
+   }
+  },
+  "gemini-flash": {
+   "via": [],
+   "categorias": {
+    "objetiva": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    }
+   }
+  },
+  "gpt-oss-120b": {
    "via": [
-    "google/gemini-robotics-er-2-preview",
-    "groq/qwen/qwen3.8-27b",
-    "groq/openai/gpt-oss-120b",
-    "openrouter/dots-studio/dots-3-note-preview:free",
-    "google/gemini-3.6-flash",
-    "google/gemini-3.1-flash-lite-preview",
-    "google/gemini-flash-lite-latest",
-    "nvidia/poolside/laguna-xs-2.1",
-    "google/gemini-3-flash-preview"
+    "groq/openai/gpt-oss-120b"
    ],
    "categorias": {
-    "conversa": {
-     "acertos": 0,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 3029
-    },
     "objetiva": {
-     "acertos": 2,
-     "respondidas": 2,
+     "acertos": 6,
+     "respondidas": 7,
      "semResposta": 0,
-     "ms": 966
+     "ms": 512
+    },
+    "conversa": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 893
     },
     "raciocinio": {
      "acertos": 6,
-     "respondidas": 6,
+     "respondidas": 8,
      "semResposta": 0,
-     "ms": 1315
+     "ms": 635
     },
     "codigo": {
-     "acertos": 4,
-     "respondidas": 4,
+     "acertos": 6,
+     "respondidas": 6,
      "semResposta": 0,
-     "ms": 3363
+     "ms": 714
     },
     "sql": {
-     "acertos": 1,
+     "acertos": 2,
      "respondidas": 2,
      "semResposta": 0,
-     "ms": 4791
+     "ms": 758
     },
     "frontend": {
      "acertos": 2,
      "respondidas": 2,
      "semResposta": 0,
-     "ms": 570
+     "ms": 444
     },
     "backend": {
-     "acertos": 2,
+     "acertos": 4,
      "respondidas": 4,
      "semResposta": 0,
-     "ms": 4643
+     "ms": 675
     },
     "escrita": {
-     "acertos": 4,
-     "respondidas": 4,
+     "acertos": 6,
+     "respondidas": 6,
      "semResposta": 0,
-     "ms": 1047
+     "ms": 619
     },
     "analise": {
-     "acertos": 4,
-     "respondidas": 4,
+     "acertos": 5,
+     "respondidas": 5,
+     "semResposta": 1,
+     "ms": 601
+    },
+    "geral": {
+     "acertos": 9,
+     "respondidas": 12,
      "semResposta": 0,
-     "ms": 1265
+     "ms": 525
     },
     "instrucoes": {
      "acertos": 2,
      "respondidas": 2,
      "semResposta": 0,
-     "ms": 501
+     "ms": 703
     },
     "contexto": {
      "acertos": 2,
      "respondidas": 2,
      "semResposta": 0,
-     "ms": 686
+     "ms": 453
     },
     "etapas": {
      "acertos": 2,
      "respondidas": 2,
      "semResposta": 0,
-     "ms": 8982
+     "ms": 927
     },
     "tutor": {
      "acertos": 2,
      "respondidas": 2,
      "semResposta": 0,
-     "ms": 1814
+     "ms": 637
     },
     "agente": {
-     "acertos": 1,
+     "acertos": 2,
      "respondidas": 2,
      "semResposta": 0,
-     "ms": 2293
+     "ms": 730
+    },
+    "agente-grande": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
     },
     "revisao": {
      "acertos": 4,
      "respondidas": 4,
      "semResposta": 0,
-     "ms": 4014
+     "ms": 858
     },
     "visao": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 1784
-    },
-    "ferramentas": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 1842
-    },
-    "agente-grande": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 2406
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
     }
    }
   },
-  "claude-opus-4-5": {
+  "gpt-oss-20b": {
    "via": [
-    "groq/qwen/qwen3.8-27b",
-    "groq/openai/gpt-oss-120b",
-    "nvidia/google/diffusiongemma-26b-a4b-it",
-    "google/gemini-robotics-er-2-preview",
-    "openrouter/dots-studio/dots-3-note-preview:free",
-    "mistral/mistral-code-latest",
-    "nvidia/poolside/laguna-xs-2.1"
+    "groq/openai/gpt-oss-20b"
    ],
    "categorias": {
+    "objetiva": {
+     "acertos": 7,
+     "respondidas": 7,
+     "semResposta": 0,
+     "ms": 443
+    },
+    "conversa": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 548
+    },
+    "raciocinio": {
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 480
+    },
+    "codigo": {
+     "acertos": 6,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 915
+    },
+    "sql": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 710
+    },
+    "frontend": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 487
+    },
+    "backend": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 780
+    },
+    "escrita": {
+     "acertos": 6,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 568
+    },
+    "analise": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 2,
+     "ms": 875
+    },
+    "geral": {
+     "acertos": 10,
+     "respondidas": 12,
+     "semResposta": 0,
+     "ms": 536
+    },
+    "instrucoes": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 786
+    },
+    "contexto": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 1062
+    },
+    "etapas": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 828
+    },
+    "tutor": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 736
+    },
+    "agente": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 1,
+     "ms": 556
+    },
+    "agente-grande": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "revisao": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 947
+    },
+    "visao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    }
+   }
+  },
+  "gemma-4-31b-it": {
+   "via": [
+    "google/gemma-4-31b-it"
+   ],
+   "categorias": {
+    "objetiva": {
+     "acertos": 1,
+     "respondidas": 2,
+     "semResposta": 2,
+     "ms": 42292
+    },
     "conversa": {
      "acertos": 0,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 773
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
     },
+    "raciocinio": {
+     "acertos": 1,
+     "respondidas": 3,
+     "semResposta": 1,
+     "ms": 22035
+    },
+    "codigo": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
+    },
+    "sql": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "frontend": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "backend": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "escrita": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
+    },
+    "analise": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
+    },
+    "geral": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 6,
+     "ms": null
+    },
+    "instrucoes": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "contexto": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "etapas": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "tutor": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "agente": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "agente-grande": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "revisao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "visao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    }
+   }
+  },
+  "ministral-14b": {
+   "via": [
+    "mistral/ministral-14b-latest"
+   ],
+   "categorias": {
     "objetiva": {
      "acertos": 1,
      "respondidas": 1,
      "semResposta": 0,
-     "ms": 410
+     "ms": 681
+    }
+   }
+  },
+  "ministral-8b": {
+   "via": [
+    "mistral/ministral-8b-2512"
+   ],
+   "categorias": {
+    "objetiva": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 1418
+    },
+    "conversa": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 658
     },
     "raciocinio": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 763
+    },
+    "codigo": {
+     "acertos": 2,
+     "respondidas": 3,
+     "semResposta": 0,
+     "ms": 960
+    },
+    "sql": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 628
+    },
+    "frontend": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 878
+    },
+    "backend": {
+     "acertos": 1,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 695
+    },
+    "escrita": {
      "acertos": 3,
      "respondidas": 3,
      "semResposta": 0,
-     "ms": 1143
-    },
-    "codigo": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 2230
-    },
-    "sql": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 4327
-    },
-    "frontend": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 5226
-    },
-    "backend": {
-     "acertos": 0,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 12565
-    },
-    "escrita": {
-     "acertos": 1,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 2097
+     "ms": 634
     },
     "analise": {
-     "acertos": 1,
-     "respondidas": 2,
+     "acertos": 3,
+     "respondidas": 3,
      "semResposta": 0,
-     "ms": 11370
+     "ms": 904
+    },
+    "geral": {
+     "acertos": 3,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 846
     },
     "instrucoes": {
      "acertos": 0,
      "respondidas": 1,
      "semResposta": 0,
-     "ms": 980
+     "ms": 784
     },
     "contexto": {
      "acertos": 1,
      "respondidas": 1,
      "semResposta": 0,
-     "ms": 706
+     "ms": 798
     },
     "etapas": {
-     "acertos": 1,
+     "acertos": 0,
      "respondidas": 1,
      "semResposta": 0,
-     "ms": 10195
+     "ms": 972
     },
     "tutor": {
      "acertos": 1,
      "respondidas": 1,
      "semResposta": 0,
-     "ms": 6469
+     "ms": 785
     },
     "agente": {
-     "acertos": 1,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 12678
-    },
-    "revisao": {
-     "acertos": 1,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 12534
-    },
-    "visao": {
-     "acertos": 1,
+     "acertos": 0,
      "respondidas": 1,
      "semResposta": 0,
-     "ms": 566
-    },
-    "ferramentas": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 611
+     "ms": 3043
     },
     "agente-grande": {
      "acertos": 1,
      "respondidas": 1,
      "semResposta": 0,
-     "ms": 2325
-    }
-   }
-  },
-  "claude-haiku-4-5": {
-   "via": [
-    "groq/openai/gpt-oss-120b",
-    "groq/qwen/qwen3.8-27b",
-    "openrouter/dots-studio/dots-3-note-preview:free",
-    "google/gemini-3.1-flash-lite"
-   ],
-   "categorias": {
-    "conversa": {
-     "acertos": 0,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 2247
-    },
-    "objetiva": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 322
-    },
-    "raciocinio": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 1,
-     "ms": 1209
-    },
-    "codigo": {
-     "acertos": 0,
-     "respondidas": 1,
-     "semResposta": 1,
-     "ms": 12112
-    },
-    "sql": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 4960
-    },
-    "frontend": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 11772
-    },
-    "backend": {
-     "acertos": 0,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 14735
-    },
-    "escrita": {
-     "acertos": 1,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 14137
-    },
-    "analise": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 1665
-    },
-    "instrucoes": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 1037
-    },
-    "contexto": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 510
-    },
-    "etapas": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 9352
-    },
-    "tutor": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 7108
-    },
-    "agente": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 645
+     "ms": 3448
     },
     "revisao": {
      "acertos": 0,
      "respondidas": 2,
      "semResposta": 0,
-     "ms": 13319
+     "ms": 3439
     },
     "visao": {
-     "acertos": 1,
+     "acertos": 0,
      "respondidas": 1,
      "semResposta": 0,
-     "ms": 631
+     "ms": 835
+    }
+   }
+  },
+  "mistral-code": {
+   "via": [
+    "mistral/mistral-code-latest"
+   ],
+   "categorias": {
+    "objetiva": {
+     "acertos": 3,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 651
     },
-    "ferramentas": {
+    "conversa": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 609
+    }
+   }
+  },
+  "nemotron-3-nano-30b-reasoning": {
+   "via": [
+    "openrouter/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
+   ],
+   "categorias": {
+    "objetiva": {
      "acertos": 1,
      "respondidas": 1,
      "semResposta": 0,
-     "ms": 413
+     "ms": 1947
     }
    }
   },
@@ -1388,216 +1667,235 @@
     "nvidia/nvidia/nemotron-3-ultra-550b-a55b"
    ],
    "categorias": {
-    "conversa": {
-     "acertos": 0,
-     "respondidas": 2,
-     "semResposta": 1,
-     "ms": 14835
-    },
     "objetiva": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 1,
-     "ms": 3799
+     "acertos": 7,
+     "respondidas": 7,
+     "semResposta": 0,
+     "ms": 1287
     },
-    "raciocinio": {
-     "acertos": 6,
-     "respondidas": 6,
-     "semResposta": 3,
-     "ms": 8238
-    },
-    "codigo": {
+    "conversa": {
      "acertos": 4,
      "respondidas": 4,
-     "semResposta": 2,
-     "ms": 6871
+     "semResposta": 0,
+     "ms": 1917
+    },
+    "raciocinio": {
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 3281
+    },
+    "codigo": {
+     "acertos": 6,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 1989
     },
     "sql": {
-     "acertos": 3,
-     "respondidas": 3,
+     "acertos": 2,
+     "respondidas": 2,
      "semResposta": 0,
-     "ms": 5331
+     "ms": 2160
     },
     "frontend": {
-     "acertos": 3,
-     "respondidas": 3,
+     "acertos": 2,
+     "respondidas": 2,
      "semResposta": 0,
-     "ms": 5022
+     "ms": 1779
     },
     "backend": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 2920
+    },
+    "escrita": {
+     "acertos": 6,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 1485
+    },
+    "analise": {
+     "acertos": 6,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 1773
+    },
+    "geral": {
+     "acertos": 10,
+     "respondidas": 12,
+     "semResposta": 0,
+     "ms": 3718
+    },
+    "instrucoes": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 3447
+    },
+    "contexto": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 1308
+    },
+    "etapas": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 4033
+    },
+    "tutor": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 2520
+    },
+    "agente": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 2254
+    },
+    "agente-grande": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 6212
+    },
+    "revisao": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 6042
+    },
+    "visao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    }
+   }
+  },
+  "nemotron-3-nano-omni-30b-a3b-reasoning": {
+   "via": [
+    "nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
+   ],
+   "categorias": {
+    "objetiva": {
+     "acertos": 7,
+     "respondidas": 7,
+     "semResposta": 0,
+     "ms": 2325
+    },
+    "raciocinio": {
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 4588
+    },
+    "codigo": {
+     "acertos": 5,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 3513
+    },
+    "agente": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 7411
+    },
+    "agente-grande": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 14912
+    },
+    "revisao": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 5764
+    },
+    "conversa": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 7126
+    },
+    "sql": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 21523
+    },
+    "frontend": {
+     "acertos": 1,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 3401
+    },
+    "backend": {
+     "acertos": 3,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 10297
+    },
+    "escrita": {
+     "acertos": 6,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 22152
+    },
+    "analise": {
      "acertos": 4,
      "respondidas": 5,
      "semResposta": 1,
-     "ms": 5736
+     "ms": 3756
     },
-    "escrita": {
-     "acertos": 1,
-     "respondidas": 4,
-     "semResposta": 2,
-     "ms": 21653
-    },
-    "analise": {
-     "acertos": 2,
-     "respondidas": 4,
-     "semResposta": 2,
-     "ms": 16218
+    "geral": {
+     "acertos": 7,
+     "respondidas": 12,
+     "semResposta": 0,
+     "ms": 8644
     },
     "instrucoes": {
      "acertos": 2,
      "respondidas": 2,
-     "semResposta": 1,
-     "ms": 33816
+     "semResposta": 0,
+     "ms": 4104
     },
     "contexto": {
      "acertos": 2,
      "respondidas": 2,
-     "semResposta": 1,
-     "ms": 3026
+     "semResposta": 0,
+     "ms": 3365
     },
     "etapas": {
      "acertos": 2,
      "respondidas": 2,
-     "semResposta": 1,
-     "ms": 10856
+     "semResposta": 0,
+     "ms": 11250
     },
     "tutor": {
      "acertos": 2,
      "respondidas": 2,
-     "semResposta": 1,
-     "ms": 6403
-    },
-    "agente": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 1,
-     "ms": 5032
-    },
-    "revisao": {
-     "acertos": 6,
-     "respondidas": 6,
      "semResposta": 0,
-     "ms": 10996
+     "ms": 4712
     },
     "visao": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 3,
+     "semResposta": 10,
      "ms": null
-    },
-    "ferramentas": {
-     "acertos": 3,
-     "respondidas": 3,
-     "semResposta": 0,
-     "ms": 2951
-    },
-    "agente-grande": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 3957
     }
    }
   },
-  "nemotron-3-super-120b": {
+  "glm-5.3-flash": {
    "via": [],
    "categorias": {
-    "conversa": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
     "objetiva": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "raciocinio": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 3,
-     "ms": null
-    },
-    "codigo": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "sql": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "frontend": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "backend": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "escrita": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "analise": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "instrucoes": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "contexto": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "etapas": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "tutor": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "agente": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "revisao": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "visao": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "ferramentas": {
      "acertos": 0,
      "respondidas": 0,
      "semResposta": 1,
@@ -1605,448 +1903,288 @@
     }
    }
   },
-  "command-a-reasoning": {
+  "nemotron-3.5-lightning-30b-a3b": {
    "via": [
-    "cohere/command-a-reasoning-08-2025"
+    "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b"
    ],
    "categorias": {
-    "conversa": {
-     "acertos": 0,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 2728
-    },
     "objetiva": {
-     "acertos": 1,
-     "respondidas": 1,
+     "acertos": 7,
+     "respondidas": 7,
      "semResposta": 0,
-     "ms": 2458
+     "ms": 7533
     },
     "raciocinio": {
-     "acertos": 2,
-     "respondidas": 3,
+     "acertos": 8,
+     "respondidas": 8,
      "semResposta": 0,
-     "ms": 6108
+     "ms": 22053
     },
     "codigo": {
-     "acertos": 0,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 7217
-    },
-    "sql": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 7034
-    },
-    "frontend": {
-     "acertos": 0,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 8384
-    },
-    "backend": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "escrita": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 9507
-    },
-    "analise": {
-     "acertos": 1,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 8535
-    },
-    "instrucoes": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 1936
-    },
-    "contexto": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 1512
-    },
-    "etapas": {
-     "acertos": 0,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 6743
-    },
-    "tutor": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 4596
-    },
-    "agente": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "revisao": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 1,
-     "ms": 3226
-    },
-    "visao": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "ferramentas": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 1833
-    }
-   }
-  },
-  "glm-4.7-flash": {
-   "via": [
-    "zhipu/glm-4.7-flash"
-   ],
-   "categorias": {
-    "conversa": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "objetiva": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "raciocinio": {
-     "acertos": 0,
-     "respondidas": 2,
-     "semResposta": 1,
-     "ms": 52885
-    },
-    "codigo": {
-     "acertos": 1,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 53766
-    },
-    "sql": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 37841
-    },
-    "frontend": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "backend": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "escrita": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "analise": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "instrucoes": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "contexto": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "etapas": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "tutor": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "agente": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "revisao": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "visao": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "ferramentas": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    }
-   }
-  },
-  "command-a": {
-   "via": [
-    "cohere/command-a-03-2025"
-   ],
-   "categorias": {
-    "conversa": {
-     "acertos": 0,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 3963
-    },
-    "objetiva": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 12943
-    },
-    "raciocinio": {
-     "acertos": 3,
-     "respondidas": 3,
-     "semResposta": 3,
-     "ms": 7351
-    },
-    "codigo": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 3,
-     "ms": 11288
-    },
-    "sql": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "frontend": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 1,
-     "ms": 1769
-    },
-    "backend": {
-     "acertos": 0,
-     "respondidas": 2,
-     "semResposta": 2,
-     "ms": 6839
-    },
-    "escrita": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 2,
-     "ms": 1896
-    },
-    "analise": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 2,
-     "ms": 1828
-    },
-    "instrucoes": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 1,
-     "ms": 837
-    },
-    "contexto": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 1,
-     "ms": 846
-    },
-    "etapas": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 1,
-     "ms": 4315
-    },
-    "tutor": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 1,
-     "ms": 2474
-    },
-    "agente": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 1,
-     "ms": 2593
-    },
-    "revisao": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 2,
-     "ms": 2317
-    },
-    "visao": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "ferramentas": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 1,
-     "ms": 1747
-    },
-    "agente-grande": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    }
-   }
-  },
-  "north-mini-code": {
-   "via": [
-    "cohere/north-mini-code-1-0",
-    "openrouter/cohere/north-mini-code:free"
-   ],
-   "categorias": {
-    "conversa": {
-     "acertos": 0,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 10181
-    },
-    "objetiva": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 1843
-    },
-    "raciocinio": {
      "acertos": 6,
      "respondidas": 6,
      "semResposta": 0,
-     "ms": 5235
+     "ms": 28430
     },
-    "codigo": {
+    "agente": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 13405
+    },
+    "agente-grande": {
+     "acertos": 1,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 12101
+    },
+    "revisao": {
      "acertos": 4,
      "respondidas": 4,
      "semResposta": 0,
-     "ms": 4606
+     "ms": 24110
+    },
+    "conversa": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 20050
     },
     "sql": {
      "acertos": 2,
      "respondidas": 2,
      "semResposta": 0,
-     "ms": 2728
+     "ms": 23359
     },
     "frontend": {
      "acertos": 2,
      "respondidas": 2,
      "semResposta": 0,
-     "ms": 8645
+     "ms": 23341
     },
     "backend": {
-     "acertos": 0,
-     "respondidas": 2,
-     "semResposta": 2,
-     "ms": 30119
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 30418
     },
     "escrita": {
-     "acertos": 1,
-     "respondidas": 2,
-     "semResposta": 2,
-     "ms": 9541
+     "acertos": 6,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 21940
     },
     "analise": {
-     "acertos": 0,
-     "respondidas": 2,
-     "semResposta": 2,
-     "ms": 6425
+     "acertos": 4,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 23442
+    },
+    "geral": {
+     "acertos": 9,
+     "respondidas": 12,
+     "semResposta": 0,
+     "ms": 17054
     },
     "instrucoes": {
-     "acertos": 0,
-     "respondidas": 1,
-     "semResposta": 1,
-     "ms": 5322
-    },
-    "contexto": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 1,
-     "ms": 909
-    },
-    "etapas": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 1,
-     "ms": 6370
-    },
-    "tutor": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 1,
-     "ms": 4513
-    },
-    "agente": {
-     "acertos": 0,
-     "respondidas": 1,
-     "semResposta": 1,
-     "ms": 1566
-    },
-    "revisao": {
      "acertos": 2,
      "respondidas": 2,
-     "semResposta": 2,
-     "ms": 11434
+     "semResposta": 0,
+     "ms": 24193
+    },
+    "contexto": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 12664
+    },
+    "etapas": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 25831
+    },
+    "tutor": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 11570
     },
     "visao": {
      "acertos": 0,
      "respondidas": 0,
      "semResposta": 2,
      "ms": null
-    },
-    "ferramentas": {
+    }
+   }
+  },
+  "minimax-m3.1-flash": {
+   "via": [],
+   "categorias": {
+    "objetiva": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    }
+   }
+  },
+  "nemotron-3.5-lightning": {
+   "via": [
+    "openrouter/nvidia/nemotron-3.5-lightning:free"
+   ],
+   "categorias": {
+    "objetiva": {
      "acertos": 1,
      "respondidas": 1,
-     "semResposta": 1,
-     "ms": 1041
+     "semResposta": 0,
+     "ms": 10712
+    }
+   }
+  },
+  "nemotron-3.5-super-vl": {
+   "via": [
+    "openrouter/nvidia/nemotron-3.5-super-vl:free"
+   ],
+   "categorias": {
+    "objetiva": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 4580
+    }
+   }
+  },
+  "poolside-laguna-xs-2.1": {
+   "via": [
+    "nvidia/poolside/laguna-xs-2.1"
+   ],
+   "categorias": {
+    "objetiva": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 662
+    },
+    "conversa": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 5469
+    },
+    "raciocinio": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 1811
+    },
+    "codigo": {
+     "acertos": 2,
+     "respondidas": 3,
+     "semResposta": 0,
+     "ms": 738
+    },
+    "sql": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 473
+    },
+    "frontend": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 504
+    },
+    "backend": {
+     "acertos": 2,
+     "respondidas": 3,
+     "semResposta": 0,
+     "ms": 683
+    },
+    "escrita": {
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 0,
+     "ms": 475
+    },
+    "analise": {
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 0,
+     "ms": 531
+    },
+    "geral": {
+     "acertos": 2,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 483
+    },
+    "instrucoes": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 547
+    },
+    "contexto": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 476
+    },
+    "etapas": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 481
+    },
+    "tutor": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 603
+    },
+    "agente": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 1849
     },
     "agente-grande": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 7344
+    },
+    "revisao": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 4825
+    },
+    "visao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    }
+   }
+  },
+  "qwen3.8-27b": {
+   "via": [],
+   "categorias": {
+    "objetiva": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    }
+   }
+  },
+  "gemma-4-26b-a4b": {
+   "via": [],
+   "categorias": {
+    "objetiva": {
      "acertos": 0,
      "respondidas": 0,
      "semResposta": 1,
@@ -2057,103 +2195,7 @@
   "gemma-4-31b": {
    "via": [],
    "categorias": {
-    "conversa": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
     "objetiva": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "raciocinio": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 3,
-     "ms": null
-    },
-    "codigo": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "sql": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "frontend": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "backend": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "escrita": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "analise": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "instrucoes": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "contexto": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "etapas": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "tutor": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "agente": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "revisao": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "visao": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "ferramentas": {
      "acertos": 0,
      "respondidas": 0,
      "semResposta": 1,
@@ -2161,114 +2203,10 @@
     }
    }
   },
-  "dots3-note-preview": {
-   "via": [
-    "openrouter/dots-studio/dots-3-note-preview:free"
-   ],
+  "mistral-large-4": {
+   "via": [],
    "categorias": {
-    "conversa": {
-     "acertos": 0,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 11801
-    },
     "objetiva": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 3506
-    },
-    "raciocinio": {
-     "acertos": 3,
-     "respondidas": 3,
-     "semResposta": 0,
-     "ms": 4225
-    },
-    "codigo": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 7617
-    },
-    "sql": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 8621
-    },
-    "frontend": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 11932
-    },
-    "backend": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 12015
-    },
-    "escrita": {
-     "acertos": 0,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 14484
-    },
-    "analise": {
-     "acertos": 0,
-     "respondidas": 1,
-     "semResposta": 1,
-     "ms": 10724
-    },
-    "instrucoes": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "contexto": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "etapas": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "tutor": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "agente": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "revisao": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "visao": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "ferramentas": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "agente-grande": {
      "acertos": 0,
      "respondidas": 0,
      "semResposta": 1,
@@ -2276,932 +2214,24 @@
     }
    }
   },
-  "poolside-laguna-xs-2.1": {
-   "via": [
-    "nvidia/poolside/laguna-xs-2.1"
-   ],
+  "nemotron-3.5-bolt-e4b": {
+   "via": [],
    "categorias": {
-    "conversa": {
-     "acertos": 0,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 2664
-    },
     "objetiva": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 618
-    },
-    "raciocinio": {
-     "acertos": 12,
-     "respondidas": 12,
-     "semResposta": 0,
-     "ms": 2496
-    },
-    "codigo": {
-     "acertos": 8,
-     "respondidas": 8,
-     "semResposta": 0,
-     "ms": 1283
-    },
-    "sql": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 1506
-    },
-    "frontend": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 1492
-    },
-    "backend": {
-     "acertos": 4,
-     "respondidas": 8,
-     "semResposta": 0,
-     "ms": 2140
-    },
-    "escrita": {
-     "acertos": 8,
-     "respondidas": 8,
-     "semResposta": 0,
-     "ms": 1824
-    },
-    "analise": {
-     "acertos": 8,
-     "respondidas": 8,
-     "semResposta": 0,
-     "ms": 947
-    },
-    "instrucoes": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 657
-    },
-    "contexto": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 763
-    },
-    "etapas": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 3656
-    },
-    "tutor": {
-     "acertos": 3,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 1521
-    },
-    "agente": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 1366
-    },
-    "revisao": {
-     "acertos": 8,
-     "respondidas": 8,
-     "semResposta": 0,
-     "ms": 992
-    },
-    "visao": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 4,
-     "ms": null
-    },
-    "ferramentas": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 910
-    },
-    "agente-grande": {
-     "acertos": 3,
-     "respondidas": 3,
-     "semResposta": 0,
-     "ms": 2777
-    }
-   }
-  },
-  "gpt-oss-20b": {
-   "via": [
-    "groq/openai/gpt-oss-20b"
-   ],
-   "categorias": {
-    "conversa": {
-     "acertos": 0,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 971
-    },
-    "objetiva": {
-     "acertos": 3,
-     "respondidas": 3,
      "semResposta": 1,
-     "ms": 534
-    },
-    "raciocinio": {
-     "acertos": 12,
-     "respondidas": 12,
-     "semResposta": 0,
-     "ms": 716
-    },
-    "codigo": {
-     "acertos": 5,
-     "respondidas": 7,
-     "semResposta": 1,
-     "ms": 612
-    },
-    "sql": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 950
-    },
-    "frontend": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 840
-    },
-    "backend": {
-     "acertos": 7,
-     "respondidas": 8,
-     "semResposta": 0,
-     "ms": 1153
-    },
-    "escrita": {
-     "acertos": 7,
-     "respondidas": 8,
-     "semResposta": 0,
-     "ms": 1127
-    },
-    "analise": {
-     "acertos": 2,
-     "respondidas": 6,
-     "semResposta": 2,
-     "ms": 1616
-    },
-    "instrucoes": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 796
-    },
-    "contexto": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 508
-    },
-    "etapas": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 998
-    },
-    "tutor": {
-     "acertos": 2,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 789
-    },
-    "agente": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 3,
-     "ms": 571
-    },
-    "revisao": {
-     "acertos": 8,
-     "respondidas": 8,
-     "semResposta": 0,
-     "ms": 768
-    },
-    "visao": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 4,
-     "ms": null
-    },
-    "ferramentas": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 443
-    },
-    "agente-grande": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 3,
      "ms": null
     }
    }
   },
-  "muse-glimmer-30b": {
-   "via": [
-    "nvidia/meta/muse-glimmer-30b"
-   ],
+  "step-5-preview": {
+   "via": [],
    "categorias": {
-    "conversa": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 8613
-    },
-    "objetiva": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 6437
-    },
-    "raciocinio": {
-     "acertos": 3,
-     "respondidas": 3,
-     "semResposta": 0,
-     "ms": 10615
-    },
-    "codigo": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 27105
-    },
-    "sql": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 20524
-    },
-    "frontend": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 28191
-    },
-    "backend": {
-     "acertos": 0,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 53248
-    },
-    "escrita": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 20950
-    },
-    "analise": {
-     "acertos": 1,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 77986
-    },
-    "instrucoes": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 32983
-    },
-    "contexto": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 25450
-    },
-    "etapas": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 54029
-    },
-    "tutor": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 75050
-    },
-    "agente": {
-     "acertos": 1,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 58136
-    },
-    "revisao": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 45596
-    },
-    "visao": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 10141
-    },
-    "ferramentas": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 4322
-    },
-    "agente-grande": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 22355
-    }
-   }
-  },
-  "fusion": {
-   "via": [
-    "fusion(qwen/qwen3.8-27b+poolside/laguna-xs-2.1+mistral-code-latest+command-a-reasoning-08-2025 -> nvidia/poolside/laguna-xs-2.1)",
-    "fusion(qwen/qwen3.8-27b+poolside/laguna-xs-2.1+mistral-code-latest+command-a-reasoning-08-2025 -> groq/qwen/qwen3.8-27b)",
-    "fusion(qwen/qwen3.8-27b+poolside/laguna-xs-2.1+codestral-latest+command-a-reasoning-08-2025 -> groq/qwen/qwen3.8-27b)",
-    "fusion(poolside/laguna-xs-2.1+openai/gpt-oss-120b+mistral-code-latest+command-a-reasoning-08-2025 -> nvidia/poolside/laguna-xs-2.1)",
-    "fusion(poolside/laguna-xs-2.1+openai/gpt-oss-20b+codestral-latest+command-a-reasoning-08-2025 -> groq/openai/gpt-oss-20b)",
-    "fusion(poolside/laguna-xs-2.1+openai/gpt-oss-20b+mistral-code-latest+command-a-reasoning-08-2025 -> nvidia/poolside/laguna-xs-2.1)",
-    "fusion(poolside/laguna-xs-2.1+openai/gpt-oss-20b+codestral-latest+command-a-reasoning-08-2025 -> nvidia/poolside/laguna-xs-2.1)",
-    "fusion(poolside/laguna-xs-2.1+openai/gpt-oss-20b+mistral-code-latest+north-mini-code-1-0 -> nvidia/poolside/laguna-xs-2.1)",
-    "fusion(poolside/laguna-xs-2.1+openai/gpt-oss-20b+mistral-code-latest+gemini-3.5-flash-lite -> nvidia/poolside/laguna-xs-2.1)",
-    "fusion(poolside/laguna-xs-2.1+openai/gpt-oss-120b+codestral-latest+gemini-3.5-flash-lite -> nvidia/poolside/laguna-xs-2.1)",
-    "fusion(poolside/laguna-xs-2.1+openai/gpt-oss-120b+mistral-code-latest+gemini-3.5-flash-lite -> nvidia/poolside/laguna-xs-2.1)",
-    "fusion(poolside/laguna-xs-2.1+qwen/qwen3.8-27b+gemini-3.5-flash-lite+codestral-latest -> nvidia/poolside/laguna-xs-2.1)",
-    "fusion(qwen/qwen3.8-27b+poolside/laguna-xs-2.1+mistral-code-latest+gemini-3.5-flash-lite -> groq/qwen/qwen3.8-27b)",
-    "fusion(qwen/qwen3.8-27b+poolside/laguna-xs-2.1+gemini-3.5-flash-lite+command-a-reasoning-08-2025 -> nvidia/poolside/laguna-xs-2.1)",
-    "fusion(qwen/qwen3.8-27b+poolside/laguna-xs-2.1+gemini-3.5-flash-lite+codestral-latest -> groq/qwen/qwen3.8-27b)",
-    "fusion(gemini-3.5-flash-lite+meta/muse-glimmer-30b+command-a-plus-05-2026+ministral-14b-2512 -> groq/qwen/qwen3.8-27b)",
-    "fusion(qwen/qwen3.8-27b -> tool_call:qwen/qwen3.8-27b)"
-   ],
-   "categorias": {
-    "conversa": {
-     "acertos": 0,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 9276
-    },
-    "objetiva": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 2621
-    },
-    "raciocinio": {
-     "acertos": 3,
-     "respondidas": 3,
-     "semResposta": 0,
-     "ms": 6909
-    },
-    "codigo": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 7905
-    },
-    "sql": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 5479
-    },
-    "frontend": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 9712
-    },
-    "backend": {
-     "acertos": 1,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 18506
-    },
-    "escrita": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 5078
-    },
-    "analise": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 4143
-    },
-    "instrucoes": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 2329
-    },
-    "contexto": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 1534
-    },
-    "etapas": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 10198
-    },
-    "tutor": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 3834
-    },
-    "agente": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 3374
-    },
-    "revisao": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 3413
-    },
-    "visao": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 11857
-    },
-    "ferramentas": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 433
-    }
-   }
-  },
-  "groq:qwen/qwen3.8-27b": {
-   "via": [
-    "groq/qwen/qwen3.8-27b"
-   ],
-   "categorias": {
-    "conversa": {
-     "acertos": 0,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 762
-    },
-    "objetiva": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 347
-    },
-    "raciocinio": {
-     "acertos": 12,
-     "respondidas": 12,
-     "semResposta": 0,
-     "ms": 1173
-    },
-    "codigo": {
-     "acertos": 7,
-     "respondidas": 7,
-     "semResposta": 1,
-     "ms": 454
-    },
-    "sql": {
-     "acertos": 3,
-     "respondidas": 3,
-     "semResposta": 1,
-     "ms": 471
-    },
-    "frontend": {
-     "acertos": 3,
-     "respondidas": 3,
-     "semResposta": 1,
-     "ms": 593
-    },
-    "backend": {
-     "acertos": 4,
-     "respondidas": 8,
-     "semResposta": 0,
-     "ms": 799
-    },
-    "escrita": {
-     "acertos": 8,
-     "respondidas": 8,
-     "semResposta": 0,
-     "ms": 509
-    },
-    "analise": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 4,
-     "ms": 624
-    },
-    "instrucoes": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 370
-    },
-    "contexto": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 330
-    },
-    "etapas": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 533
-    },
-    "tutor": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 1177
-    },
-    "agente": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 721
-    },
-    "revisao": {
-     "acertos": 8,
-     "respondidas": 8,
-     "semResposta": 0,
-     "ms": 617
-    },
-    "visao": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 613
-    },
-    "ferramentas": {
-     "acertos": 3,
-     "respondidas": 3,
-     "semResposta": 1,
-     "ms": 600
-    },
-    "agente-grande": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 3,
-     "ms": null
-    }
-   }
-  },
-  "groq:openai/gpt-oss-20b": {
-   "via": [
-    "groq/openai/gpt-oss-20b"
-   ],
-   "categorias": {
-    "conversa": {
-     "acertos": 0,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 971
-    },
-    "objetiva": {
-     "acertos": 3,
-     "respondidas": 3,
-     "semResposta": 1,
-     "ms": 534
-    },
-    "raciocinio": {
-     "acertos": 12,
-     "respondidas": 12,
-     "semResposta": 0,
-     "ms": 716
-    },
-    "codigo": {
-     "acertos": 5,
-     "respondidas": 7,
-     "semResposta": 1,
-     "ms": 612
-    },
-    "sql": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 950
-    },
-    "frontend": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 840
-    },
-    "backend": {
-     "acertos": 7,
-     "respondidas": 8,
-     "semResposta": 0,
-     "ms": 1153
-    },
-    "escrita": {
-     "acertos": 7,
-     "respondidas": 8,
-     "semResposta": 0,
-     "ms": 1127
-    },
-    "analise": {
-     "acertos": 2,
-     "respondidas": 6,
-     "semResposta": 2,
-     "ms": 1616
-    },
-    "instrucoes": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 796
-    },
-    "contexto": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 508
-    },
-    "etapas": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 998
-    },
-    "tutor": {
-     "acertos": 2,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 789
-    },
-    "agente": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 3,
-     "ms": 571
-    },
-    "revisao": {
-     "acertos": 8,
-     "respondidas": 8,
-     "semResposta": 0,
-     "ms": 768
-    },
-    "visao": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 4,
-     "ms": null
-    },
-    "ferramentas": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 443
-    },
-    "agente-grande": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 3,
-     "ms": null
-    }
-   }
-  },
-  "groq:openai/gpt-oss-120b": {
-   "via": [
-    "groq/openai/gpt-oss-120b"
-   ],
-   "categorias": {
-    "conversa": {
-     "acertos": 0,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 2257
-    },
-    "objetiva": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 568
-    },
-    "raciocinio": {
-     "acertos": 12,
-     "respondidas": 12,
-     "semResposta": 0,
-     "ms": 964
-    },
-    "codigo": {
-     "acertos": 8,
-     "respondidas": 8,
-     "semResposta": 0,
-     "ms": 1124
-    },
-    "sql": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 1044
-    },
-    "frontend": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 1085
-    },
-    "backend": {
-     "acertos": 8,
-     "respondidas": 8,
-     "semResposta": 0,
-     "ms": 1523
-    },
-    "escrita": {
-     "acertos": 7,
-     "respondidas": 8,
-     "semResposta": 0,
-     "ms": 756
-    },
-    "analise": {
-     "acertos": 4,
-     "respondidas": 8,
-     "semResposta": 0,
-     "ms": 2595
-    },
-    "instrucoes": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 852
-    },
-    "contexto": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 558
-    },
-    "etapas": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 1607
-    },
-    "tutor": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 1633
-    },
-    "agente": {
-     "acertos": 3,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 1038
-    },
-    "revisao": {
-     "acertos": 8,
-     "respondidas": 8,
-     "semResposta": 0,
-     "ms": 1049
-    },
-    "visao": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 4,
-     "ms": null
-    },
-    "ferramentas": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 528
-    },
-    "agente-grande": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 3,
-     "ms": null
-    }
-   }
-  },
-  "google:gemini-2.5-pro": {
-   "via": [
-    "google/gemini-2.5-pro"
-   ],
-   "categorias": {
-    "conversa": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
     "objetiva": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "raciocinio": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 6,
-     "ms": null
-    },
-    "codigo": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 4,
-     "ms": null
-    },
-    "sql": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "frontend": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "backend": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 4,
-     "ms": null
-    },
-    "escrita": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 4,
-     "ms": null
-    },
-    "analise": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 4,
-     "ms": null
-    },
-    "instrucoes": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "contexto": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "etapas": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "tutor": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "agente": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "agente-grande": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "revisao": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 4,
-     "ms": null
-    },
-    "visao": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "ferramentas": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
+     "semResposta": 1,
      "ms": null
     }
    }
@@ -3211,119 +2241,428 @@
     "google/gemini-3.1-flash-lite"
    ],
    "categorias": {
-    "conversa": {
-     "acertos": 0,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 2825
-    },
     "objetiva": {
-     "acertos": 2,
-     "respondidas": 2,
+     "acertos": 7,
+     "respondidas": 7,
      "semResposta": 0,
-     "ms": 10109
+     "ms": 768
+    },
+    "conversa": {
+     "acertos": 3,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 974
     },
     "raciocinio": {
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 713
+    },
+    "codigo": {
      "acertos": 6,
      "respondidas": 6,
      "semResposta": 0,
-     "ms": 5760
-    },
-    "codigo": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 881
+     "ms": 1419
     },
     "sql": {
      "acertos": 2,
      "respondidas": 2,
      "semResposta": 0,
-     "ms": 802
+     "ms": 772
     },
     "frontend": {
      "acertos": 2,
      "respondidas": 2,
      "semResposta": 0,
-     "ms": 1126
+     "ms": 904
     },
     "backend": {
      "acertos": 2,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 6369
+     "respondidas": 2,
+     "semResposta": 2,
+     "ms": 955
     },
     "escrita": {
-     "acertos": 2,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 1021
+     "acertos": 5,
+     "respondidas": 5,
+     "semResposta": 1,
+     "ms": 916
     },
     "analise": {
-     "acertos": 4,
-     "respondidas": 4,
+     "acertos": 5,
+     "respondidas": 5,
+     "semResposta": 1,
+     "ms": 829
+    },
+    "geral": {
+     "acertos": 12,
+     "respondidas": 12,
      "semResposta": 0,
-     "ms": 874
+     "ms": 729
     },
     "instrucoes": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 1,
-     "ms": 848
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 877
     },
     "contexto": {
      "acertos": 2,
      "respondidas": 2,
      "semResposta": 0,
-     "ms": 20419
+     "ms": 1134
     },
     "etapas": {
      "acertos": 2,
      "respondidas": 2,
      "semResposta": 0,
-     "ms": 19029
+     "ms": 847
     },
     "tutor": {
      "acertos": 2,
      "respondidas": 2,
      "semResposta": 0,
-     "ms": 6401
+     "ms": 3419
     },
     "agente": {
      "acertos": 2,
      "respondidas": 2,
      "semResposta": 0,
-     "ms": 5537
+     "ms": 13160
     },
     "agente-grande": {
      "acertos": 2,
      "respondidas": 2,
      "semResposta": 0,
-     "ms": 1889
+     "ms": 4944
     },
     "revisao": {
      "acertos": 4,
      "respondidas": 4,
      "semResposta": 0,
-     "ms": 997
+     "ms": 681
     },
     "visao": {
-     "acertos": 2,
-     "respondidas": 2,
+     "acertos": 10,
+     "respondidas": 10,
      "semResposta": 0,
-     "ms": 3045
-    },
-    "ferramentas": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 4496
+     "ms": 1342
     }
    }
   },
-  "google:gemini-3.8-flash": {
+  "google:gemini-3-flash-preview": {
    "via": [
-    "google/gemini-3.8-flash"
+    "google/gemini-3-flash-preview"
+   ],
+   "categorias": {
+    "objetiva": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 1983
+    },
+    "conversa": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 3315
+    },
+    "raciocinio": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 3311
+    },
+    "codigo": {
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 0,
+     "ms": 7046
+    },
+    "sql": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 2159
+    },
+    "frontend": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 2581
+    },
+    "backend": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 13900
+    },
+    "escrita": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 24564
+    },
+    "analise": {
+     "acertos": 1,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 24630
+    },
+    "geral": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 3194
+    },
+    "instrucoes": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 4463
+    },
+    "etapas": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 12251
+    }
+   }
+  },
+  "google:gemini-3.5-flash-lite": {
+   "via": [
+    "google/gemini-3.5-flash-lite"
+   ],
+   "categorias": {
+    "objetiva": {
+     "acertos": 7,
+     "respondidas": 7,
+     "semResposta": 0,
+     "ms": 1499
+    },
+    "conversa": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 2045
+    },
+    "raciocinio": {
+     "acertos": 6,
+     "respondidas": 7,
+     "semResposta": 1,
+     "ms": 975
+    },
+    "codigo": {
+     "acertos": 5,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 2439
+    },
+    "sql": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 9310
+    },
+    "frontend": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 5082
+    },
+    "backend": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 1207
+    },
+    "escrita": {
+     "acertos": 5,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 1212
+    },
+    "analise": {
+     "acertos": 4,
+     "respondidas": 5,
+     "semResposta": 1,
+     "ms": 1903
+    },
+    "geral": {
+     "acertos": 10,
+     "respondidas": 12,
+     "semResposta": 0,
+     "ms": 2912
+    },
+    "instrucoes": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 2630
+    },
+    "contexto": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 4545
+    },
+    "etapas": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 2694
+    },
+    "tutor": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 3559
+    },
+    "agente": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 3243
+    },
+    "agente-grande": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 1,
+     "ms": 1700
+    },
+    "revisao": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 2337
+    },
+    "visao": {
+     "acertos": 10,
+     "respondidas": 10,
+     "semResposta": 0,
+     "ms": 1164
+    }
+   }
+  },
+  "google:gemma-4-31b-it": {
+   "via": [
+    "google/gemma-4-31b-it"
+   ],
+   "categorias": {
+    "objetiva": {
+     "acertos": 1,
+     "respondidas": 2,
+     "semResposta": 2,
+     "ms": 42292
+    },
+    "conversa": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "raciocinio": {
+     "acertos": 1,
+     "respondidas": 3,
+     "semResposta": 1,
+     "ms": 22035
+    },
+    "codigo": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
+    },
+    "sql": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "frontend": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "backend": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "escrita": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
+    },
+    "analise": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
+    },
+    "geral": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 6,
+     "ms": null
+    },
+    "instrucoes": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "contexto": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "etapas": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "tutor": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "agente": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "agente-grande": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "revisao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "visao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    }
+   }
+  },
+  "google:gemma-4-26b-a4b-it": {
+   "via": [
+    "google/gemma-4-26b-a4b-it"
    ],
    "categorias": {
     "conversa": {
@@ -3333,105 +2672,105 @@
      "ms": null
     },
     "objetiva": {
+     "acertos": 1,
+     "respondidas": 3,
+     "semResposta": 0,
+     "ms": 812
+    },
+    "raciocinio": {
+     "acertos": 0,
+     "respondidas": 2,
+     "semResposta": 2,
+     "ms": 2127
+    },
+    "codigo": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 2,
+     "ms": 737
+    },
+    "sql": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "frontend": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 904
+    },
+    "backend": {
      "acertos": 0,
      "respondidas": 0,
      "semResposta": 2,
      "ms": null
     },
-    "raciocinio": {
+    "escrita": {
+     "acertos": 0,
+     "respondidas": 2,
+     "semResposta": 1,
+     "ms": 1292
+    },
+    "analise": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
+    },
+    "geral": {
      "acertos": 0,
      "respondidas": 0,
      "semResposta": 6,
      "ms": null
     },
-    "codigo": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 4,
-     "ms": null
-    },
-    "sql": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "frontend": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "backend": {
-     "acertos": 0,
-     "respondidas": 1,
-     "semResposta": 3,
-     "ms": 62963
-    },
-    "escrita": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 4,
-     "ms": null
-    },
-    "analise": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 4,
-     "ms": null
-    },
     "instrucoes": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 2,
+     "semResposta": 1,
      "ms": null
     },
     "contexto": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 2,
+     "semResposta": 1,
      "ms": null
     },
     "etapas": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 2,
+     "semResposta": 1,
      "ms": null
     },
     "tutor": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 2,
+     "semResposta": 1,
      "ms": null
     },
     "agente": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 2,
+     "semResposta": 1,
      "ms": null
     },
     "agente-grande": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 2,
+     "semResposta": 1,
      "ms": null
     },
     "revisao": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 4,
+     "semResposta": 2,
      "ms": null
     },
     "visao": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "ferramentas": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
+     "semResposta": 1,
      "ms": null
     }
    }
@@ -3441,112 +2780,137 @@
     "google/gemini-3.6-flash"
    ],
    "categorias": {
-    "conversa": {
-     "acertos": 0,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 7039
-    },
     "objetiva": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 27347
+    },
+    "conversa": {
      "acertos": 2,
      "respondidas": 2,
      "semResposta": 0,
-     "ms": 2287
+     "ms": 36746
     },
     "raciocinio": {
-     "acertos": 4,
-     "respondidas": 5,
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 3,
+     "ms": 10484
+    }
+   }
+  },
+  "google:gemini-4-helium": {
+   "via": [
+    "google/gemini-4-helium"
+   ],
+   "categorias": {
+    "conversa": {
+     "acertos": 1,
+     "respondidas": 1,
      "semResposta": 1,
-     "ms": 3866
+     "ms": 33087
+    },
+    "objetiva": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
+    },
+    "raciocinio": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 4,
+     "ms": null
     },
     "codigo": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 4,
+     "semResposta": 3,
      "ms": null
     },
     "sql": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 2,
+     "semResposta": 1,
      "ms": null
     },
     "frontend": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 2,
+     "semResposta": 1,
      "ms": null
     },
     "backend": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 4,
+     "semResposta": 2,
      "ms": null
     },
     "escrita": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 4,
+     "semResposta": 3,
      "ms": null
     },
     "analise": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 4,
+     "semResposta": 3,
+     "ms": null
+    },
+    "geral": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 6,
      "ms": null
     },
     "instrucoes": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 2,
+     "semResposta": 1,
      "ms": null
     },
     "contexto": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 2,
+     "semResposta": 1,
      "ms": null
     },
     "etapas": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 2,
+     "semResposta": 1,
      "ms": null
     },
     "tutor": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 2,
+     "semResposta": 1,
      "ms": null
     },
     "agente": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 2,
+     "semResposta": 1,
      "ms": null
     },
     "agente-grande": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 2,
+     "semResposta": 1,
      "ms": null
     },
     "revisao": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 4,
+     "semResposta": 2,
      "ms": null
     },
     "visao": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "ferramentas": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
+     "semResposta": 1,
      "ms": null
     }
    }
@@ -3556,112 +2920,2086 @@
     "google/gemini-3.5-flash"
    ],
    "categorias": {
+    "objetiva": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 2,
+     "ms": 39041
+    },
     "conversa": {
      "acertos": 0,
-     "respondidas": 3,
-     "semResposta": 0,
-     "ms": 7901
-    },
-    "objetiva": {
-     "acertos": 3,
-     "respondidas": 3,
-     "semResposta": 0,
-     "ms": 2209
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
     },
     "raciocinio": {
-     "acertos": 5,
-     "respondidas": 7,
-     "semResposta": 2,
-     "ms": 5307
-    },
-    "codigo": {
-     "acertos": 5,
-     "respondidas": 5,
-     "semResposta": 1,
-     "ms": 4636
-    },
-    "sql": {
-     "acertos": 3,
-     "respondidas": 3,
-     "semResposta": 0,
-     "ms": 4287
-    },
-    "frontend": {
      "acertos": 1,
      "respondidas": 1,
-     "semResposta": 2,
-     "ms": 7039
+     "semResposta": 3,
+     "ms": 32937
+    },
+    "codigo": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
+    },
+    "sql": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "frontend": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
     },
     "backend": {
      "acertos": 0,
-     "respondidas": 1,
-     "semResposta": 5,
-     "ms": 16823
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
     },
     "escrita": {
      "acertos": 0,
-     "respondidas": 1,
-     "semResposta": 5,
-     "ms": 7798
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
     },
     "analise": {
-     "acertos": 1,
-     "respondidas": 2,
-     "semResposta": 4,
-     "ms": 5360
-    },
-    "instrucoes": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 2,
-     "ms": 5175
-    },
-    "contexto": {
      "acertos": 0,
      "respondidas": 0,
      "semResposta": 3,
      "ms": null
     },
-    "etapas": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 3,
-     "ms": null
-    },
-    "tutor": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 3,
-     "ms": null
-    },
-    "agente": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 4,
-     "ms": null
-    },
-    "revisao": {
+    "geral": {
      "acertos": 0,
      "respondidas": 0,
      "semResposta": 6,
      "ms": null
     },
-    "visao": {
+    "instrucoes": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 3,
+     "semResposta": 1,
      "ms": null
     },
-    "ferramentas": {
+    "contexto": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 3,
+     "semResposta": 1,
+     "ms": null
+    },
+    "etapas": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "tutor": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "agente": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
      "ms": null
     },
     "agente-grande": {
      "acertos": 0,
      "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "revisao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "visao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    }
+   }
+  },
+  "google:gemini-3.7-flash": {
+   "via": [
+    "google/gemini-3.7-flash"
+   ],
+   "categorias": {
+    "conversa": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "objetiva": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 1,
+     "ms": 39234
+    },
+    "raciocinio": {
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 1,
+     "ms": 21755
+    },
+    "codigo": {
+     "acertos": 0,
+     "respondidas": 0,
      "semResposta": 3,
+     "ms": null
+    },
+    "sql": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "frontend": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "backend": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "escrita": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
+    },
+    "analise": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
+    },
+    "geral": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 6,
+     "ms": null
+    },
+    "instrucoes": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "contexto": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "etapas": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "tutor": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "agente": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "agente-grande": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "revisao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "visao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    }
+   }
+  },
+  "google:gemini-4-hydrogen": {
+   "via": [
+    "google/gemini-4-hydrogen"
+   ],
+   "categorias": {
+    "conversa": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "objetiva": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 2,
+     "ms": 4745
+    },
+    "raciocinio": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 4,
+     "ms": null
+    },
+    "codigo": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
+    },
+    "sql": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "frontend": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "backend": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "escrita": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
+    },
+    "analise": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
+    },
+    "geral": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 6,
+     "ms": null
+    },
+    "instrucoes": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "contexto": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "etapas": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "tutor": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "agente": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "agente-grande": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "revisao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "visao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    }
+   }
+  },
+  "google:gemini-3.8-flash": {
+   "via": [
+    "google/gemini-3.8-flash"
+   ],
+   "categorias": {
+    "objetiva": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 3,
+     "ms": 38698
+    },
+    "conversa": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "raciocinio": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 4,
+     "ms": null
+    },
+    "codigo": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
+    },
+    "sql": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "frontend": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "backend": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "escrita": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
+    },
+    "analise": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
+    },
+    "geral": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 6,
+     "ms": null
+    },
+    "instrucoes": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "contexto": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "etapas": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "tutor": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "agente": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "agente-grande": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "revisao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "visao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    }
+   }
+  },
+  "groq:openai/gpt-oss-120b": {
+   "via": [
+    "groq/openai/gpt-oss-120b"
+   ],
+   "categorias": {
+    "objetiva": {
+     "acertos": 6,
+     "respondidas": 7,
+     "semResposta": 0,
+     "ms": 512
+    },
+    "conversa": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 893
+    },
+    "raciocinio": {
+     "acertos": 6,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 635
+    },
+    "codigo": {
+     "acertos": 6,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 714
+    },
+    "sql": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 758
+    },
+    "frontend": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 444
+    },
+    "backend": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 675
+    },
+    "escrita": {
+     "acertos": 6,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 619
+    },
+    "analise": {
+     "acertos": 5,
+     "respondidas": 5,
+     "semResposta": 1,
+     "ms": 601
+    },
+    "geral": {
+     "acertos": 9,
+     "respondidas": 12,
+     "semResposta": 0,
+     "ms": 525
+    },
+    "instrucoes": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 703
+    },
+    "contexto": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 453
+    },
+    "etapas": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 927
+    },
+    "tutor": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 637
+    },
+    "agente": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 730
+    },
+    "agente-grande": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "revisao": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 858
+    },
+    "visao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    }
+   }
+  },
+  "groq:openai/gpt-oss-20b": {
+   "via": [
+    "groq/openai/gpt-oss-20b"
+   ],
+   "categorias": {
+    "objetiva": {
+     "acertos": 7,
+     "respondidas": 7,
+     "semResposta": 0,
+     "ms": 443
+    },
+    "conversa": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 548
+    },
+    "raciocinio": {
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 480
+    },
+    "codigo": {
+     "acertos": 6,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 915
+    },
+    "sql": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 710
+    },
+    "frontend": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 487
+    },
+    "backend": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 780
+    },
+    "escrita": {
+     "acertos": 6,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 568
+    },
+    "analise": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 2,
+     "ms": 875
+    },
+    "geral": {
+     "acertos": 10,
+     "respondidas": 12,
+     "semResposta": 0,
+     "ms": 536
+    },
+    "instrucoes": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 786
+    },
+    "contexto": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 1062
+    },
+    "etapas": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 828
+    },
+    "tutor": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 736
+    },
+    "agente": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 1,
+     "ms": 556
+    },
+    "agente-grande": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "revisao": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 947
+    },
+    "visao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    }
+   }
+  },
+  "groq:qwen/qwen3.8-27b": {
+   "via": [
+    "groq/qwen/qwen3.8-27b"
+   ],
+   "categorias": {
+    "objetiva": {
+     "acertos": 6,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 362
+    },
+    "raciocinio": {
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 494
+    },
+    "codigo": {
+     "acertos": 3,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 405
+    },
+    "sql": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 688
+    },
+    "frontend": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 409
+    },
+    "backend": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 518
+    },
+    "escrita": {
+     "acertos": 5,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 472
+    },
+    "analise": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 2,
+     "ms": 483
+    },
+    "geral": {
+     "acertos": 7,
+     "respondidas": 12,
+     "semResposta": 0,
+     "ms": 476
+    },
+    "instrucoes": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 502
+    },
+    "contexto": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 609
+    },
+    "etapas": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 484
+    },
+    "tutor": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 716
+    },
+    "agente": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 1360
+    },
+    "agente-grande": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "revisao": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 594
+    },
+    "visao": {
+     "acertos": 10,
+     "respondidas": 10,
+     "semResposta": 0,
+     "ms": 1110
+    },
+    "conversa": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 483
+    }
+   }
+  },
+  "mistral:codestral-latest": {
+   "via": [
+    "mistral/codestral-latest"
+   ],
+   "categorias": {
+    "objetiva": {
+     "acertos": 3,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 1028
+    },
+    "conversa": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 828
+    },
+    "raciocinio": {
+     "acertos": 3,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 808
+    },
+    "codigo": {
+     "acertos": 2,
+     "respondidas": 3,
+     "semResposta": 0,
+     "ms": 517
+    },
+    "sql": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 778
+    },
+    "frontend": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 567
+    },
+    "backend": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 1152
+    },
+    "escrita": {
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 0,
+     "ms": 630
+    },
+    "analise": {
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 0,
+     "ms": 774
+    },
+    "geral": {
+     "acertos": 1,
+     "respondidas": 5,
+     "semResposta": 1,
+     "ms": 508
+    },
+    "instrucoes": {
+     "acertos": 0,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 2745
+    },
+    "contexto": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 493
+    },
+    "etapas": {
+     "acertos": 0,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 716
+    },
+    "tutor": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 494
+    },
+    "agente": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 904
+    },
+    "agente-grande": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 2278
+    },
+    "revisao": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 1577
+    },
+    "visao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    }
+   }
+  },
+  "mistral:mistral-code-latest": {
+   "via": [
+    "mistral/mistral-code-latest"
+   ],
+   "categorias": {
+    "objetiva": {
+     "acertos": 3,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 651
+    },
+    "conversa": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 609
+    }
+   }
+  },
+  "mistral:ministral-14b-2512": {
+   "via": [
+    "mistral/ministral-14b-2512"
+   ],
+   "categorias": {
+    "conversa": {
+     "acertos": 1,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 837
+    },
+    "objetiva": {
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 0,
+     "ms": 869
+    },
+    "raciocinio": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 754
+    },
+    "codigo": {
+     "acertos": 2,
+     "respondidas": 3,
+     "semResposta": 0,
+     "ms": 960
+    },
+    "sql": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 675
+    },
+    "frontend": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 640
+    },
+    "backend": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 719
+    },
+    "escrita": {
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 0,
+     "ms": 688
+    },
+    "analise": {
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 0,
+     "ms": 929
+    },
+    "geral": {
+     "acertos": 2,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 1079
+    },
+    "instrucoes": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "contexto": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 894
+    },
+    "etapas": {
+     "acertos": 0,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 729
+    },
+    "tutor": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 714
+    },
+    "agente": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 2064
+    },
+    "agente-grande": {
+     "acertos": 0,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 5253
+    },
+    "revisao": {
+     "acertos": 1,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 4412
+    },
+    "visao": {
+     "acertos": 3,
+     "respondidas": 5,
+     "semResposta": 0,
+     "ms": 775
+    }
+   }
+  },
+  "mistral:ministral-8b-2512": {
+   "via": [
+    "mistral/ministral-8b-2512"
+   ],
+   "categorias": {
+    "objetiva": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 1418
+    },
+    "conversa": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 658
+    },
+    "raciocinio": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 763
+    },
+    "codigo": {
+     "acertos": 2,
+     "respondidas": 3,
+     "semResposta": 0,
+     "ms": 960
+    },
+    "sql": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 628
+    },
+    "frontend": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 878
+    },
+    "backend": {
+     "acertos": 1,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 695
+    },
+    "escrita": {
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 0,
+     "ms": 634
+    },
+    "analise": {
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 0,
+     "ms": 904
+    },
+    "geral": {
+     "acertos": 3,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 846
+    },
+    "instrucoes": {
+     "acertos": 0,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 784
+    },
+    "contexto": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 798
+    },
+    "etapas": {
+     "acertos": 0,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 972
+    },
+    "tutor": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 785
+    },
+    "agente": {
+     "acertos": 0,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 3043
+    },
+    "agente-grande": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 3448
+    },
+    "revisao": {
+     "acertos": 0,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 3439
+    },
+    "visao": {
+     "acertos": 0,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 835
+    }
+   }
+  },
+  "nvidia:nvidia/nemotron-3-ultra-550b-a55b#direto": {
+   "via": [
+    "nvidia/nvidia/nemotron-3-ultra-550b-a55b"
+   ],
+   "categorias": {
+    "conversa": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 1583
+    },
+    "objetiva": {
+     "acertos": 6,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 855
+    },
+    "raciocinio": {
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 927
+    },
+    "codigo": {
+     "acertos": 5,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 835
+    },
+    "sql": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 1230
+    },
+    "frontend": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 1053
+    },
+    "backend": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 1008
+    },
+    "escrita": {
+     "acertos": 6,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 1241
+    },
+    "analise": {
+     "acertos": 4,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 999
+    },
+    "geral": {
+     "acertos": 10,
+     "respondidas": 12,
+     "semResposta": 0,
+     "ms": 909
+    },
+    "instrucoes": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 1004
+    },
+    "contexto": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 999
+    },
+    "etapas": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 1598
+    },
+    "tutor": {
+     "acertos": 1,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 892
+    },
+    "agente": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 1,
+     "ms": 1499
+    },
+    "agente-grande": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 3984
+    },
+    "revisao": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 2309
+    },
+    "visao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    }
+   }
+  },
+  "nvidia:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning#direto": {
+   "via": [
+    "nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
+   ],
+   "categorias": {
+    "conversa": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 492
+    },
+    "objetiva": {
+     "acertos": 6,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 419
+    },
+    "raciocinio": {
+     "acertos": 6,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 521
+    },
+    "codigo": {
+     "acertos": 4,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 545
+    },
+    "sql": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 666
+    },
+    "frontend": {
+     "acertos": 0,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 832
+    },
+    "backend": {
+     "acertos": 2,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 654
+    },
+    "escrita": {
+     "acertos": 6,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 580
+    },
+    "analise": {
+     "acertos": 3,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 571
+    },
+    "geral": {
+     "acertos": 4,
+     "respondidas": 12,
+     "semResposta": 0,
+     "ms": 555
+    },
+    "instrucoes": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 2600
+    },
+    "contexto": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 474
+    },
+    "etapas": {
+     "acertos": 0,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 490
+    },
+    "tutor": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 590
+    },
+    "agente": {
+     "acertos": 0,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 1507
+    },
+    "agente-grande": {
+     "acertos": 0,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 2167
+    },
+    "revisao": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 1066
+    },
+    "visao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 10,
+     "ms": null
+    }
+   }
+  },
+  "nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b#direto": {
+   "via": [
+    "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b"
+   ],
+   "categorias": {
+    "conversa": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 734
+    },
+    "objetiva": {
+     "acertos": 6,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 916
+    },
+    "raciocinio": {
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 888
+    },
+    "codigo": {
+     "acertos": 5,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 1002
+    },
+    "sql": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 2109
+    },
+    "frontend": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 687
+    },
+    "backend": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 692
+    },
+    "escrita": {
+     "acertos": 5,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 996
+    },
+    "analise": {
+     "acertos": 5,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 873
+    },
+    "geral": {
+     "acertos": 8,
+     "respondidas": 12,
+     "semResposta": 0,
+     "ms": 757
+    },
+    "instrucoes": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 993
+    },
+    "contexto": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 934
+    },
+    "etapas": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 4664
+    },
+    "tutor": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 779
+    },
+    "agente": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 3185
+    },
+    "agente-grande": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 7312
+    },
+    "revisao": {
+     "acertos": 3,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 2151
+    },
+    "visao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 10,
+     "ms": null
+    }
+   }
+  },
+  "nvidia:nvidia/nemotron-3.5-lightning-30b-a3b#direto": {
+   "via": [
+    "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b"
+   ],
+   "categorias": {
+    "conversa": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 608
+    },
+    "objetiva": {
+     "acertos": 6,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 446
+    },
+    "raciocinio": {
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 585
+    },
+    "codigo": {
+     "acertos": 4,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 516
+    },
+    "sql": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 623
+    },
+    "frontend": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 576
+    },
+    "backend": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 632
+    },
+    "escrita": {
+     "acertos": 6,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 683
+    },
+    "analise": {
+     "acertos": 6,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 708
+    },
+    "geral": {
+     "acertos": 4,
+     "respondidas": 12,
+     "semResposta": 0,
+     "ms": 492
+    },
+    "instrucoes": {
+     "acertos": 1,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 1450
+    },
+    "contexto": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 568
+    },
+    "etapas": {
+     "acertos": 0,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 2577
+    },
+    "tutor": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 535
+    },
+    "agente": {
+     "acertos": 1,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 2263
+    },
+    "agente-grande": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 4549
+    },
+    "revisao": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 1924
+    },
+    "visao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    }
+   }
+  },
+  "nvidia:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning": {
+   "via": [
+    "nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
+   ],
+   "categorias": {
+    "objetiva": {
+     "acertos": 7,
+     "respondidas": 7,
+     "semResposta": 0,
+     "ms": 2325
+    },
+    "raciocinio": {
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 4588
+    },
+    "codigo": {
+     "acertos": 5,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 3513
+    },
+    "agente": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 7411
+    },
+    "agente-grande": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 14912
+    },
+    "revisao": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 5764
+    },
+    "conversa": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 7126
+    },
+    "sql": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 21523
+    },
+    "frontend": {
+     "acertos": 1,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 3401
+    },
+    "backend": {
+     "acertos": 3,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 10297
+    },
+    "escrita": {
+     "acertos": 6,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 22152
+    },
+    "analise": {
+     "acertos": 4,
+     "respondidas": 5,
+     "semResposta": 1,
+     "ms": 3756
+    },
+    "geral": {
+     "acertos": 7,
+     "respondidas": 12,
+     "semResposta": 0,
+     "ms": 8644
+    },
+    "instrucoes": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 4104
+    },
+    "contexto": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 3365
+    },
+    "etapas": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 11250
+    },
+    "tutor": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 4712
+    },
+    "visao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 10,
+     "ms": null
+    }
+   }
+  },
+  "nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b": {
+   "via": [
+    "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b"
+   ],
+   "categorias": {
+    "raciocinio": {
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 9095
+    },
+    "codigo": {
+     "acertos": 6,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 16863
+    },
+    "agente": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 7300
+    },
+    "agente-grande": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 4259
+    },
+    "revisao": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 13725
+    },
+    "conversa": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 4123
+    },
+    "objetiva": {
+     "acertos": 6,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 4478
+    },
+    "sql": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 4508
+    },
+    "frontend": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 8272
+    },
+    "backend": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 17472
+    },
+    "escrita": {
+     "acertos": 5,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 11277
+    },
+    "analise": {
+     "acertos": 5,
+     "respondidas": 5,
+     "semResposta": 1,
+     "ms": 10357
+    },
+    "geral": {
+     "acertos": 12,
+     "respondidas": 12,
+     "semResposta": 0,
+     "ms": 11442
+    },
+    "instrucoes": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 7097
+    },
+    "contexto": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 6663
+    },
+    "etapas": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 12292
+    },
+    "tutor": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 15061
+    },
+    "visao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 10,
+     "ms": null
+    }
+   }
+  },
+  "nvidia:nvidia/nemotron-3.5-lightning-30b-a3b": {
+   "via": [
+    "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b"
+   ],
+   "categorias": {
+    "objetiva": {
+     "acertos": 7,
+     "respondidas": 7,
+     "semResposta": 0,
+     "ms": 7533
+    },
+    "raciocinio": {
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 22053
+    },
+    "codigo": {
+     "acertos": 6,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 28430
+    },
+    "agente": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 13405
+    },
+    "agente-grande": {
+     "acertos": 1,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 12101
+    },
+    "revisao": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 24110
+    },
+    "conversa": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 20050
+    },
+    "sql": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 23359
+    },
+    "frontend": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 23341
+    },
+    "backend": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 30418
+    },
+    "escrita": {
+     "acertos": 6,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 21940
+    },
+    "analise": {
+     "acertos": 4,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 23442
+    },
+    "geral": {
+     "acertos": 9,
+     "respondidas": 12,
+     "semResposta": 0,
+     "ms": 17054
+    },
+    "instrucoes": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 24193
+    },
+    "contexto": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 12664
+    },
+    "etapas": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 25831
+    },
+    "tutor": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 11570
+    },
+    "visao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    }
+   }
+  },
+  "nvidia:nvidia/nemotron-3-ultra-550b-a55b": {
+   "via": [
+    "nvidia/nvidia/nemotron-3-ultra-550b-a55b"
+   ],
+   "categorias": {
+    "objetiva": {
+     "acertos": 7,
+     "respondidas": 7,
+     "semResposta": 0,
+     "ms": 1287
+    },
+    "conversa": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 1917
+    },
+    "raciocinio": {
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 3281
+    },
+    "codigo": {
+     "acertos": 6,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 1989
+    },
+    "sql": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 2160
+    },
+    "frontend": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 1779
+    },
+    "backend": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 2920
+    },
+    "escrita": {
+     "acertos": 6,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 1485
+    },
+    "analise": {
+     "acertos": 6,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 1773
+    },
+    "geral": {
+     "acertos": 10,
+     "respondidas": 12,
+     "semResposta": 0,
+     "ms": 3718
+    },
+    "instrucoes": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 3447
+    },
+    "contexto": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 1308
+    },
+    "etapas": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 4033
+    },
+    "tutor": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 2520
+    },
+    "agente": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 2254
+    },
+    "agente-grande": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 6212
+    },
+    "revisao": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 6042
+    },
+    "visao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
      "ms": null
     }
    }
@@ -3671,343 +5009,343 @@
     "nvidia/poolside/laguna-xs-2.1"
    ],
    "categorias": {
-    "conversa": {
-     "acertos": 0,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 2664
-    },
     "objetiva": {
      "acertos": 4,
      "respondidas": 4,
      "semResposta": 0,
-     "ms": 618
+     "ms": 662
+    },
+    "conversa": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 5469
     },
     "raciocinio": {
-     "acertos": 12,
-     "respondidas": 12,
+     "acertos": 4,
+     "respondidas": 4,
      "semResposta": 0,
-     "ms": 2496
+     "ms": 1811
     },
     "codigo": {
-     "acertos": 8,
-     "respondidas": 8,
+     "acertos": 2,
+     "respondidas": 3,
      "semResposta": 0,
-     "ms": 1283
+     "ms": 738
     },
     "sql": {
-     "acertos": 4,
-     "respondidas": 4,
+     "acertos": 1,
+     "respondidas": 1,
      "semResposta": 0,
-     "ms": 1506
+     "ms": 473
     },
     "frontend": {
-     "acertos": 4,
-     "respondidas": 4,
+     "acertos": 1,
+     "respondidas": 1,
      "semResposta": 0,
-     "ms": 1492
+     "ms": 504
     },
     "backend": {
-     "acertos": 4,
-     "respondidas": 8,
+     "acertos": 2,
+     "respondidas": 3,
      "semResposta": 0,
-     "ms": 2140
+     "ms": 683
     },
     "escrita": {
-     "acertos": 8,
-     "respondidas": 8,
+     "acertos": 3,
+     "respondidas": 3,
      "semResposta": 0,
-     "ms": 1824
+     "ms": 475
     },
     "analise": {
-     "acertos": 8,
-     "respondidas": 8,
+     "acertos": 3,
+     "respondidas": 3,
      "semResposta": 0,
-     "ms": 947
+     "ms": 531
+    },
+    "geral": {
+     "acertos": 2,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 483
     },
     "instrucoes": {
-     "acertos": 4,
-     "respondidas": 4,
+     "acertos": 1,
+     "respondidas": 1,
      "semResposta": 0,
-     "ms": 657
+     "ms": 547
     },
     "contexto": {
-     "acertos": 4,
-     "respondidas": 4,
+     "acertos": 1,
+     "respondidas": 1,
      "semResposta": 0,
-     "ms": 763
+     "ms": 476
     },
     "etapas": {
-     "acertos": 4,
-     "respondidas": 4,
+     "acertos": 1,
+     "respondidas": 1,
      "semResposta": 0,
-     "ms": 3656
+     "ms": 481
     },
     "tutor": {
-     "acertos": 3,
-     "respondidas": 4,
+     "acertos": 1,
+     "respondidas": 1,
      "semResposta": 0,
-     "ms": 1521
+     "ms": 603
     },
     "agente": {
-     "acertos": 4,
-     "respondidas": 4,
+     "acertos": 1,
+     "respondidas": 1,
      "semResposta": 0,
-     "ms": 1366
+     "ms": 1849
+    },
+    "agente-grande": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 7344
     },
     "revisao": {
-     "acertos": 8,
-     "respondidas": 8,
+     "acertos": 2,
+     "respondidas": 2,
      "semResposta": 0,
-     "ms": 992
+     "ms": 4825
     },
     "visao": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 4,
+     "semResposta": 1,
      "ms": null
-    },
-    "ferramentas": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 910
-    },
-    "agente-grande": {
-     "acertos": 3,
-     "respondidas": 3,
-     "semResposta": 0,
-     "ms": 2777
     }
    }
   },
-  "nvidia:nvidia/nemotron-3-ultra-550b-a55b": {
+  "nvidia:thinkingmachines/inkling-2-mini": {
    "via": [
-    "nvidia/nvidia/nemotron-3-ultra-550b-a55b"
+    "nvidia/thinkingmachines/inkling-2-mini"
    ],
    "categorias": {
     "conversa": {
-     "acertos": 0,
+     "acertos": 2,
      "respondidas": 2,
-     "semResposta": 1,
-     "ms": 14835
+     "semResposta": 0,
+     "ms": 8227
     },
     "objetiva": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
+    },
+    "raciocinio": {
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 1,
+     "ms": 6720
+    },
+    "codigo": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 2,
+     "ms": 32744
+    },
+    "sql": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "frontend": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "backend": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "escrita": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
+    },
+    "analise": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
+    },
+    "geral": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 6,
+     "ms": null
+    },
+    "instrucoes": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "contexto": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "etapas": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "tutor": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "agente": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "agente-grande": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "revisao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "visao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    }
+   }
+  },
+  "nvidia:thinkingmachines/inkling-2-small": {
+   "via": [
+    "nvidia/thinkingmachines/inkling-2-small"
+   ],
+   "categorias": {
+    "conversa": {
+     "acertos": 1,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 66001
+    },
+    "objetiva": {
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 0,
+     "ms": 19169
+    },
+    "raciocinio": {
+     "acertos": 3,
+     "respondidas": 3,
+     "semResposta": 1,
+     "ms": 34844
+    },
+    "codigo": {
      "acertos": 2,
      "respondidas": 2,
      "semResposta": 1,
-     "ms": 3799
-    },
-    "raciocinio": {
-     "acertos": 6,
-     "respondidas": 6,
-     "semResposta": 3,
-     "ms": 8238
-    },
-    "codigo": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 2,
-     "ms": 6871
+     "ms": 109791
     },
     "sql": {
-     "acertos": 3,
-     "respondidas": 3,
+     "acertos": 1,
+     "respondidas": 1,
      "semResposta": 0,
-     "ms": 5331
+     "ms": 54918
     },
     "frontend": {
-     "acertos": 3,
-     "respondidas": 3,
+     "acertos": 1,
+     "respondidas": 1,
      "semResposta": 0,
-     "ms": 5022
+     "ms": 69981
     },
     "backend": {
-     "acertos": 4,
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "escrita": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 1,
+     "ms": 101505
+    },
+    "analise": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 1,
+     "ms": 65798
+    },
+    "geral": {
+     "acertos": 5,
      "respondidas": 5,
      "semResposta": 1,
-     "ms": 5736
-    },
-    "escrita": {
-     "acertos": 1,
-     "respondidas": 4,
-     "semResposta": 2,
-     "ms": 21653
-    },
-    "analise": {
-     "acertos": 2,
-     "respondidas": 4,
-     "semResposta": 2,
-     "ms": 16218
+     "ms": 85953
     },
     "instrucoes": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 1,
-     "ms": 33816
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 72549
     },
     "contexto": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 1,
-     "ms": 3026
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 39185
     },
     "etapas": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 1,
-     "ms": 10856
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 101185
     },
     "tutor": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 1,
-     "ms": 6403
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 80370
     },
     "agente": {
-     "acertos": 2,
-     "respondidas": 2,
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 40958
+    },
+    "agente-grande": {
+     "acertos": 0,
+     "respondidas": 0,
      "semResposta": 1,
-     "ms": 5032
+     "ms": null
     },
     "revisao": {
-     "acertos": 6,
-     "respondidas": 6,
-     "semResposta": 0,
-     "ms": 10996
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 1,
+     "ms": 59259
     },
     "visao": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 3,
+     "semResposta": 9,
      "ms": null
-    },
-    "ferramentas": {
-     "acertos": 3,
-     "respondidas": 3,
-     "semResposta": 0,
-     "ms": 2951
-    },
-    "agente-grande": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 3957
-    }
-   }
-  },
-  "nvidia:minimaxai/minimax-m3.1-flash": {
-   "via": [
-    "nvidia/minimaxai/minimax-m3.1-flash"
-   ],
-   "categorias": {
-    "conversa": {
-     "acertos": 0,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 16867
-    },
-    "objetiva": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 28076
-    },
-    "raciocinio": {
-     "acertos": 6,
-     "respondidas": 6,
-     "semResposta": 0,
-     "ms": 10085
-    },
-    "codigo": {
-     "acertos": 3,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 43422
-    },
-    "sql": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 11546
-    },
-    "frontend": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 16945
-    },
-    "backend": {
-     "acertos": 0,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 37554
-    },
-    "escrita": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 36400
-    },
-    "analise": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 2,
-     "ms": 15356
-    },
-    "instrucoes": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 23407
-    },
-    "contexto": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 8684
-    },
-    "etapas": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 23716
-    },
-    "tutor": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 37793
-    },
-    "agente": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 20574
-    },
-    "agente-grande": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 13309
-    },
-    "revisao": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 28120
-    },
-    "visao": {
-     "acertos": 0,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 12203
-    },
-    "ferramentas": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 4217
     }
    }
   },
@@ -4018,662 +5356,584 @@
    "categorias": {
     "conversa": {
      "acertos": 0,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 41104
-    },
-    "objetiva": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 2793
-    },
-    "raciocinio": {
-     "acertos": 6,
-     "respondidas": 6,
-     "semResposta": 0,
-     "ms": 15542
-    },
-    "codigo": {
-     "acertos": 2,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 32656
-    },
-    "sql": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 29456
-    },
-    "frontend": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 46578
-    },
-    "backend": {
-     "acertos": 0,
-     "respondidas": 3,
-     "semResposta": 1,
-     "ms": 44521
-    },
-    "escrita": {
-     "acertos": 2,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 27657
-    },
-    "analise": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 31673
-    },
-    "instrucoes": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 19491
-    },
-    "contexto": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 31974
-    },
-    "etapas": {
-     "acertos": 0,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 38283
-    },
-    "tutor": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 59808
-    },
-    "agente": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 19999
-    },
-    "agente-grande": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 5727
-    },
-    "revisao": {
-     "acertos": 2,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 14293
-    },
-    "visao": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 12643
-    },
-    "ferramentas": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 22737
-    }
-   }
-  },
-  "nvidia:mistralai/mistral-large-4-1t-a52b": {
-   "via": [
-    "nvidia/mistralai/mistral-large-4-1t-a52b"
-   ],
-   "categorias": {
-    "conversa": {
-     "acertos": 0,
-     "respondidas": 1,
-     "semResposta": 1,
-     "ms": 76848
-    },
-    "objetiva": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 75196
-    },
-    "raciocinio": {
-     "acertos": 5,
-     "respondidas": 5,
-     "semResposta": 1,
-     "ms": 15497
-    },
-    "codigo": {
-     "acertos": 1,
-     "respondidas": 2,
-     "semResposta": 2,
-     "ms": 71127
-    },
-    "sql": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 1,
-     "ms": 37171
-    },
-    "frontend": {
-     "acertos": 0,
      "respondidas": 0,
      "semResposta": 2,
      "ms": null
     },
-    "backend": {
-     "acertos": 0,
-     "respondidas": 2,
-     "semResposta": 2,
-     "ms": 67526
-    },
-    "escrita": {
-     "acertos": 2,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 60591
-    },
-    "analise": {
-     "acertos": 1,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 21918
-    },
-    "instrucoes": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 46722
-    },
-    "contexto": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 1,
-     "ms": 89306
-    },
-    "etapas": {
-     "acertos": 0,
-     "respondidas": 1,
-     "semResposta": 1,
-     "ms": 50249
-    },
-    "tutor": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 1,
-     "ms": 39128
-    },
-    "agente": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 28525
-    }
-   }
-  },
-  "mistral:mistral-code-latest": {
-   "via": [
-    "mistral/mistral-code-latest"
-   ],
-   "categorias": {
-    "conversa": {
-     "acertos": 0,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 3490
-    },
     "objetiva": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 593
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
     },
     "raciocinio": {
-     "acertos": 8,
-     "respondidas": 11,
-     "semResposta": 1,
-     "ms": 2186
-    },
-    "codigo": {
-     "acertos": 8,
-     "respondidas": 8,
-     "semResposta": 0,
-     "ms": 773
-    },
-    "sql": {
-     "acertos": 3,
-     "respondidas": 3,
-     "semResposta": 1,
-     "ms": 904
-    },
-    "frontend": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 1320
-    },
-    "backend": {
-     "acertos": 4,
-     "respondidas": 7,
-     "semResposta": 1,
-     "ms": 1885
-    },
-    "escrita": {
-     "acertos": 7,
-     "respondidas": 7,
-     "semResposta": 1,
-     "ms": 924
-    },
-    "analise": {
-     "acertos": 8,
-     "respondidas": 8,
-     "semResposta": 0,
-     "ms": 1269
-    },
-    "instrucoes": {
-     "acertos": 0,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 894
-    },
-    "contexto": {
-     "acertos": 3,
-     "respondidas": 3,
-     "semResposta": 1,
-     "ms": 792
-    },
-    "etapas": {
-     "acertos": 0,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 1210
-    },
-    "tutor": {
-     "acertos": 3,
-     "respondidas": 3,
-     "semResposta": 1,
-     "ms": 1773
-    },
-    "agente": {
-     "acertos": 3,
-     "respondidas": 3,
-     "semResposta": 1,
-     "ms": 1214
-    },
-    "revisao": {
-     "acertos": 8,
-     "respondidas": 8,
-     "semResposta": 0,
-     "ms": 946
-    },
-    "visao": {
      "acertos": 0,
      "respondidas": 0,
      "semResposta": 4,
      "ms": null
     },
-    "ferramentas": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 621
-    },
-    "agente-grande": {
-     "acertos": 3,
-     "respondidas": 3,
-     "semResposta": 0,
-     "ms": 2110
-    }
-   }
-  },
-  "mistral:codestral-latest": {
-   "via": [
-    "mistral/codestral-latest"
-   ],
-   "categorias": {
-    "conversa": {
-     "acertos": 1,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 3733
-    },
-    "objetiva": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 596
-    },
-    "raciocinio": {
-     "acertos": 9,
-     "respondidas": 11,
-     "semResposta": 1,
-     "ms": 2062
-    },
     "codigo": {
-     "acertos": 8,
-     "respondidas": 8,
-     "semResposta": 0,
-     "ms": 765
-    },
-    "sql": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 932
-    },
-    "frontend": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 1641
-    },
-    "backend": {
-     "acertos": 4,
-     "respondidas": 7,
-     "semResposta": 1,
-     "ms": 2066
-    },
-    "escrita": {
-     "acertos": 7,
-     "respondidas": 7,
-     "semResposta": 1,
-     "ms": 876
-    },
-    "analise": {
-     "acertos": 7,
-     "respondidas": 7,
-     "semResposta": 1,
-     "ms": 1053
-    },
-    "instrucoes": {
-     "acertos": 0,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 982
-    },
-    "contexto": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 2,
-     "ms": 9431
-    },
-    "etapas": {
-     "acertos": 0,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 1124
-    },
-    "tutor": {
-     "acertos": 3,
-     "respondidas": 3,
-     "semResposta": 1,
-     "ms": 2722
-    },
-    "agente": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 1397
-    },
-    "revisao": {
-     "acertos": 8,
-     "respondidas": 8,
-     "semResposta": 0,
-     "ms": 915
-    },
-    "visao": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 4,
+     "semResposta": 3,
      "ms": null
     },
-    "ferramentas": {
-     "acertos": 4,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 595
-    },
-    "agente-grande": {
-     "acertos": 3,
-     "respondidas": 3,
-     "semResposta": 0,
-     "ms": 2254
-    }
-   }
-  },
-  "mistral:mistral-large-4": {
-   "via": [
-    "mistral/mistral-large-4"
-   ],
-   "categorias": {
-    "conversa": {
-     "acertos": 0,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 7186
-    },
-    "objetiva": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 10675
-    },
-    "raciocinio": {
-     "acertos": 6,
-     "respondidas": 6,
-     "semResposta": 0,
-     "ms": 3113
-    },
-    "codigo": {
-     "acertos": 1,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 6221
-    },
     "sql": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 4557
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
     },
     "frontend": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 3805
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
     },
     "backend": {
      "acertos": 0,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 6932
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
     },
     "escrita": {
-     "acertos": 2,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 6521
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
     },
     "analise": {
-     "acertos": 2,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 5117
-    },
-    "instrucoes": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 3251
-    },
-    "contexto": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 1535
-    },
-    "etapas": {
-     "acertos": 0,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 7761
-    },
-    "tutor": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 7343
-    },
-    "agente": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 1816
-    },
-    "agente-grande": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 4974
-    },
-    "revisao": {
-     "acertos": 2,
-     "respondidas": 4,
-     "semResposta": 0,
-     "ms": 6225
-    },
-    "visao": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 1208
-    },
-    "ferramentas": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 1198
-    }
-   }
-  },
-  "mistral:mistral-medium-latest": {
-   "via": [
-    "mistral/mistral-medium-latest"
-   ],
-   "categorias": {
-    "conversa": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 2,
+     "semResposta": 3,
      "ms": null
     },
-    "objetiva": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "raciocinio": {
+    "geral": {
      "acertos": 0,
      "respondidas": 0,
      "semResposta": 6,
      "ms": null
     },
-    "codigo": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 4,
-     "ms": null
-    },
-    "sql": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "frontend": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "backend": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 4,
-     "ms": null
-    },
-    "escrita": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 4,
-     "ms": null
-    },
-    "analise": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 4,
-     "ms": null
-    },
     "instrucoes": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 2,
+     "semResposta": 1,
      "ms": null
     },
     "contexto": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 2,
+     "semResposta": 1,
      "ms": null
     },
     "etapas": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 2,
+     "semResposta": 1,
      "ms": null
     },
     "tutor": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 2,
+     "semResposta": 1,
      "ms": null
     },
     "agente": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 2,
+     "semResposta": 1,
      "ms": null
     },
     "agente-grande": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 2,
+     "semResposta": 1,
      "ms": null
     },
     "revisao": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 4,
+     "semResposta": 2,
      "ms": null
     },
     "visao": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 2,
+     "semResposta": 1,
      "ms": null
-    },
-    "ferramentas": {
+    }
+   }
+  },
+  "nvidia:minimaxai/minimax-m3.1-flash": {
+   "via": [
+    "nvidia/minimaxai/minimax-m3.1-flash"
+   ],
+   "categorias": {
+    "conversa": {
      "acertos": 0,
      "respondidas": 0,
      "semResposta": 2,
      "ms": null
+    },
+    "objetiva": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
+    },
+    "raciocinio": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 4,
+     "ms": null
+    },
+    "codigo": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
+    },
+    "sql": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "frontend": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "backend": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "escrita": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
+    },
+    "analise": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
+    },
+    "geral": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 6,
+     "ms": null
+    },
+    "instrucoes": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "contexto": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "etapas": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "tutor": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "agente": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "agente-grande": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "revisao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "visao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    }
+   }
+  },
+  "nvidia:z-ai/glm-5.3-flash": {
+   "via": [
+    "nvidia/z-ai/glm-5.3-flash"
+   ],
+   "categorias": {
+    "conversa": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "objetiva": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
+    },
+    "raciocinio": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 4,
+     "ms": null
+    },
+    "codigo": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
+    },
+    "sql": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "frontend": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "backend": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "escrita": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
+    },
+    "analise": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
+    },
+    "geral": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 6,
+     "ms": null
+    },
+    "instrucoes": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "contexto": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "etapas": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "tutor": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "agente": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "agente-grande": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "revisao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "visao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    }
+   }
+  },
+  "nvidia:moonshotai/kimi-k3.1-pro": {
+   "via": [
+    "nvidia/moonshotai/kimi-k3.1-pro"
+   ],
+   "categorias": {
+    "conversa": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "objetiva": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
+    },
+    "raciocinio": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 4,
+     "ms": null
+    },
+    "codigo": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
+    },
+    "sql": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "frontend": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "backend": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "escrita": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
+    },
+    "analise": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
+    },
+    "geral": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 6,
+     "ms": null
+    },
+    "instrucoes": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "contexto": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "etapas": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "tutor": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "agente": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "agente-grande": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "revisao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "visao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    }
+   }
+  },
+  "nvidia:qwen/qwen4-35b-a3b": {
+   "via": [
+    "nvidia/qwen/qwen4-35b-a3b"
+   ],
+   "categorias": {
+    "conversa": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "objetiva": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
+    },
+    "raciocinio": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 4,
+     "ms": null
+    },
+    "codigo": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
+    },
+    "sql": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "frontend": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "backend": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "escrita": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
+    },
+    "analise": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 3,
+     "ms": null
+    },
+    "geral": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 6,
+     "ms": null
+    },
+    "instrucoes": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "contexto": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "etapas": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "tutor": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "agente": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "agente-grande": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    },
+    "revisao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
+    },
+    "visao": {
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 1,
+     "ms": null
+    }
+   }
+  },
+  "mistral:codestral-2508": {
+   "via": [
+    "mistral/codestral-2508"
+   ],
+   "categorias": {
+    "objetiva": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 662
     }
    }
   },
@@ -4682,343 +5942,408 @@
     "google/gemini-flash-lite-latest"
    ],
    "categorias": {
-    "conversa": {
-     "acertos": 0,
-     "respondidas": 1,
-     "semResposta": 1,
-     "ms": 6675
-    },
     "objetiva": {
      "acertos": 1,
      "respondidas": 1,
-     "semResposta": 1,
-     "ms": 935
+     "semResposta": 0,
+     "ms": 1664
+    }
+   }
+  },
+  "mistral:ministral-14b-latest": {
+   "via": [
+    "mistral/ministral-14b-latest"
+   ],
+   "categorias": {
+    "objetiva": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 681
+    }
+   }
+  },
+  "openrouter:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free": {
+   "via": [
+    "openrouter/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
+   ],
+   "categorias": {
+    "objetiva": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 1947
+    }
+   }
+  },
+  "openrouter:nvidia/nemotron-3.5-lightning:free": {
+   "via": [
+    "openrouter/nvidia/nemotron-3.5-lightning:free"
+   ],
+   "categorias": {
+    "objetiva": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 10712
+    }
+   }
+  },
+  "openrouter:nvidia/nemotron-3.5-super-vl:free": {
+   "via": [
+    "openrouter/nvidia/nemotron-3.5-super-vl:free"
+   ],
+   "categorias": {
+    "objetiva": {
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 0,
+     "ms": 4580
+    }
+   }
+  },
+  "nemotron-3-ultra-550b#direto": {
+   "via": [
+    "nvidia/nvidia/nemotron-3-ultra-550b-a55b"
+   ],
+   "categorias": {
+    "conversa": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 1583
+    },
+    "objetiva": {
+     "acertos": 6,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 855
     },
     "raciocinio": {
-     "acertos": 3,
-     "respondidas": 3,
-     "semResposta": 3,
-     "ms": 3691
+     "acertos": 8,
+     "respondidas": 8,
+     "semResposta": 0,
+     "ms": 927
     },
     "codigo": {
-     "acertos": 2,
-     "respondidas": 2,
-     "semResposta": 2,
-     "ms": 3183
+     "acertos": 5,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 835
     },
     "sql": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 1,
-     "ms": 3341
-    },
-    "frontend": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 1,
-     "ms": 2064
-    },
-    "backend": {
-     "acertos": 1,
-     "respondidas": 2,
-     "semResposta": 2,
-     "ms": 3859
-    },
-    "escrita": {
-     "acertos": 1,
-     "respondidas": 2,
-     "semResposta": 2,
-     "ms": 2673
-    },
-    "analise": {
      "acertos": 2,
      "respondidas": 2,
-     "semResposta": 2,
-     "ms": 2359
+     "semResposta": 0,
+     "ms": 1230
+    },
+    "frontend": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 1053
+    },
+    "backend": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 1008
+    },
+    "escrita": {
+     "acertos": 6,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 1241
+    },
+    "analise": {
+     "acertos": 4,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 999
+    },
+    "geral": {
+     "acertos": 10,
+     "respondidas": 12,
+     "semResposta": 0,
+     "ms": 909
     },
     "instrucoes": {
-     "acertos": 0,
-     "respondidas": 1,
-     "semResposta": 1,
-     "ms": 1634
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 1004
     },
     "contexto": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 1,
-     "ms": 934
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 999
     },
     "etapas": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 1,
-     "ms": 1035
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 1598
     },
     "tutor": {
      "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 1,
-     "ms": 3666
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 892
     },
     "agente": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
+     "acertos": 1,
+     "respondidas": 1,
+     "semResposta": 1,
+     "ms": 1499
+    },
+    "agente-grande": {
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 3984
     },
     "revisao": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 4,
-     "ms": null
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 2309
     },
     "visao": {
      "acertos": 0,
      "respondidas": 0,
      "semResposta": 2,
-     "ms": null
-    },
-    "ferramentas": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
-    },
-    "agente-grande": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
      "ms": null
     }
    }
   },
-  "openrouter:dots-studio/dots-3-note-preview:free": {
+  "nemotron-3-nano-omni-30b-a3b-reasoning#direto": {
    "via": [
-    "openrouter/dots-studio/dots-3-note-preview:free"
+    "nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
    ],
    "categorias": {
     "conversa": {
-     "acertos": 0,
-     "respondidas": 1,
+     "acertos": 4,
+     "respondidas": 4,
      "semResposta": 0,
-     "ms": 11801
+     "ms": 492
     },
     "objetiva": {
-     "acertos": 1,
-     "respondidas": 1,
+     "acertos": 6,
+     "respondidas": 6,
      "semResposta": 0,
-     "ms": 3506
+     "ms": 419
     },
     "raciocinio": {
-     "acertos": 3,
-     "respondidas": 3,
+     "acertos": 6,
+     "respondidas": 8,
      "semResposta": 0,
-     "ms": 4225
+     "ms": 521
     },
     "codigo": {
+     "acertos": 4,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 545
+    },
+    "sql": {
      "acertos": 2,
      "respondidas": 2,
      "semResposta": 0,
-     "ms": 7617
-    },
-    "sql": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 8621
+     "ms": 666
     },
     "frontend": {
-     "acertos": 1,
-     "respondidas": 1,
+     "acertos": 0,
+     "respondidas": 2,
      "semResposta": 0,
-     "ms": 11932
+     "ms": 832
     },
     "backend": {
      "acertos": 2,
-     "respondidas": 2,
+     "respondidas": 4,
      "semResposta": 0,
-     "ms": 12015
+     "ms": 654
     },
     "escrita": {
-     "acertos": 0,
-     "respondidas": 2,
+     "acertos": 6,
+     "respondidas": 6,
      "semResposta": 0,
-     "ms": 14484
+     "ms": 580
     },
     "analise": {
-     "acertos": 0,
-     "respondidas": 1,
-     "semResposta": 1,
-     "ms": 10724
+     "acertos": 3,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 571
+    },
+    "geral": {
+     "acertos": 4,
+     "respondidas": 12,
+     "semResposta": 0,
+     "ms": 555
     },
     "instrucoes": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 2600
     },
     "contexto": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 474
     },
     "etapas": {
      "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 490
     },
     "tutor": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
+     "acertos": 2,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 590
     },
     "agente": {
      "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 1507
+    },
+    "agente-grande": {
+     "acertos": 0,
+     "respondidas": 2,
+     "semResposta": 0,
+     "ms": 2167
     },
     "revisao": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 2,
-     "ms": null
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 1066
     },
     "visao": {
      "acertos": 0,
      "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "ferramentas": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
-     "ms": null
-    },
-    "agente-grande": {
-     "acertos": 0,
-     "respondidas": 0,
-     "semResposta": 1,
+     "semResposta": 10,
      "ms": null
     }
    }
   },
-  "nvidia:meta/muse-glimmer-30b": {
+  "nemotron-3.5-lightning-30b-a3b#direto": {
    "via": [
-    "nvidia/meta/muse-glimmer-30b"
+    "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b"
    ],
    "categorias": {
     "conversa": {
-     "acertos": 1,
-     "respondidas": 1,
+     "acertos": 4,
+     "respondidas": 4,
      "semResposta": 0,
-     "ms": 8613
+     "ms": 608
     },
     "objetiva": {
-     "acertos": 1,
-     "respondidas": 1,
+     "acertos": 6,
+     "respondidas": 6,
      "semResposta": 0,
-     "ms": 6437
+     "ms": 446
     },
     "raciocinio": {
-     "acertos": 3,
-     "respondidas": 3,
+     "acertos": 8,
+     "respondidas": 8,
      "semResposta": 0,
-     "ms": 10615
+     "ms": 585
     },
     "codigo": {
-     "acertos": 2,
-     "respondidas": 2,
+     "acertos": 4,
+     "respondidas": 6,
      "semResposta": 0,
-     "ms": 27105
+     "ms": 516
     },
     "sql": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 20524
-    },
-    "frontend": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 28191
-    },
-    "backend": {
-     "acertos": 0,
-     "respondidas": 2,
-     "semResposta": 0,
-     "ms": 53248
-    },
-    "escrita": {
      "acertos": 2,
      "respondidas": 2,
      "semResposta": 0,
-     "ms": 20950
+     "ms": 623
     },
-    "analise": {
-     "acertos": 1,
+    "frontend": {
+     "acertos": 2,
      "respondidas": 2,
      "semResposta": 0,
-     "ms": 77986
+     "ms": 576
+    },
+    "backend": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 632
+    },
+    "escrita": {
+     "acertos": 6,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 683
+    },
+    "analise": {
+     "acertos": 6,
+     "respondidas": 6,
+     "semResposta": 0,
+     "ms": 708
+    },
+    "geral": {
+     "acertos": 4,
+     "respondidas": 12,
+     "semResposta": 0,
+     "ms": 492
     },
     "instrucoes": {
      "acertos": 1,
-     "respondidas": 1,
+     "respondidas": 2,
      "semResposta": 0,
-     "ms": 32983
+     "ms": 1450
     },
     "contexto": {
-     "acertos": 1,
-     "respondidas": 1,
+     "acertos": 2,
+     "respondidas": 2,
      "semResposta": 0,
-     "ms": 25450
+     "ms": 568
     },
     "etapas": {
-     "acertos": 1,
-     "respondidas": 1,
+     "acertos": 0,
+     "respondidas": 2,
      "semResposta": 0,
-     "ms": 54029
+     "ms": 2577
     },
     "tutor": {
-     "acertos": 1,
-     "respondidas": 1,
+     "acertos": 2,
+     "respondidas": 2,
      "semResposta": 0,
-     "ms": 75050
+     "ms": 535
     },
     "agente": {
      "acertos": 1,
      "respondidas": 2,
      "semResposta": 0,
-     "ms": 58136
+     "ms": 2263
     },
-    "revisao": {
+    "agente-grande": {
      "acertos": 2,
      "respondidas": 2,
      "semResposta": 0,
-     "ms": 45596
+     "ms": 4549
+    },
+    "revisao": {
+     "acertos": 4,
+     "respondidas": 4,
+     "semResposta": 0,
+     "ms": 1924
     },
     "visao": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 10141
-    },
-    "ferramentas": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 4322
-    },
-    "agente-grande": {
-     "acertos": 1,
-     "respondidas": 1,
-     "semResposta": 0,
-     "ms": 22355
+     "acertos": 0,
+     "respondidas": 0,
+     "semResposta": 2,
+     "ms": null
     }
    }
   }

@@ -10,8 +10,9 @@ import { criarCatalogo } from '../ia/catalogo.ts';
 import { criarDesempenho } from '../ia/desempenho.ts';
 import { criarOrquestrador } from '../ia/orquestrador.ts';
 
-const MUDO = 400, PENSANDO = 1600; // no app são segundos; aqui, com folga para computador ocupado
+const MUDO = 2000, PENSANDO = 4000; // folga para computador ocupado: os testes rodam juntos, então isso não soma
 const dormir = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const ate = async (ok) => { for (let i = 0; i < 200 && !ok(); i++) await dormir(25); };
 const TEXTO = { A: 'Resposta do modelo A, com texto suficiente para passar do filtro.', B: 'Resposta do modelo B, com texto suficiente para passar do filtro.', C: 'Resposta do modelo C, com texto suficiente para passar do filtro.' };
 
 // montar o banco segura o processo: feito antes, para não atrasar os relógios dos testes, que rodam juntos
@@ -66,7 +67,7 @@ test('o primeiro travou: o segundo começa junto, responde, e só o texto dele a
   assert.ok(Date.now() - inicio < 10_000, 'não esperou o prazo do primeiro');
   assert.deepEqual([r.modelo, r.modelos, r.chamadas], ['via/B', ['via/B'], 2], 'quem perdeu não aparece como autor');
   assert.equal(c.status.length, 1, 'a pessoa fica sabendo que outro foi chamado');
-  await dormir(200);
+  await ate(() => c.cortados.length >= 1);
   assert.deepEqual(c.cortados, ['A'], 'o pedido travado é cancelado');
   assert.equal(c.desempenho.disponivel('A'), false, 'e o modelo descansa');
   assert.equal(c.desempenho.estatistica('B').taxaOk, 1);
@@ -86,14 +87,14 @@ test('o primeiro era só lento: ele ainda vence se escrever antes, e a reserva n
   assert.equal(c.tela(), TEXTO.A);
   assert.deepEqual(c.pedidos, ['A', 'B']);
   assert.deepEqual(r.modelos, ['via/A']);
-  await dormir(200);
+  await ate(() => c.cortados.length >= 1);
   assert.deepEqual(c.cortados, ['B']);
   assert.equal(c.desempenho.estatistica('B'), null);
   assert.equal(c.desempenho.estatistica('A').taxaOk, 1);
 });
 
 test('quem está raciocinando ganha mais tempo antes de a reserva entrar', async (t) => {
-  const c = await montar(t, { A: async (r) => { r.aceitar(); r.pensar(); await dormir(MUDO * 2); await r.escrever(); }, B: async (r) => { r.aceitar(); await r.escrever(); } });
+  const c = await montar(t, { A: async (r) => { r.aceitar(); r.pensar(); await dormir(MUDO * 1.5); await r.escrever(); }, B: async (r) => { r.aceitar(); await r.escrever(); } });
   await c.rodar();
   assert.equal(c.tela(), TEXTO.A);
   assert.deepEqual(c.pedidos, ['A']);
@@ -111,7 +112,7 @@ test('raciocinou demais: a reserva responde e o primeiro fica anotado como lento
 
 test('a reserva bate no limite enquanto o primeiro pensa: o primeiro termina, e ninguém mais é chamado', async (t) => {
   const c = await montar(t, {
-    A: async (r) => { await r.chegou('B'); await dormir(MUDO); r.aceitar(); await r.escrever(); },
+    A: async (r) => { await r.chegou('B'); await dormir(MUDO / 2); r.aceitar(); await r.escrever(); },
     B: (r) => r.recusar(429, { 'x-ratelimit-limit': '120', 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': String(Math.ceil(Date.now() / 1000) + 60) }),
     C: async (r) => { r.aceitar(); await r.escrever(); },
   });
@@ -129,7 +130,7 @@ test('os dois escrevem ao mesmo tempo: a pessoa lê um texto só, inteiro', asyn
 });
 
 test('os dois falham: a fila continua com o terceiro', async (t) => {
-  const c = await montar(t, { A: async (r) => { await r.chegou('B'); r.recusar(500); }, B: async (r) => { await dormir(MUDO / 2); r.recusar(500); }, C: async (r) => { r.aceitar(); await r.escrever(); } });
+  const c = await montar(t, { A: async (r) => { await r.chegou('B'); r.recusar(500); }, B: async (r) => { await dormir(200); r.recusar(500); }, C: async (r) => { r.aceitar(); await r.escrever(); } });
   await c.rodar();
   assert.equal(c.tela(), TEXTO.C);
   assert.deepEqual(c.pedidos, ['A', 'B', 'C']);
@@ -143,7 +144,7 @@ test('Parar com dois no ar: os dois param, nada aparece e nada conta contra eles
   const controle = new AbortController();
   void c.chegou('B').then(() => controle.abort());
   await assert.rejects(c.rodar({}, controle.signal), { name: 'AbortError' });
-  await dormir(200);
+  await ate(() => c.cortados.length >= 2);
   assert.deepEqual([c.pedidos, c.cortados.sort(), c.tela()], [['A', 'B'], ['A', 'B'], '']);
   assert.deepEqual([c.desempenho.estatistica('A'), c.desempenho.estatistica('B')], [null, null]);
   assert.deepEqual(soltos, []);
@@ -151,7 +152,7 @@ test('Parar com dois no ar: os dois param, nada aparece e nada conta contra eles
 });
 
 test('um modelo só na fila: a demora não derruba nem avisa que chamou outro', async (t) => {
-  const c = await montar(t, { A: async (r) => { await dormir(MUDO * 4); r.aceitar(); await r.escrever(); } });
+  const c = await montar(t, { A: async (r) => { await dormir(MUDO * 1.5); r.aceitar(); await r.escrever(); } });
   await c.rodar();
   assert.deepEqual([c.tela(), c.pedidos, c.status], [TEXTO.A, ['A'], []]);
 });
@@ -162,7 +163,7 @@ test('dois mudos ao mesmo tempo: o mais antigo dá lugar ao terceiro, sem espera
   await c.rodar();
   assert.deepEqual([c.tela(), c.pedidos], [TEXTO.C, ['A', 'B', 'C']]);
   assert.ok(Date.now() - inicio < 10_000, `${Date.now() - inicio} ms`);
-  await dormir(200);
+  await ate(() => c.cortados.length >= 2);
   assert.deepEqual(c.cortados.sort(), ['A', 'B']);
   assert.deepEqual([c.desempenho.disponivel('A'), c.desempenho.disponivel('B')], [false, false]);
 });

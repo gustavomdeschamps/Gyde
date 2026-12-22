@@ -5,7 +5,7 @@
 // Se um modelo falhar (fora do ar, cota, resposta inválida), o próximo assume sem o usuário ver erro.
 // Toda cadeia termina em 'auto' para funcionar com qualquer conjunto de chaves que a pessoa tiver no FreeLLMAPI.
 
-import type { Router, Registro, MensagemIA } from './tipos.ts';
+import type { ErroGyde, Router, Registro, MensagemIA } from './tipos.ts';
 import { comoErro, erroGyde } from './tipos.ts';
 import { semVariante } from './ia/adaptadores.ts';
 
@@ -59,8 +59,16 @@ export interface PedidoCompletar {
   cadeia: string[]; messages: MensagemIA[]; max_tokens?: number; temperature?: number;
   signal?: AbortSignal; valida?: (texto: string) => boolean; registro?: Registro | undefined; tempoLimite?: number; aoTentar?: () => void; recuperarAcao?: boolean;
 }
+// Fila vazia: ninguém conectado, ou ninguém que leia a imagem do pedido.
+export function semModelo(messages: MensagemIA[]): ErroGyde {
+  const comImagem = messages.some((m) => Array.isArray(m.content) && m.content.some((p) => p.type === 'image_url'));
+  return erroGyde(comImagem
+    ? 'Nenhuma das IAs conectadas lê imagens. Conecte o Google ou o Groq em Configurações > Conectar IA: os dois leem.'
+    : 'A IA ainda não está conectada. Abra Configurações > Conectar IA e cole uma chave grátis.', { status: 503, final: true });
+}
+
 export async function completar(router: Router, { cadeia, messages, max_tokens = 4000, temperature = 0.2, signal, valida, registro, tempoLimite = 90_000, aoTentar, recuperarAcao }: PedidoCompletar): Promise<{ texto: string; modelo: string; cortado: boolean }> {
-  if (!cadeia.length) throw erroGyde('A IA ainda não está conectada. Abra Configurações > Conectar IA e cole uma chave grátis.', { status: 503, final: true });
+  if (!cadeia.length) throw semModelo(messages);
   let ultimoErro = new Error('Nenhum modelo respondeu.');
   for (const model of cadeia) {
     try {

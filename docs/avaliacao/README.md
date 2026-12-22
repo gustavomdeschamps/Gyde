@@ -106,80 +106,83 @@ verificação. Os dois critérios de "vibe" mais visíveis (começar pela respos
 anterior com esses modelos, então a medição não mostra ganho neles. O critério "o código roda" conta como falha um
 bloco que mostra um erro de propósito sem avisar antes, o que pesa um pouco contra o guia anterior.
 
-## Provedores diretos (09/11/2026)
+## Modelos em 40 tarefas (22/12/2026)
 
-Medições com as chaves grátis ligadas direto (NVIDIA, Google, Groq e Mistral), sem o FreeLLMAPI. São a base de
-`pacotes/servidor/ia/medicoes.json`, que o roteador usa para escolher o modelo de cada pedido.
+`ferramentas/avaliar-modelos.mjs`, com as tarefas de `ferramentas/avaliacao-tarefas.mjs`: 36 de texto e 4 de imagem, até 2
+vezes cada, com as instruções, o filtro e os prazos do app. São a base de `pacotes/servidor/ia/medicoes.json`, que o roteador usa para
+escolher o modelo de cada pedido. Dados: `modelos-2026-12-22-{nvidia,google,groq,mistral,freellmapi}.json`. As rodadas de novembro,
+que estas substituem, ficam no histórico do git.
 
-| Arquivos | O que mede |
+A correção é automática, sem nota dada por IA:
+
+| Categoria (tarefas) | Como é corrigida |
 |---|---|
-| `provedor-*.json` | as 17 categorias acima, um provedor por vez (`provedor-google-sozinho` sem cair em outro) |
-| `forja-*.json` | a Forja com as tarefas de `ferramentas/avaliar-forja.mjs` (`forja-groq-corrigido`: depois do conserto do erro 400 do Groq) |
-| `chat-*.json` | o chat (tempo e acertos), inclusive a dupla NVIDIA + Groq |
+| Conversa (2), pergunta objetiva (3) | tamanho, português, sem títulos nem emoji; resposta certa; dizer que não sabe o futuro |
+| Assuntos gerais (6) | fatos do Brasil; não cair em pergunta com premissa falsa nem inventar um livro; tradução, correção de texto e um plano com as contas certas |
+| Raciocínio (4) | resultado exato de conta, ordem, conjuntos e quantidades |
+| Código (3) | o código roda contra casos de teste (JavaScript) e `assert` (Python) |
+| SQL, frontend, backend (4) | a consulta roda em SQLite; HTML que escapa o que vem do usuário; validação e limitador passo a passo |
+| Escrita (3) | só as regras pedidas (acróstico, palavras proibidas, pronto para enviar). **A qualidade do texto não é medida** |
+| Análise (3) | números de um log e de um resumo calculados aqui; dizer que a informação não está no texto |
+| Instruções, contexto, etapas, tutor (4) | formato exato; usar o que foi dito antes; todas as etapas na ordem; explicar sem entregar o código |
+| Agente (2), revisão (2) | formato da Forja; arquivo certo num pedido grande; achar um bug plantado e não inventar problema em código certo |
+| Imagem (4) | cores de um PNG; linha e causa de um erro num print; números de um gráfico; a conta de um exercício com figura |
 
-## Modelos em 17 categorias (04/11/2026)
+"Sem resposta" é recusa ou demora além do prazo do app: indisponibilidade naquela hora, contada à parte dos erros. O tempo é a
+mediana até o **primeiro texto na tela**. `#direto` é o mesmo modelo com o raciocínio desligado. Sem prefixo, o modelo veio pelo
+FreeLLMAPI. "Sem resposta" em Imagens: o modelo não lê imagens ou o serviço estava fora do ar. Ordem: acertos, com correção de
+amostra pequena.
 
-`ferramentas/avaliar-modelos.mjs`, com as tarefas de `ferramentas/avaliacao-tarefas.mjs`. A correção é automática: código roda
-contra testes, SQL roda num banco de verdade, números são conferidos com o valor calculado.
+| Modelo | Certas / respondidas | Sem resposta | Primeiro texto | Imagens |
+|---|---|---|---|---|
+| `nvidia:nemotron-3.5-super-vl-120b-a12b` | 70/71 | 1 | 8,6 s | sem resposta |
+| `google:gemini-3.1-flash-lite` | 67/68 | 4 | 0,8 s | 10/10 |
+| `nvidia:nemotron-3-ultra-550b-a55b` | 70/72 | 0 | 2,2 s | sem resposta |
+| `groq:gpt-oss-20b` | 65/67 | 5 | 0,5 s | sem resposta |
+| `nvidia:inkling-2-small` | 26/27 | 9 | 65,8 s | sem resposta |
+| `google:gemini-3-flash-preview` | 25/26 | 0 | 3,3 s | — |
+| `nvidia:nemotron-3.5-lightning-30b-a3b` | 66/72 | 0 | 17,1 s | sem resposta |
+| `nvidia:nemotron-3-ultra-550b-a55b#direto` | 65/71 | 1 | 1,0 s | sem resposta |
+| `google:gemini-3.5-flash-lite` | 63/69 | 3 | 1,9 s | 10/10 |
+| `groq:gpt-oss-120b` | 63/69 | 3 | 0,6 s | sem resposta |
+| `command-a-2` | 30/32 | 0 | 2,2 s | — |
+| `glm-4.5-flash` | 20/21 | 16 | 49,5 s | sem resposta |
+| `nvidia:nemotron-3.5-super-vl-120b-a12b#direto` | 64/72 | 0 | 0,8 s | sem resposta |
+| `nvidia:nemotron-3-nano-omni-30b-a3b-reasoning` | 62/71 | 1 | 5,4 s | sem resposta |
+| `groq:qwen3.8-27b` | 59/68 | 4 | 0,4 s | 10/10 |
+| `north-mini-code` | 28/32 | 0 | 1,5 s | — |
+| `nvidia:laguna-xs-2.1` | 31/37 | 0 | 0,5 s | sem resposta |
+| `nvidia:nemotron-3.5-lightning-30b-a3b#direto` | 58/72 | 0 | 0,5 s | sem resposta |
+| `mistral:codestral-latest` | 26/35 | 1 | 0,7 s | sem resposta |
+| `mistral:ministral-14b-2512` | 26/35 | 1 | 0,8 s | 3/5 |
+| `mistral:ministral-8b-2512` | 26/36 | 0 | 0,8 s | 0/1 |
+| `nvidia:nemotron-3-nano-omni-30b-a3b-reasoning#direto` | 47/72 | 0 | 0,5 s | sem resposta |
 
-| Categoria | Como é corrigida |
-|---|---|
-| Conversa, pergunta objetiva | tamanho, português, sem títulos nem emoji; resposta certa |
-| Raciocínio (3) | resultado exato de conta, ordem e conjuntos |
-| Código JS, Python | 6 casos; `assert` no código corrigido |
-| SQL | a consulta roda em SQLite com dados de teste |
-| Frontend | HTML gerado, inclusive escapar o que vem do usuário |
-| Backend (2) | validação com 7 casos; limitador de pedidos passo a passo |
-| Escrita (2) | só as regras pedidas (acróstico, palavras proibidas, pronto para enviar). **A qualidade do texto não é medida** |
-| Análise (2) | números de um log calculados aqui; dizer que a informação não está no texto |
-| Instruções, contexto, etapas | formato exato; usar o que foi dito antes na conversa; todas as etapas na ordem |
-| Tutor | explicar sem entregar o código corrigido |
-| Agente, projeto grande | formato da Forja; ir ao arquivo certo num pedido grande |
-| Revisão (2) | achar um bug plantado; não inventar problema em código certo |
-| Imagem, ferramentas | dizer as duas cores de um PNG; chamar a ferramenta nativa |
-
-"Limite" é a recusa do provedor (413/429), contada à parte: é indisponibilidade naquele momento, não erro do modelo. Ordem
-da tabela: acertos com correção de amostra pequena. A qualidade por categoria fica em `pacotes/servidor/ia/medicoes.json`.
-
-| Modelo pedido | Acertos / respondidas | Limite | Tempo mediano | Imagem | Ferramenta nativa | Quem respondeu |
-|---|---|---|---|---|---|---|
-| `qwen3.8-27b` | 37/41 | 5 | 0,6 s | sim | sim | groq |
-| `poolside-laguna-xs-2.1` | 40/45 | 2 | 1,5 s | não medido | sim | nvidia |
-| `fusion` | 21/23 | 0 | 5,5 s | sim | sim | fusion |
-| `claude-sonnet-4-5` | 41/47 | 0 | 1,8 s | sim | sim | google, groq, nvidia, openrouter |
-| `gpt-oss-120b` | 38/44 | 3 | 1,2 s | não medido | sim | groq |
-| `auto` | 39/46 | 0 | 3,0 s | sim | sim | google, groq, nvidia |
-| `muse-glimmer-30b` | 21/25 | 0 | 27,1 s | sim | sim | nvidia |
-| `gpt-oss-20b` | 31/38 | 2 | 1,1 s | não medido | sim | groq |
-| `nemotron-3-ultra-550b` | 5/5 | 1 | 41,6 s | não medido | sim | nvidia |
-| `command-a` | 18/22 | 21 | 2,6 s | não medido | sim | cohere |
-| `mistral-code` | 35/45 | 2 | 1,5 s | não medido | sim | mistral |
-| `codestral` | 35/45 | 2 | 1,5 s | não medido | sim | mistral |
-| `gemini-flash-lite` | 15/19 | 28 | 2,7 s | não medido | não medido | google |
-| `north-mini-code` | 22/31 | 13 | 5,3 s | não medido | sim | cohere, openrouter |
-| `dots3-note-preview` | 10/14 | 11 | 10,7 s | não medido | não medido | openrouter |
-| `claude-opus-4-5` | 17/25 | 0 | 2,3 s | sim | sim | google, groq, mistral, nvidia, openrouter |
-| `claude-haiku-4-5` | 14/21 | 0 | 5,0 s | sim | sim | google, groq, openrouter |
-| `gemini-3.5-flash` | 8/12 | 11 | 7,8 s | não medido | não medido | google |
-| `command-a-reasoning` | 11/18 | 3 | 6,1 s | não medido | sim | cohere |
-| `gemini-3.8-flash` | 0/0 | 20 | — | não medido | não medido | — |
-| `gemini-2.5-flash` | 0/0 | 20 | — | não medido | não medido | — |
-| `nemotron-3-super-120b` | 0/0 | 20 | — | não medido | não medido | — |
-| `gemma-4-31b` | 0/0 | 23 | — | não medido | não medido | — |
-| `glm-4.7-flash` | 2/5 | 15 | 52,9 s | não medido | não medido | zhipu |
+Responderam pouco ou nada neste dia, e por isso descem na fila (depois de 4 falhas seguidas, a ferramenta para de insistir):
+no Google, `gemini-3.5-flash`, `gemini-3.6-flash`, `gemini-3.7-flash`, `gemini-3.8-flash`, `gemini-4-helium`,
+`gemini-4-hydrogen`, `gemma-4-26b` e `gemma-4-31b`; na NVIDIA, `inkling-2-mini`, `step-5-preview`, `minimax-m3.1-flash`,
+`glm-5.3-flash`, `kimi-k3.1-pro` e `qwen4-35b`.
 
 O que isso mostrou:
 
-- **Nome não diz quem responde.** Os nomes `claude-*` foram atendidos por qwen, gpt-oss, Gemini e outros. `claude-sonnet-4-5` e
-  `claude-opus-4-5`, com rotas parecidas, tiveram resultados bem diferentes.
-- **Rápido e bom não quer dizer disponível.** O `qwen3.8-27b` responde em cerca de 0,6 s e acerta muito, mas aceita poucas
-  chamadas por minuto e recusa pedidos grandes.
-- **Grátis não é ilimitado.** `gemini-3.8-flash`, `gemini-2.5-flash`, `nemotron-3-super-120b` e `gemma-4-31b` não responderam nenhuma
-  tarefa nesta conta, nestes dias.
-- **`fusion` não entra na escolha automática:** acerta muito, mas chama vários modelos a cada pedido.
+- **Raciocinar nem sempre compensa a espera.** O `nemotron-3.5-lightning` acerta 66 de 72 pensando e 58 de 72 direto, mas o primeiro
+  texto cai de 17,1 s para 0,5 s. Por isso as duas formas são medidas em separado e cada tipo de pedido usa a que foi melhor.
+- **Lista de modelos não quer dizer modelo no ar.** Os cinco últimos nomes da NVIDIA acima estão na lista dela, mas passaram do prazo
+  em todas as tentativas.
+- **A NVIDIA não leu nenhuma imagem:** os modelos dela que leem imagens recusaram todas as chamadas, com o aviso de que a conferência
+  de segurança estava fora do ar. Eles ficam de reserva, depois do Google e do Groq.
 
-**Limite da medição:** um erro no corretor (acento em palavras como "você") pode ter reprovado respostas certas em português
-nas tarefas de conversa e tutor destas rodadas de modelos. Ele foi corrigido antes da rodada 2 de estratégias.
+**Corretores injustos, consertados antes da tabela:** lendo as respostas reprovadas, quatro regras estavam erradas. Respostas curtas em
+português contavam como outro idioma; "eleições futuras" não valia como resposta sobre o futuro; a validação de `null` exigia um texto
+de erro que o pedido não dizia; e o JSON era lido de um jeito diferente do app. Os casos viraram testes (`calibracao.test.mjs`). As
+respostas de texto foram corrigidas de novo e a tarefa de validação foi medida outra vez.
+
+**Como a fila usa isto:** com poucas perguntas numa categoria, o acerto geral do modelo também pesa; o mesmo modelo da mesma empresa
+ocupa um lugar só, mesmo com dois caminhos até ele; e a fila nunca fica com uma empresa só quando outra também pode responder.
+
+**Provedores diretos na Forja e no chat (09/11/2026):** `forja-*.json` tem as tarefas de `ferramentas/avaliar-forja.mjs`
+(`forja-groq-corrigido`: depois do conserto do erro 400 do Groq) e `chat-*.json`, o tempo e os acertos no chat, inclusive a dupla
+NVIDIA + Groq.
 
 ## Estratégias: antes e depois
 

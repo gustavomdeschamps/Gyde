@@ -86,17 +86,18 @@ export function criarCatalogo({ router, desempenho, medicoes = lerMedicoes(), ex
     return { acertos, respondidas, semResposta, ms: msN ? msSoma / msN : null };
   };
   const visaoDe = (id: string): boolean | null => {
-    const e = extraDe(id);
-    if (e?.visao !== undefined) return e.visao;
     const v = medicoes.modelos[id]?.categorias.visao;
-    return v && v.respondidas ? v.acertos > 0 : null;
+    return v?.respondidas ? v.acertos > 0 : extraDe(id)?.visao ?? null;
   };
+  // por onde o modelo responde, seja o pedido direto ou pelo FreeLLMAPI: "groq/openai/gpt-oss-20b"
+  const rotaDe = (id: string) => { const via = medicoes.modelos[id]?.via; return via?.length === 1 ? via[0]! : semVariante(id); };
+  const empresaDe = (id: string): string => /^([^:/]*)[:/]/.exec(rotaDe(id))?.[1] ?? '';
 
-  // Nota para ordenar, não para mostrar: acertos medidos (com a correção de amostra pequena: sem medição vale 0,5, abaixo
-  // de quem provou qualidade), vezes a chance de o modelo estar disponível, menos o custo do tempo no modo escolhido.
+  // Nota para ordenar, não para mostrar: acertos medidos, vezes a chance de o modelo estar disponível, menos o custo do tempo
+  // no modo escolhido. Com poucas perguntas na tarefa, pesa também o que ele acertou em todas; sem medição nenhuma vale 0,5.
   function pontuar(id: string, categorias: string[], modo: ModoResposta): number {
-    const m = medido(id, categorias);
-    const qualidade = (m.acertos + 2) / (m.respondidas + 4);
+    const m = medido(id, categorias), tudo = medido(id, Object.keys(medicoes.modelos[id]?.categorias ?? {}));
+    const qualidade = (m.acertos + 4 * (tudo.acertos + 2) / (tudo.respondidas + 4)) / (m.respondidas + 4);
     const tentativas = m.respondidas + m.semResposta;
     const dispMedida = tentativas ? m.respondidas / tentativas : 0.7;
     const visto = desempenho?.estatistica(id);
@@ -122,11 +123,16 @@ export function criarCatalogo({ router, desempenho, medicoes = lerMedicoes(), ex
     };
     const elegivel = (id: string) => !fora.has(id) && conhecido(id) && cabe(id) && (desempenho?.disponivel(id, tamanho, agora) ?? true) && (!precisaVisao || visaoDe(id) === true);
     const provouErrar = (id: string) => { const m = medido(id, categorias); return m.respondidas >= 2 && m.acertos === 0; };
-    const ordem = candidatos().filter(elegivel).filter((id) => !provouErrar(id))
+    const direto = (id: string) => Number(id.includes(':'));
+    const todos = candidatos().filter(elegivel).filter((id) => !provouErrar(id))
       .map((id) => ({ id, nota: pontuar(id, categorias, modo) }))
-      .sort((a, b) => b.nota - a.nota || a.id.localeCompare(b.id)).map((x) => x.id)
-      .filter((id, i, ids) => ids.findIndex((x) => semVariante(x) === semVariante(id)) === i) // de cada modelo, só a versão que foi melhor nesta tarefa
-      .slice(0, max);
+      .sort((a, b) => b.nota - a.nota || direto(b.id) - direto(a.id) || a.id.localeCompare(b.id)).map((x) => x.id)
+      // de cada modelo, só a versão que foi melhor nesta tarefa; e um caminho só até ele (direto ou FreeLLMAPI)
+      .filter((id, i, ids) => ids.findIndex((x) => rotaDe(x) === rotaDe(id)) === i);
+    // chave recusada ou queda derruba a empresa inteira: se ela ficaria com todos os lugares, o último é do melhor de outra
+    const primeiros = todos.slice(0, max), empresas = new Set(primeiros.map(empresaDe));
+    const outra = empresas.size === 1 && max > 1 ? todos.slice(max).find((id) => !empresas.has(empresaDe(id))) : undefined;
+    const ordem = outra ? [...primeiros.slice(0, -1), outra] : primeiros;
     // só um provedor e todos descansando: tenta assim mesmo, em vez de desistir sem chamar ninguém
     if (listaApenas()) return ordem.length ? ordem : candidatos().filter((id) => !fora.has(id) && conhecido(id) && cabe(id) && (!precisaVisao || visaoDe(id) === true)).slice(0, max);
     const lista = ordem.length ? ordem : reserva.filter(elegivel);
@@ -158,6 +164,6 @@ export function criarCatalogo({ router, desempenho, medicoes = lerMedicoes(), ex
     });
   }
 
-  return { atualizar, cadeia, fixa, perfis, pontuar, visaoDe, contextoDe, medidoEm: medicoes.em };
+  return { atualizar, cadeia, fixa, perfis, pontuar, visaoDe, empresaDe, contextoDe, medidoEm: medicoes.em };
 }
 export type Catalogo = ReturnType<typeof criarCatalogo>;
