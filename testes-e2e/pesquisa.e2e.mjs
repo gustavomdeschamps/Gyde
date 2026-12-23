@@ -32,7 +32,8 @@ const parada = `document.querySelector('#sendBtn').getAttribute('aria-label') ==
 try {
   await nav.entrar(servidor.base, conta);
   await nav.ir(`${servidor.base}/?r=1#/`, 1500);
-  ok('sem pedir pesquisa, a pergunta comum não pesquisa', (await perguntar('por que o céu fica laranja no fim da tarde?'), await esperar(`document.querySelectorAll('.msg.assistant .md').length === 1 && ${parada}`, 10000)) && buscas.length === 0 && await avaliar(`!document.querySelector('.fontes')`));
+  ok('sem pedir pesquisa, a pergunta comum não pesquisa', (await perguntar('por que o céu fica laranja no fim da tarde?'), await esperar(`document.querySelectorAll('.msg.assistant .md').length === 1 && ${parada}`, 10000)) && buscas.length === 0 && await avaliar(`!document.querySelector('.fontes')`),
+    await avaliar(`JSON.stringify({ campo: document.querySelector('#input')?.value, mensagens: document.querySelectorAll('.msg').length, botao: document.querySelector('#sendBtn')?.getAttribute('aria-label'), aviso: document.querySelector('#toast')?.textContent })`));
 
   await avaliar(`document.querySelector('#pesquisaBtn').click()`);
   ok('o botão Pesquisar liga e desliga o de Imagem', await esperar(`document.querySelector('#pesquisaBtn').getAttribute('aria-pressed') === 'true' && document.querySelector('#imageBtn').getAttribute('aria-pressed') === 'false' && /pesquisar/.test(document.querySelector('#input').placeholder)`, 2000));

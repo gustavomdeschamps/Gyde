@@ -103,7 +103,7 @@ try {
   ok('arquivo com senha: explica', await aviso('trancado.xlsx tem senha'));
   await anexar('falso.pptx', Buffer.from('só um texto').toString('base64'), 'escolher');
   ok('arquivo que só tem a extensão: explica', await aviso('falso.pptx não é um arquivo do'));
-  ok('os recusados não ficam na mensagem', await avaliar(`document.querySelectorAll('#attachments .chip-name').length === 3`));
+  ok('os recusados não ficam na mensagem', await esperar(`document.querySelectorAll('#attachments .chip-name').length === 3`));
   await escrever('O que dizem os arquivos?');
   await mandar(); await respondeu();
   const recebido = JSON.stringify(ia.pedidos);

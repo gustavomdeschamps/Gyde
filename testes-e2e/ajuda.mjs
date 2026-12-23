@@ -124,7 +124,8 @@ export async function abrirNavegador({ largura = 1280, altura = 860, movel = fal
   return {
     erros, dialogos, enviar, avaliar,
     async ir(url, pausa = 2000) { await enviar('Page.navigate', { url }); await espera(pausa); },
-    async esperar(condicao, ms = 10_000) { const t = Date.now(); while (Date.now() - t < ms) { try { if (await avaliar(condicao)) return true; } catch { /* página trocando */ } await espera(200); } return false; },
+    // conta tentativas, e não o relógio: se a máquina travar por uns segundos, a espera não acaba junto
+    async esperar(condicao, ms = 10_000) { for (let i = 0; i < ms / 200; i++) { try { if (await avaliar(condicao)) return true; } catch { /* página trocando */ } await espera(200); } return false; },
     // entra com uma conta e pula a abertura
     async entrar(base, { email, senha }) {
       await this.ir(`${base}/`, 800);
