@@ -76,6 +76,9 @@ Estudar, escrever, planejar, decidir, programar: o Gyde reconhece o tipo de pedi
 Cole um erro ou um código. O Gyde aponta a linha, explica a causa e mostra a correção. Os blocos de Python e
 JavaScript têm o botão **Executar**, que roda o código ali mesmo.
 
+Anexe imagens, PDF, Word, Excel, PowerPoint ou arquivos de texto e pergunte sobre eles: em cada pergunta vão as partes que falam
+dela. Fórmulas de matemática e de química aparecem desenhadas.
+
 **Respostas diretas e código conferido.** A resposta começa pelo que você perguntou, sem "Claro!" nem "Espero ter
 ajudado", no tamanho do pedido ([guia de estilo](docs/guia-de-estilo.md)). Antes de entregar, o Gyde roda o código
 JavaScript da resposta isolado, sem acesso aos seus arquivos, à rede ou a outros programas; se der erro, pede a correção ao modelo (no

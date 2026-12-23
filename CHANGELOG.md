@@ -17,6 +17,8 @@ As extensões seguem a versão do app desde a 2.1.0. Histórico da extensão do 
   movimento no Windows vê tudo parado, já no lugar.
 
 ### Respostas
+- Dá para anexar Word, Excel e PowerPoint, escolhendo, arrastando ou colando. Tabelas mantêm as colunas, e o arquivo é lido no
+  seu computador. Formato antigo (.doc, .xls, .ppt) e arquivo com senha ganham um aviso que explica o que fazer.
 - Fórmulas de matemática e de química aparecem desenhadas, e não como código. Preços ("R$ 10") continuam como texto, e copiar
   leva o que o modelo escreveu.
 - O Gyde não esquece mais o documento na segunda pergunta. Antes, depois da primeira resposta, só o começo do arquivo ia junto;
