@@ -50,7 +50,7 @@ export function setupVerificacoes(app: Express, { db, dataDir, testarIA, temCone
     } catch { /* abaixo */ }
     itens.push(integro
       ? { id: 'banco', nome: 'Banco de dados', estado: 'ok', detalhe: 'Conferido sem erros.', acao: null }
-      : { id: 'banco', nome: 'Banco de dados', estado: 'erro', detalhe: 'A conferência do banco achou problema.', acao: 'Em Configurações > Privacidade e dados, restaure a cópia de segurança mais recente (o Gyde guarda uma a cada atualização).' });
+      : { id: 'banco', nome: 'Banco de dados', estado: 'erro', detalhe: 'A conferência do banco achou problema.', acao: 'Em Configurações > Privacidade e dados, restaure a cópia de segurança mais recente (o Gyde guarda uma por dia na pasta copias-banco, dentro da pasta de dados).' });
     let gravavel = true;
     try { accessSync(dataDir, constants.W_OK); } catch { gravavel = false; }
     itens.push(gravavel

@@ -58,7 +58,7 @@ export function copiarBanco(db: Db, pasta: string, versaoAtual: number) {
 
 // Deixa só as mais novas entre as cópias com este nome. A idade vem da data (o grupo do padrão): pelo nome inteiro,
 // "esquema10" ficaria antes de "esquema9" e a cópia recém-feita sairia no lugar da mais velha.
-function podarCopias(pasta: string, nome: RegExp): void {
+export function podarCopias(pasta: string, nome: RegExp): void {
   const data = (arquivo: string) => nome.exec(arquivo)?.[1] ?? '';
   const copias = readdirSync(pasta).filter((f) => nome.test(f)).sort((a, b) => (data(a) < data(b) ? -1 : 1));
   for (const velha of copias.slice(0, -COPIAS_GUARDADAS)) rmSync(path.join(pasta, velha), { force: true });
