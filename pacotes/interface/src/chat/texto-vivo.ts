@@ -10,13 +10,15 @@ const SO_MARCAS = /^\s*(?:>\s*)*(?:[-+*_=~`#>|:]+|\d{1,3}[.)]|(?:```|~~~).*)?\s*
 const FORMULA_ABERTA = /(?:\$\$(?:(?!\$\$)[\s\S])*|\\\[(?:(?!\\\])[\s\S])*|\\\((?:(?!\\\))[^\n])*|(?<!\$)\$(?=[^\s$\d])[^$\n]*[\\^][^$\n]*)$/;
 const FECHADAS = /`[^`\n]*`|\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([^\n]+?\\\)|\$(?=[^\s$])[^$\n]+\$/g;
 
+const semFormulas = (t: string) => t.replace(FECHADAS, (f) => '.'.repeat(f.length)); // o tamanho não muda
+
 /** Markdown que ainda está chegando, ajeitado para a tela. Só mexe no fim; o texto completo passa igual. */
 export function textoParcial(texto: string): string {
   const inicio = texto.lastIndexOf('\n') + 1;
   const emCodigo = (texto.slice(0, inicio).match(/^ {0,3}(?:```|~~~)/gm)?.length ?? 0) % 2 === 1;
   if (emCodigo) return /^ {0,3}[`~]{1,2}$/.test(texto.slice(inicio)) ? texto.slice(0, inicio) : texto;
   const paragrafo = texto.lastIndexOf('\n\n') + 1;
-  const aberta = texto.slice(paragrafo).replace(FECHADAS, (f) => '.'.repeat(f.length)).search(FORMULA_ABERTA);
+  const aberta = semFormulas(texto.slice(paragrafo)).search(FORMULA_ABERTA);
   return ajeitarFim(aberta === -1 ? texto : texto.slice(0, paragrafo + aberta).trimEnd());
 }
 
@@ -24,7 +26,7 @@ function ajeitarFim(texto: string): string {
   const inicio = texto.lastIndexOf('\n') + 1;
   const antes = texto.slice(0, inicio), linha = texto.slice(inicio);
   // tabela sem a linha de traços completa apareceria como um texto cheio de barras
-  const bloco = texto.lastIndexOf('\n\n') + 1, tabela = texto.slice(bloco).search(/^\|/m);
+  const bloco = texto.lastIndexOf('\n\n') + 1, tabela = semFormulas(texto.slice(bloco)).search(/^\|/m);
   if (tabela !== -1 && !/^\|[\s:|-]*-[\s:|-]*\n/m.test(texto.slice(bloco + tabela))) return texto.slice(0, bloco + tabela);
   // link, código e negrito abertos: o link mostra o rótulo, e os outros dois já aparecem formatados
   let fim = linha.replace(/(!?)\[([^\]]*)\]\([^)\s]*$/, (_, imagem: string, rotulo: string) => (imagem ? '' : rotulo)).replace(/(^|[^*])\*$/, '$1');

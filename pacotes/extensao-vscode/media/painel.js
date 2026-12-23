@@ -6,7 +6,7 @@ import { icone } from './icones.js';
 const vscode = acquireVsCodeApi();
 const app = document.getElementById('app');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const md = (t) => DOMPurify.sanitize(marked.parse(t || '', { gfm: true }));
+const md = (t) => DOMPurify.sanitize(marked.parse(t || '', { gfm: true }), { FORBID_ATTR: ['style'] }); // uma resposta não pode cobrir o painel
 
 let userName = '';
 let current = null; // resposta sendo escrita

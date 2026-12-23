@@ -78,6 +78,13 @@ try {
   await avaliar(`(()=>{ window.__cru = null; new MutationObserver(() => { const md = document.querySelector('.msg.assistant .md'); if (md && window.__cru === null) window.__cru = md.querySelectorAll('math').length; }).observe(document.querySelector('#messages'), { childList: true, subtree: true }); location.hash = ${JSON.stringify(hash)}; return 1; })()`);
   ok('conversa salva já abre com as fórmulas desenhadas', await esperar(`window.__cru !== null`) && await avaliar(`window.__cru === 4`), String(await avaliar(`window.__cru`)));
 
+  // ---------- HTML escrito na resposta ----------
+  await avaliar(`document.querySelector('#newChat').click()`);
+  await esperar(`document.querySelectorAll('.msg').length === 0`);
+  await escrever('ECO\nH<sub>2</sub>O e <span style="position:fixed;inset:0" id="input" class="gate">isca</span>\n\n<div class="gate" style="position:fixed;inset:0">tampa</div>\n\n<div class="gate" style="position:fixed" title="\n\n[x](https://exemplo.org)');
+  await mandar(); await respondeu();
+  ok('HTML da resposta não leva estilo, classe nem id: não cobre a tela nem imita o Gyde', await avaliar(`(()=>{ const md = document.querySelector('.msg.assistant .md'); return md.textContent.includes('isca') && md.textContent.includes('tampa') && !md.querySelector('[style], .gate, #input') && md.querySelector('sub').textContent === '2'; })()`));
+
   // ---------- Word, Excel e PowerPoint ----------
   await avaliar(`document.querySelector('#newChat').click()`);
   await esperar(`document.querySelectorAll('.msg').length === 0`);

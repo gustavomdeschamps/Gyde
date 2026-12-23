@@ -50,7 +50,7 @@ async function carregarModelos() {
 }
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const md = (t) => DOMPurify.sanitize(marked.parse(t, { gfm: true }));
+const md = (t) => DOMPurify.sanitize(marked.parse(t, { gfm: true }), { FORBID_ATTR: ['style'] }); // uma resposta não pode cobrir o painel
 
 let toastTimer;
 function toast(text) {

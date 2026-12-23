@@ -50,6 +50,9 @@ As extensões seguem a versão do app desde a 2.1.0. Histórico da extensão do 
 - Apagar uma conversa da Forja apaga também as cópias do Desfazer dela, e as que tinham sobrado saem na atualização.
 
 ### Correções
+- HTML escrito numa resposta não leva mais estilo nem classes do app: uma resposta, ou uma página pesquisada por ela, não consegue
+  cobrir a tela nem imitar os botões do Gyde.
+- As licenças do Gyde e do que ele usa agora vão dentro do app instalado.
 - "Apagar todas as conversas da Forja" apaga todas. Antes ficavam as que não cabiam na lista de 50.
 - "Gerar de novo" pesquisa outra vez quando a pesquisa pedida no botão tinha falhado.
 - Pedir pesquisa junto com uma imagem agora traz o aviso de que o Gyde não pesquisou, em vez de ignorar o pedido.

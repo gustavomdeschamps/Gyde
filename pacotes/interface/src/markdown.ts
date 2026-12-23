@@ -44,6 +44,9 @@ renderer.image = ({ href, title, text }) => {
   if (imagemDaqui(src)) return `<img src="${escaparHtml(src)}" alt="${escaparHtml(text)}"${title ? ` title="${escaparHtml(title)}"` : ''}>`;
   return /^https?:\/\//i.test(src) ? `<a href="${escaparHtml(src)}" target="_blank" rel="noopener noreferrer">${escaparHtml(text || 'imagem')}</a>` : escaparHtml(text);
 };
+// HTML escrito na resposta fica sem atributos: com "style" ou com as classes do próprio Gyde, uma resposta (ou uma página
+// pesquisada, por meio dela) poderia cobrir a tela ou imitar os botões. <br>, <sub>, <kbd> e outros continuam valendo.
+renderer.html = ({ text }) => text.replace(/<([a-z][a-z0-9-]*)[^>]*>?/gi, '<$1>');
 marked.use({ renderer }, formulas);
 // o "form" do <mo> é do MathML (dá o espaço certo em volta do sinal); em qualquer outro elemento ele continua saindo
 DOMPurify.addHook('uponSanitizeAttribute', (no, dado) => { if (dado.attrName === 'form' && no.localName === 'mo') dado.forceKeepAttr = true; });

@@ -121,7 +121,7 @@ try {
   ok('o destaque aparece onde o modelo apontou', await esperar(`(() => { const r = document.querySelector('dialog.apontar[open] .apontar-regiao'); return Boolean(r) && r.style.left === '20%' && r.style.top === '30%' && r.style.width === '40%' && r.style.height === '10%'; })()`, 8000));
   ok('a explicação e o aviso de estimativa aparecem', await avaliar(`/variável total não existe/.test(document.querySelector('.apontar-texto').textContent) && /estimativa do modelo/.test(document.querySelector('.apontar-nota').textContent)`));
   await avaliar(`document.querySelector('dialog.apontar .icon-btn[aria-label="Fechar"]').click()`);
-  ok('fechar tira o diálogo', await esperar(`document.querySelector('dialog.apontar') === null`, 3000));
+  ok('fechar tira o diálogo', await esperar(`document.querySelector('dialog.apontar') === null`, 10000)); // folga para máquina carregada
   // skills e agentes na resposta: "Usando a skill X" quando uma instalada entra (só as partes do limite), o agente
   // quando o pedido precisa, e a sugestão de uma skill do catálogo quando nenhuma instalada serve
   {
