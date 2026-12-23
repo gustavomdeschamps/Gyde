@@ -26,6 +26,16 @@ test('texto pela metade não mostra marca de Markdown solta', () => {
   for (const [entra, sai] of casos) assert.equal(textoParcial(entra), sai, JSON.stringify(entra));
 });
 
+test('fórmula pela metade espera fechar; preço, variável e código não somem', () => {
+  const casos = [
+    ['A conta é\n\n$$\n\\frac{1}{2', 'A conta é'], ['A conta é $$x', 'A conta é'], ['Veja \\[ a + b', 'Veja'], ['Veja \\( a^2', 'Veja'],
+    ['A raiz $\\sqrt{2', 'A raiz'], ['Onde $x^2$ e $y^', 'Onde $x^2$ e'], ['$$x^2$$ é a área', '$$x^2$$ é a área'], ['Vale $x^2$ sempre', 'Vale $x^2$ sempre'],
+    ['Custa R$ 10 e US$ 5 hoje', 'Custa R$ 10 e US$ 5 hoje'], ['Custa $5 no site', 'Custa $5 no site'], ['Use $HOME aqui', 'Use $HOME aqui'],
+    ['Rode `echo $$` e veja', 'Rode `echo $$` e veja'], ['```sh\necho $$ \\[ x', '```sh\necho $$ \\[ x'],
+  ];
+  for (const [entra, sai] of casos) assert.equal(textoParcial(entra), sai, JSON.stringify(entra));
+});
+
 test('os tempos do JavaScript são os mesmos do style.css', () => {
   const css = ler('../src/style.css');
   for (const [nome, ms] of Object.entries(TEMPOS)) assert.match(css, new RegExp(`--${nome}: ${ms}ms;`));

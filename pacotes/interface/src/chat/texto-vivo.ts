@@ -5,12 +5,24 @@ import { surgir, tempo } from '../movimento.ts';
 // uma linha só com marcas ainda não diz o que vai ser: "-" sozinho, por exemplo, viraria título da linha de cima
 const SO_MARCAS = /^\s*(?:>\s*)*(?:[-+*_=~`#>|:]+|\d{1,3}[.)]|(?:```|~~~).*)?\s*$/;
 
+// fórmula que abriu e ainda não fechou: espera inteira, senão o código dela apareceria e trocaria pelo desenho. O $ simples
+// só conta com \ ou ^ depois, porque também é preço e variável de terminal
+const FORMULA_ABERTA = /(?:\$\$(?:(?!\$\$)[\s\S])*|\\\[(?:(?!\\\])[\s\S])*|\\\((?:(?!\\\))[^\n])*|(?<!\$)\$(?=[^\s$\d])[^$\n]*[\\^][^$\n]*)$/;
+const FECHADAS = /`[^`\n]*`|\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([^\n]+?\\\)|\$(?=[^\s$])[^$\n]+\$/g;
+
 /** Markdown que ainda está chegando, ajeitado para a tela. Só mexe no fim; o texto completo passa igual. */
 export function textoParcial(texto: string): string {
   const inicio = texto.lastIndexOf('\n') + 1;
+  const emCodigo = (texto.slice(0, inicio).match(/^ {0,3}(?:```|~~~)/gm)?.length ?? 0) % 2 === 1;
+  if (emCodigo) return /^ {0,3}[`~]{1,2}$/.test(texto.slice(inicio)) ? texto.slice(0, inicio) : texto;
+  const paragrafo = texto.lastIndexOf('\n\n') + 1;
+  const aberta = texto.slice(paragrafo).replace(FECHADAS, (f) => '.'.repeat(f.length)).search(FORMULA_ABERTA);
+  return ajeitarFim(aberta === -1 ? texto : texto.slice(0, paragrafo + aberta).trimEnd());
+}
+
+function ajeitarFim(texto: string): string {
+  const inicio = texto.lastIndexOf('\n') + 1;
   const antes = texto.slice(0, inicio), linha = texto.slice(inicio);
-  const emCodigo = (antes.match(/^ {0,3}(?:```|~~~)/gm)?.length ?? 0) % 2 === 1;
-  if (emCodigo) return /^ {0,3}[`~]{1,2}$/.test(linha) ? antes : texto;
   // tabela sem a linha de traços completa apareceria como um texto cheio de barras
   const bloco = texto.lastIndexOf('\n\n') + 1, tabela = texto.slice(bloco).search(/^\|/m);
   if (tabela !== -1 && !/^\|[\s:|-]*-[\s:|-]*\n/m.test(texto.slice(bloco + tabela))) return texto.slice(0, bloco + tabela);
