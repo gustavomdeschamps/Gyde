@@ -61,7 +61,7 @@ try {
   await avaliar(`(()=>{ window.__piscou = 0; const olhar = () => { if (document.querySelector('.md merror, .md .temml-error')) window.__piscou++; requestAnimationFrame(olhar); }; olhar(); return 1; })()`);
   await escrever(`ECO\n${FORMULAS}`);
   await mandar(); await respondeu();
-  ok('fórmulas viram desenho, no meio da frase e em destaque', await avaliar(`document.querySelectorAll('.msg.assistant .md math').length === 4 && document.querySelectorAll('.md .formula-bloco math').length === 2 && document.querySelector('.md .formula-bloco mfrac').getBoundingClientRect().height > 20`));
+  ok('fórmulas viram desenho, no meio da frase e em destaque', await esperar(`document.querySelectorAll('.msg.assistant .md math').length === 4 && document.querySelectorAll('.md .formula-bloco math').length === 2 && document.querySelector('.md .formula-bloco mfrac').getBoundingClientRect().height > 20`));
   ok('preço, código e fórmula errada aparecem como texto', await avaliar(`(()=>{ const t = document.querySelector('.msg.assistant .md').textContent; return t.includes('R$ 10 ou R$ 20') && t.includes('$\\\\naoexiste{x}$') && [...document.querySelectorAll('.md code')].some((c) => c.textContent === '$x$'); })()`));
   ok('nenhum erro piscou enquanto a resposta chegava', await avaliar(`window.__piscou === 0`));
   ok('fórmula larga rola dentro dela, sem alargar a página', await avaliar(`(()=>{ const b = [...document.querySelectorAll('.formula-bloco')].at(-1); return b.scrollWidth > b.clientWidth && document.documentElement.scrollWidth <= innerWidth; })()`));

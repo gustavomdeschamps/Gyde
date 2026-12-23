@@ -45,9 +45,10 @@
   // descer até o fim: forçado quando pedido (chat.rolar), e acompanhando a resposta enquanto a pessoa está lá embaixo.
   // Subiu um pouco que seja, a tela para de acompanhar; voltou ao fim, acompanha de novo
   let seguindo = true, topoAntes = 0;
-  const aoFim = () => { if (thread) thread.scrollTop = temMensagens ? thread.scrollHeight : 0; }; // a tela inicial começa do topo
-  $effect(() => { void chat.rolar; seguindo = true; tick().then(aoFim); });
+  const aoFim = () => { if (!thread) return; thread.scrollTop = temMensagens ? thread.scrollHeight : 0; topoAntes = thread.scrollTop; }; // a tela inicial começa do topo
+  $effect(() => { void chat.rolar; seguindo = true; tick().then(() => { seguindo = true; aoFim(); }); });
   $effect(() => {
+    untrack(medirFim); // o aviso de rolagem do navegador chega atrasado: confere onde a pessoa está antes de o texto crescer
     if (respostaMd) mostrarTexto(respostaMd, htmlResposta);
     untrack(() => { if (seguindo) aoFim(); else medirFim(); });
   });

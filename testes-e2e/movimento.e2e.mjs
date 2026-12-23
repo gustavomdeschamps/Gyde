@@ -91,6 +91,12 @@ try {
   await avaliar(`${rolagem}.scrollTop -= 60`); await espera(150);
   const parada = await avaliar(`${rolagem}.scrollTop`); await espera(500);
   ok('quem sobe um pouco não é puxado de volta pelo texto novo', await avaliar(`Math.abs(${rolagem}.scrollTop - ${parada}) < 2`), `${parada} e ${await avaliar(`${rolagem}.scrollTop`)}`);
+  await avaliar(`${rolagem}.scrollTop = ${rolagem}.scrollHeight`); await espera(300);
+  // subir logo depois de entrar texto, antes de o navegador avisar da rolagem (computador lento): também solta a tela
+  const subiu = await avaliar(`new Promise((pronto) => { const r = ${rolagem}; let antes = r.scrollTop; r.addEventListener('scroll', () => { antes = r.scrollTop; });
+    const o = new MutationObserver(() => { if (r.scrollTop - antes < 12) return; o.disconnect(); r.scrollTop -= 6; pronto(r.scrollTop); }); o.observe(r, { childList: true, subtree: true, characterData: true }); setTimeout(() => pronto(-1), 4000); })`);
+  await espera(500);
+  ok('subir no instante em que entra texto também solta a tela', subiu > 0 && await avaliar(`Math.abs(${rolagem}.scrollTop - ${subiu}) < 2 && ${transmitindo}`), `${subiu} e ${await avaliar(`${rolagem}.scrollTop`)}`);
   await avaliar(`${rolagem}.scrollTop = ${rolagem}.scrollHeight`); await espera(500);
   ok('de volta ao fim, a tela acompanha o texto', await avaliar(`${rolagem}.scrollHeight - ${rolagem}.scrollTop - ${rolagem}.clientHeight < 40`));
   await avaliar(`document.querySelector('#sendBtn').click()`); await esperar(`!${transmitindo}`, 8000);
