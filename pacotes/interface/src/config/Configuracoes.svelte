@@ -224,7 +224,8 @@
             </dl>
             {#if d.modo === 'auto'}<p class="config-nota">No automático, se o FreeLLMAPI parar de responder, o Gyde usa o modelo local e avisa na resposta. Ele é mais simples e mais lento, e nada sai do computador.</p>{/if}
           {:else}
-            <p class="msg-error">{uso.erro ? 'Não consegui falar com o servidor do Gyde.' : 'Carregando…'}</p>
+            {#if uso.erro}<p class="msg-error">Não consegui falar com o servidor do Gyde.</p>
+            {:else}<p class="sr-only" role="status">Carregando</p><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>{/if}
           {/if}
           <InteligenciaIA {toast} {pessoal} />
           <label>O que o Gyde deve saber sobre você?

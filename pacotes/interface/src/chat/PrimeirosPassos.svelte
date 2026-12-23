@@ -6,6 +6,7 @@
   import * as C from '$contratos';
   import { pedir } from '../api.ts';
   import { icone as svgIcone } from '../icones.ts';
+  import { abre } from '../movimento.ts';
   import { chat } from './estado.svelte.ts';
 
   let { onpergunta }: { onpergunta: (texto: string) => void } = $props();
@@ -60,7 +61,7 @@
     <ol>
       {#each passos as p (p.id)}
         <li class:feito={p.feito}>
-          <span class="pp-marca" aria-hidden="true">{@html svgIcone(p.feito ? 'circle-check' : 'circle')}</span>
+          {#key p.feito}<span class="pp-marca" aria-hidden="true" in:abre>{@html svgIcone(p.feito ? 'circle-check' : 'circle')}</span>{/key}
           <div><b>{p.titulo}</b><span class="sr-only">{p.feito ? ' (feito)' : ' (falta)'}</span><small>{p.texto}</small></div>
           {#if !p.feito}
             {#if p.id === 'ia'}

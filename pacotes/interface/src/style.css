@@ -98,7 +98,6 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 @keyframes ring { from { opacity: .6; transform: none; } to { opacity: 0; transform: scale(1.5); } }
 @keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 @keyframes shake { 10%, 90% { transform: translateX(-1px); } 20%, 80% { transform: translateX(3px); } 30%, 50%, 70% { transform: translateX(-5px); } 40%, 60% { transform: translateX(5px); } }
-@keyframes check-draw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
 /* "pensando": a luz percorre a trilha. A janela sobe e o desenho desce junto dentro dela, então o desenho fica parado e só
    o recorte anda; os dois precisam do mesmo tempo e da mesma curva */
 @keyframes trilha-janela { 0% { transform: translateY(100%); } 45%, 55% { transform: none; } 100% { transform: translateY(-100%); } }
@@ -345,6 +344,11 @@ a.cita:hover { background: var(--accent); color: var(--accent-ink); }
 .composer.dragging .drop-hint { display: grid; animation: fade var(--t1) var(--ease); }
 .footnote { text-align: center; font-size: 12px; color: var(--text-faint); margin: 8px 16px 12px; }
 
+/* troca de tema: a tela nova aparece por cima da antiga, sem segurar os cliques */
+::view-transition { pointer-events: none; }
+::view-transition-group(root), ::view-transition-old(root) { animation: none; }
+::view-transition-new(root) { animation: fade var(--t2) var(--ease); mix-blend-mode: normal; }
+
 /* ---------- Diálogo, botões, toast ---------- */
 .dialog { border: 1px solid var(--border); border-radius: 20px; padding: 24px; width: min(540px, calc(100% - 32px)); background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg); }
 .dialog::backdrop { background: rgb(8 12 24 / .45); backdrop-filter: blur(3px); }
@@ -378,8 +382,12 @@ a.cita:hover { background: var(--accent); color: var(--accent-ink); }
 
 /* ---------- Telas de entrada (login, cadastro, quiz) ---------- */
 .gate { position: fixed; inset: 0; z-index: 40; background: var(--bg); display: grid; place-items: center; padding: 24px 16px; overflow-y: auto; animation: fade var(--t2) var(--ease); }
-.gate::before { content: ""; position: fixed; inset: 0; background: radial-gradient(50% 45% at 20% 10%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%), radial-gradient(45% 40% at 85% 90%, rgb(124 92 255 / .14), transparent 70%); pointer-events: none; }
-.gate-card { position: relative; width: min(460px, 100%); background: var(--surface); border: 1px solid var(--border); border-radius: 24px; box-shadow: var(--shadow-lg); padding: 30px; animation: pop-in var(--t3) var(--ease) both; }.gate-brand { display: flex; align-items: center; gap: 10px; font: 700 21px var(--font-display); letter-spacing: -.02em; margin-bottom: 20px; }
+.gate::before { content: ""; position: fixed; inset: 0; background: radial-gradient(50% 45% at 20% 10%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%), radial-gradient(45% 40% at 85% 90%, rgb(59 130 246 / .14), transparent 70%); pointer-events: none; }
+.gate-card { position: relative; width: min(460px, 100%); background: var(--surface); border: 1px solid var(--border); border-radius: 24px; box-shadow: var(--shadow-lg); padding: 30px; animation: pop-in var(--t3) var(--ease) both; }
+/* questionário: a pergunta entra pelo lado para onde a pessoa está indo */
+.gate-card.step-next { animation-name: slide-in-right; }
+.gate-card.step-back { animation-name: slide-in-left; }
+.gate-brand { display: flex; align-items: center; gap: 10px; font: 700 21px var(--font-display); letter-spacing: -.02em; margin-bottom: 20px; }
 .gate-brand img { border-radius: 11px; }
 .gate h1 { font: 700 25px/1.2 var(--font-display); letter-spacing: -.025em; margin: 0 0 6px; }
 .gate-sub { color: var(--text-soft); margin: 0 0 18px; }
@@ -395,7 +403,7 @@ a.cita:hover { background: var(--accent); color: var(--accent-ink); }
 .link { border: 0; background: none; padding: 0; color: var(--accent-text); font-weight: 650; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent); text-underline-offset: 3px; transition: text-decoration-color var(--t2) var(--ease); }
 .link:hover { text-decoration-color: currentColor; }
 .quiz-progress { height: 6px; border-radius: 99px; background: var(--hover); overflow: hidden; margin-bottom: 16px; }
-.quiz-progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent-2), var(--accent-strong)); transition: width var(--t3) var(--ease); }
+.quiz-progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent-2), var(--accent-strong)); transform-origin: left; transition: transform var(--t3) var(--ease); }
 .quiz-step { font-size: 11.5px; font-weight: 700; color: var(--accent-text); text-transform: uppercase; letter-spacing: .08em; margin: 0 0 10px; }
 .quiz-title { font-size: 21px !important; }
 .quiz-code { position: relative; background: var(--code-bg); border: 1px solid var(--border); border-radius: 14px; margin: 12px 0 16px; overflow: hidden; }
@@ -403,7 +411,7 @@ a.cita:hover { background: var(--accent); color: var(--accent-ink); }
 .quiz-code pre { margin: 0; padding: 12px 14px; overflow-x: auto; font: 14px/1.6 var(--mono); }
 .quiz-code code.hljs { background: transparent; padding: 0; }
 .quiz-options { display: grid; gap: 8px; margin: 14px 0 18px; }
-.quiz-option { display: flex; align-items: center; gap: 12px; text-align: left; border: 1px solid var(--border); background: var(--surface-2); border-radius: 13px; padding: 11px 14px; font-size: 15px; animation: rise var(--t3) var(--ease) both; animation-delay: calc(var(--i, 0) * 45ms); transition: border-color var(--t2) var(--ease), background-color var(--t2) var(--ease), transform var(--t1) var(--ease), box-shadow var(--t2) var(--ease); }
+.quiz-option { display: flex; align-items: center; gap: 12px; text-align: left; border: 1px solid var(--border); background: var(--surface-2); border-radius: 13px; padding: 11px 14px; font-size: 15px; animation: rise var(--t2) var(--ease) both; animation-delay: calc(var(--i, 0) * 20ms); transition: border-color var(--t2) var(--ease), background-color var(--t2) var(--ease), transform var(--t1) var(--ease), box-shadow var(--t2) var(--ease); }
 .quiz-option::before { content: ""; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--border-strong); flex: none; transition: border-color var(--t2) var(--ease), background-color var(--t2) var(--ease), box-shadow var(--t2) var(--ease); }
 .quiz-option[role="checkbox"]::before { border-radius: 6px; }
 .quiz-option:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); transform: translateX(3px); }
