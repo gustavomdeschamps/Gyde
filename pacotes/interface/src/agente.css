@@ -3,7 +3,7 @@
 .ag-vazio { text-align: center; color: var(--text-soft); padding: 12vh 0 20px; animation: rise var(--t3) var(--ease) both; }
 .ag-vazio h2 { font: 700 26px/1.2 var(--font-display); letter-spacing: -.02em; color: var(--text); margin: 14px 0 6px; }
 .ag-sugestoes { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
-.ag-sugestoes button { border: 1px solid var(--border); background: var(--surface); padding: 8px 14px; border-radius: 99px; font-size: 13.5px; color: var(--text-soft); transition: border-color var(--t2) var(--ease), color var(--t2) var(--ease); }
+.ag-sugestoes button { border: 1px solid var(--border); background: var(--surface); padding: 8px 14px; border-radius: 99px; font-size: 13.5px; color: var(--text-soft); transition: border-color var(--t2) var(--ease), color var(--t2) var(--ease), transform var(--t1) var(--ease); }
 .ag-sugestoes button:hover { border-color: var(--accent); color: var(--text); }
 .ag-dica { margin-top: 18px; font-size: 13px; color: var(--text-faint); }
 .ag-dica kbd { font: 600 12px var(--mono); padding: 1px 6px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 6px; background: var(--surface); color: var(--text-soft); }
@@ -70,7 +70,7 @@
 .forja-anexos { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 4px; }
 .forja-anexos:empty { display: none; }
 .forja-anexos:not(:empty) { margin-bottom: 6px; }
-.forja-anexo { display: inline-flex; align-items: center; gap: 8px; max-width: 240px; padding: 4px 6px 4px 4px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); font-size: 12.5px; animation: pop-in var(--t2) var(--ease); }
+.forja-anexo { display: inline-flex; align-items: center; gap: 8px; max-width: 240px; padding: 4px 6px 4px 4px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); font-size: 12.5px; }
 .forja-anexo img { width: 34px; height: 34px; object-fit: cover; border-radius: 8px; }
 .forja-anexo > svg { width: 18px; height: 18px; margin: 0 4px; color: var(--accent-text); }
 .forja-anexo span { display: grid; min-width: 0; }
@@ -145,7 +145,7 @@
 .on + .forja-proj-txt small { font-family: var(--mono); } /* só o caminho da pasta; aviso é texto normal */
 .forja-proj-txt small { font-size: 12px; color: var(--text-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .forja-proj-seta { color: var(--text-faint); flex: none; }
-.forja-menu { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; width: min(420px, calc(100vw - 32px)); padding: 6px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-lg); animation: rise var(--t2) var(--ease); }
+.forja-menu { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; width: min(420px, calc(100vw - 32px)); padding: 6px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-lg); transform-origin: top left; }
 .forja-menu > button, .forja-menu > a { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 10px; background: none; color: var(--text); text-align: left; }
 .forja-menu > button:hover, .forja-menu > a:hover, .forja-menu > a:focus-visible, .forja-menu > button:focus-visible { background: var(--hover); outline: none; }
 .forja-menu svg { width: 18px; height: 18px; color: var(--accent-text); flex: none; }

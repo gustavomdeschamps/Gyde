@@ -5,6 +5,7 @@
   import * as C from '$contratos';
   import type { TApontamento } from '$contratos';
   import { pedir, corpo, mensagemDe } from '../api.ts';
+  import { saindo } from '../movimento.ts';
 
   let { imagem, nome, pergunta, onfechar }: { imagem: string; nome: string; pergunta: string; onfechar: () => void } = $props();
   let dialogo: HTMLDialogElement | undefined = $state();
@@ -18,7 +19,7 @@
   onMount(() => { dialogo?.showModal(); analisar(); });
 </script>
 
-<dialog class="dialog apontar" bind:this={dialogo} onclose={onfechar} aria-label="Onde está o erro">
+<dialog class="dialog apontar" bind:this={dialogo} onclose={onfechar} aria-label="Onde está o erro" out:saindo>
   <div class="apontar-topo"><h2>Onde está o erro</h2>
     <button type="button" class="icon-btn" aria-label="Fechar" onclick={() => dialogo?.close()}>{@html svgIcone('x')}</button></div>
   <div class="apontar-imagem" class:analisando={!r && !erro}>

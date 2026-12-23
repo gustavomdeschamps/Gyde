@@ -57,6 +57,7 @@ const clicar = (sel, i = 0) => avaliar(`document.querySelectorAll(${JSON.stringi
 // rodou (ou não) uma animação com este nome, neste elemento, desde o último __vigia.limpar()
 const animou = (nome) => esperar(`Object.keys(__vigia.rodando).some((k) => ${nome}.test(k))`, 1500);
 const criarConversa = async (titulo) => { const { id } = await (await api.pedir('POST', '/api/conversations', {})).json(); await api.pedir('PATCH', `/api/conversations/${id}`, { title: titulo }); return id; };
+const anexar = (nome) => avaliar(`(()=>{ const i = document.querySelector('#fileInput'), d = new DataTransfer(); d.items.add(new File(['oi'], '${nome}', { type: 'text/plain' })); i.files = d.files; i.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()`);
 const titulos = `[...document.querySelectorAll('#convList .conv a')].map((a) => a.textContent).join('|')`;
 const doMenu = async (i, rotulo) => { await clicar('#convList .conv-menu-btn', i); await esperar(`document.querySelector('.menu')`, 2000); await avaliar(`[...document.querySelectorAll('.menu button')].find((b) => b.textContent.includes('${rotulo}')).click()`); };
 
@@ -129,6 +130,42 @@ try {
   await avaliar(`(()=>{ const b = document.querySelector('#search'); b.value = 'Terceira'; b.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`);
   ok('buscar troca a lista de uma vez', await esperar(`${titulos} === 'Terceira'`, 3000) && !(await avaliar(`Object.keys(__vigia.rodando).some((k) => /^js em conv/.test(k))`)));
 
+  // ---------- painéis: menu, anexos, janela, aviso e barra lateral no celular ----------
+  await avaliar(`(()=>{ const b = document.querySelector('#search'); b.value = ''; b.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`);
+  await esperar(`document.querySelectorAll('#convList .conv').length === 4`, 3000);
+  await avaliar('__vigia.limpar()');
+  await clicar('#convList .conv-menu-btn', 0);
+  ok('menu abre com movimento', await animou('/^js em menu/'));
+  await avaliar('document.body.click()');
+  ok('menu fechado sai da página', await esperar(`document.querySelector('.menu') === null`, 1000));
+  await anexar('um.txt'); await anexar('dois.txt');
+  ok('anexos entram com movimento', await esperar(`document.querySelectorAll('.chip:not(.loading)').length === 2`, 3000) && await animou('/^js em chip/'));
+  await conferirRepouso('anexos');
+  await clicar('.chip-x', 0);
+  ok('anexo tirado sai e o outro fica', await esperar(`document.querySelectorAll('.chip').length === 1 && document.querySelector('.chip').textContent.includes('dois.txt')`, 1500));
+  await clicar('.chip-x', 0);
+  ok('sem anexos, o campo volta ao tamanho dele', await esperar(`document.querySelectorAll('.chip').length === 0`, 1500));
+
+  await clicar('#openSettings');
+  ok('janela abre com movimento', await esperar(`document.querySelector('#settingsDialog').open`, 2000) && await animou('/^transform em dialog/'));
+  await conferirRepouso('janela aberta');
+  await avaliar(`[...document.querySelectorAll('#settingsDialog .btn')].find((b) => b.textContent.trim() === 'Restaurar').click()`);
+  ok('aviso aparece por cima da janela aberta', await esperar(`document.querySelector('#toast').matches(':popover-open') && getComputedStyle(document.querySelector('#toast')).opacity === '1'`, 2000));
+  await avaliar(`document.querySelector('#settingsDialog').close()`);
+  ok('janela fecha com movimento e some de vez', await animou('/^overlay em dialog/') && await esperar(`getComputedStyle(document.querySelector('#settingsDialog')).display === 'none'`, 1000));
+  ok('o aviso some sozinho', await esperar(`getComputedStyle(document.querySelector('#toast')).display === 'none'`, 4000));
+  await conferirLeveza('painéis');
+
+  await nav.enviar('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  const barra = `document.querySelector('#sidebar')`;
+  ok('celular: a barra fechada não aparece nem recebe o Tab', await esperar(`getComputedStyle(${barra}).visibility === 'hidden' && ${barra}.getBoundingClientRect().right <= 0`, 1500));
+  await clicar('#openSidebar');
+  ok('celular: a barra abre inteira', await esperar(`getComputedStyle(${barra}).visibility === 'visible' && ${barra}.getBoundingClientRect().left === 0`, 1500));
+  await clicar('#scrim');
+  ok('celular: tocar fora fecha e devolve o foco ao botão', await esperar(`getComputedStyle(${barra}).visibility === 'hidden' && document.activeElement.id === 'openSidebar'`, 1500));
+  await conferirLeveza('barra no celular');
+  await nav.enviar('Emulation.clearDeviceMetricsOverride');
+
   // ---------- menos movimento: tudo direto no estado final ----------
   await menosMovimento(true);
   await nav.ir(`${servidor.base}/?r=2#/`, 2500);
@@ -141,6 +178,12 @@ try {
   ok('menos movimento: a página troca na hora', await esperar(`getComputedStyle(document.querySelector('.sk-topo')).opacity === '1'`, 300));
   await clicar('.tab', 2);
   await clicar('[data-nav="chat"]'); await espera(300);
+  await clicar('#convList .conv-menu-btn', 0); await esperar(`document.querySelector('.menu')`, 1000); await avaliar('document.body.click()');
+  ok('menos movimento: o menu some na hora', await esperar(`document.querySelector('.menu') === null`, 100));
+  await anexar('um.txt'); await esperar(`document.querySelector('.chip:not(.loading)')`, 2000); await clicar('.chip-x', 0);
+  await clicar('#openSettings'); await esperar(`document.querySelector('#settingsDialog').open`, 2000);
+  ok('menos movimento: a janela aparece inteira de uma vez', await esperar(`getComputedStyle(document.querySelector('#settingsDialog')).opacity === '1' && getComputedStyle(document.querySelector('#settingsDialog'), '::backdrop').opacity === '1'`, 100));
+  await avaliar(`document.querySelector('#settingsDialog').close()`);
   await conferirRepouso('menos movimento');
   const rodou = await avaliar('__vigia.rodando');
   ok('menos movimento: nenhuma animação rodou', Object.keys(rodou).length === 0, JSON.stringify(rodou));

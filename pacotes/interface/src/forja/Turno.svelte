@@ -2,7 +2,7 @@
   // Um turno da Forja: o pedido do usuário, a atividade (abre e fecha) e a resposta com o resumo das mudanças.
   import { icone as svgIcone, PENSANDO } from '../icones.ts';
   import { fly } from 'svelte/transition';
-  import { tempo } from '../movimento.ts';
+  import { tempo, treme } from '../movimento.ts';
   import { ic, verbo, verboFeito } from './icones.ts';
   import { duracao, relogio, type Turno, type EtapaAcao } from './estado.ts';
   import { contarLinhas, mudancasDoArquivo } from './diferencas.ts';
@@ -130,7 +130,7 @@
       {/if}
       {#each turno.fim.avisos ?? [] as aviso}<p class="forja-verificacao aviso" role="note">{@html svgIcone('circle-alert')}<span>Conferido pelo Gyde: {aviso}</span></p>{/each}
     {:else if turno.fim}
-      <p class="msg-error">{turno.fim.texto}</p>
+      <p class="msg-error" in:treme>{turno.fim.texto}</p>
     {/if}
   </div>
 </div>

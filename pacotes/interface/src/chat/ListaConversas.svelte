@@ -6,7 +6,7 @@
   import type { TResumoConversa } from '$contratos';
   import { chat, renomear, fixar, excluir, exportar } from './estado.svelte.ts';
   import { toast } from '../util.ts';
-  import { surgir, tempo } from '../movimento.ts';
+  import { abre, fecha, surgir, tempo } from '../movimento.ts';
   import { mensagemDe } from '../api.ts';
 
   const icone = {
@@ -109,7 +109,7 @@
   {/if}
 
 {#if menu}
-  <div class="menu" role="menu" style="top:{menu.y}px;left:{menu.x}px" onclick={(e) => e.stopPropagation()} onkeydown={() => {}} tabindex="-1">
+  <div class="menu" role="menu" style="top:{menu.y}px;left:{menu.x}px" onclick={(e) => e.stopPropagation()} onkeydown={() => {}} tabindex="-1" in:abre out:fecha>
     <button role="menuitem" onclick={() => acao('renomear')}>{@html icone.editar}Renomear</button>
     <button role="menuitem" onclick={() => acao('fixar')}>{@html icone.fixar}{menu.conversa.pinned ? 'Desafixar' : 'Fixar'}</button>
     <button role="menuitem" onclick={() => acao('exportar')}>{@html icone.exportar}Exportar (.md)</button>

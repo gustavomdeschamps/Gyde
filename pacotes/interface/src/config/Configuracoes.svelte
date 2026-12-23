@@ -38,9 +38,9 @@
 
   export async function abrir(qual: Aba = 'geral') {
     aba = qual; tema = temaSalvo(); tokenNovo = '';
+    if (!dialogo?.open) dialogo?.showModal(); // abre na hora: os dados chegam logo depois
     try { pref = await pedir('/api/settings', C.Preferencias); } catch (e) { toast(mensagemDe(e)); }
     carregarMemoria(); carregarTokens(); carregarChave();
-    if (!dialogo?.open) dialogo?.showModal();
   }
   // ao trocar de aba, busca os dados dela (untrack: o carregamento escreve estado e não pode reativar o efeito)
   $effect(() => { const a = aba; untrack(() => { if (a === 'uso' || a === 'ia') atualizarUso(); if (a === 'ia') carregarChave(); }); });

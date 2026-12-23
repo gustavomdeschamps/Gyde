@@ -78,8 +78,10 @@ $<HTMLInputElement>('#search').addEventListener('input', (e) => {
   clearTimeout(esperaBusca); esperaBusca = setTimeout(carregarConversas, 200);
 });
 $('#openSidebar').addEventListener('click', () => app.classList.add('sidebar-open'));
-$('#closeSidebar').addEventListener('click', () => app.classList.remove('sidebar-open'));
-$('#scrim').addEventListener('click', () => app.classList.remove('sidebar-open'));
+// fechada, a barra some: o foco do teclado volta para o botão que a abriu
+const fecharBarra = () => { app.classList.remove('sidebar-open'); $('#openSidebar').focus(); };
+$('#closeSidebar').addEventListener('click', fecharBarra);
+$('#scrim').addEventListener('click', fecharBarra);
 
 // ---------- tema e configurações ----------
 $('#toggleTheme').addEventListener('click', () => definirTema(temaAtual() === 'dark' ? 'light' : 'dark'));

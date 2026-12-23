@@ -7,7 +7,7 @@
   import { chat, enviar, tentarDeNovo, rotuloModelo, votar, type Anexo, type SkillAtiva, type AgenteAtivo, type SugestaoSkill } from './estado.svelte.ts';
   import { renderMarkdown } from '../markdown.ts';
   import { copiarTexto } from '../util.ts';
-  import { surgir, tempo } from '../movimento.ts';
+  import { abre, fecha, surgir, tempo, treme } from '../movimento.ts';
   import { brilhar, mostrarTexto, textoParcial } from './texto-vivo.ts';
   import { falar, temVoz } from '../voz.ts';
   import Apontar from './Apontar.svelte';
@@ -163,7 +163,7 @@
     {#if chat.resposta}
       <article class="msg assistant" in:fly={{ y: 8, duration: tempo('t2') }}>
         {#if chat.resposta.erro}
-          <div class="msg-error"><span>{chat.resposta.erro}</span><button type="button" onclick={tentarDeNovo}>Tentar de novo</button></div>
+          <div class="msg-error" in:treme><span>{chat.resposta.erro}</span><button type="button" onclick={tentarDeNovo}>Tentar de novo</button></div>
         {:else}
           {@render quemAjudou(chat.resposta.skills, chat.resposta.agente, chat.resposta.sugestao)}
           {#if !htmlResposta}{@render trabalhando(chat.resposta.status || 'Pensando')}{/if}
@@ -174,7 +174,7 @@
       </article>
     {/if}
   </div>
-  {#if temMensagens && longeDoFim}<button type="button" class="ir-fim" onclick={irParaOFim} aria-label="Ir para o fim da conversa">{@html svgIcone('chevron-down')}</button>{/if}
+  {#if temMensagens && longeDoFim}<button type="button" class="ir-fim" onclick={irParaOFim} aria-label="Ir para o fim da conversa" in:abre out:fecha>{@html svgIcone('chevron-down')}</button>{/if}
 </section>
 
 {#if apontando}<Apontar {...apontando} onfechar={() => (apontando = null)} />{/if}

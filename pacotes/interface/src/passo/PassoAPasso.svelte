@@ -5,6 +5,7 @@
   import { onMount, tick } from 'svelte';
   import hljs from '@highlightjs/cdn-assets/es/highlight.min.js';
   import { execute } from '../runner.ts';
+  import { saindo } from '../movimento.ts';
   import Memoria, { type Mem } from './Memoria.svelte';
 
   interface Passo { line: number | null; event: string; vars: Record<string, string>; globals: Record<string, string> | null; stack: string[]; out?: string; error?: string; ret?: string; mem?: Mem }
@@ -64,7 +65,7 @@
   }
 </script>
 
-<dialog class="dialog trace-dialog" class:largo={modo === 'memoria'} bind:this={dialogo} onclose={() => { parar(); onfechar(); }} onkeydown={tecla}>
+<dialog class="dialog trace-dialog" class:largo={modo === 'memoria'} bind:this={dialogo} onclose={() => { parar(); onfechar(); }} onkeydown={tecla} out:saindo|global>
   <div class="trace-head"><h2>Passo a passo</h2><span class="trace-sub">Python</span>
     <div class="trace-modos" role="group" aria-label="Como mostrar a memória">
       <button type="button" aria-pressed={modo === 'memoria'} onclick={() => (modo = 'memoria')}>Memória</button>
