@@ -5,6 +5,7 @@ import { execFile } from 'node:child_process';
 import { accessSync, constants, statfsSync } from 'node:fs';
 import type { Express } from 'express';
 import type { AsyncRoute, Db } from './tipos.ts';
+import { bancoIntegro } from './banco.ts';
 import * as C from '../compartilhado/contratos.ts';
 import { responder } from './contratos-servidor.ts';
 
@@ -41,10 +42,10 @@ export function setupVerificacoes(app: Express, { db, dataDir, testarIA, temCone
     const itens: Item[] = [];
     itens.push({ id: 'servidor', nome: 'Servidor do Gyde', estado: 'ok', detalhe: `Rodando com Node ${process.versions.node}.`, acao: null });
     let integro = false;
-    try { integro = (db.prepare('PRAGMA quick_check').get() as { quick_check?: string } | undefined)?.quick_check === 'ok'; } catch { /* abaixo */ }
+    try { integro = bancoIntegro(db); } catch { /* abaixo */ }
     itens.push(integro
       ? { id: 'banco', nome: 'Banco de dados', estado: 'ok', detalhe: 'Conferido sem erros.', acao: null }
-      : { id: 'banco', nome: 'Banco de dados', estado: 'erro', detalhe: 'A conferência do banco achou problema.', acao: 'Em Configurações > Privacidade e dados, restaure a cópia de segurança mais recente (o Gyde guarda uma a cada atualização).' });
+      : { id: 'banco', nome: 'Banco de dados', estado: 'erro', detalhe: 'A conferência do banco achou problema.', acao: 'Em Configurações > Privacidade e dados, restaure a cópia de segurança mais recente (o Gyde guarda uma por dia na pasta copias-banco, dentro da pasta de dados).' });
     let gravavel = true;
     try { accessSync(dataDir, constants.W_OK); } catch { gravavel = false; }
     itens.push(gravavel

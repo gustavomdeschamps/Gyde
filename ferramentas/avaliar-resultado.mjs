@@ -9,6 +9,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { arg, espera, lerEnv, RAIZ } from './ambiente.mjs';
 import { TAREFAS, fecharNavegador } from './tarefas-resultado.mjs';
 import { migrar } from '../pacotes/servidor/banco.ts';
 import { criarProvedores } from '../pacotes/servidor/provedores.ts';
@@ -22,16 +23,13 @@ import { completar } from '../pacotes/servidor/motor.ts';
 import { redigir } from '../pacotes/servidor/seguranca.ts';
 import { PROVEDORES_GRATIS } from '../pacotes/servidor/ia/provedores-gratis.ts';
 
-const RAIZ = path.join(import.meta.dirname, '..');
-const arg = (nome, padrao) => { const i = process.argv.indexOf(`--${nome}`); return i > 0 ? process.argv[i + 1] : padrao; };
-const env = Object.fromEntries(readFileSync(path.join(RAIZ, '.env'), 'utf8').split(/\r?\n/).filter((l) => /^\w+=/.test(l)).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).trim()]));
+const env = lerEnv();
 const N = Number(arg('repeticoes', '5'));
 const JUNTOS = Number(arg('juntos', '3'));
 const SO_TAREFAS = arg('tarefas', null)?.split(',');
 const SO = arg('so', null);
 const SAIDA = arg('saida', path.join(RAIZ, 'docs/avaliacao', `resultado-${new Date().toISOString().slice(0, 10)}.json`));
 const limparErro = (t) => redigir(String(t)).replace(/org_[A-Za-z0-9]{10,}/g, 'org_[oculto]');
-const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const db = new DatabaseSync(':memory:');
 migrar(db);

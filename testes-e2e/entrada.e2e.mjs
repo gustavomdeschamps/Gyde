@@ -16,7 +16,7 @@ const preencher = (sel, valor) => ev(`(()=>{ const el = document.querySelector($
 const clicar = (sel, texto) => ev(`(()=>{ const b = [...document.querySelectorAll(${JSON.stringify(sel)})].find((x) => x.textContent.includes(${JSON.stringify(texto)})); b?.click(); return Boolean(b); })()`);
 const passo = () => ev(`document.querySelector('#gate .quiz-step')?.textContent || ''`);
 await send('Page.navigate', { url: BASE + '/' }); await sleep(800);
-await ev(`(localStorage.setItem('gyde-intro-vista','1'), 1)`);
+await ev(`(localStorage.setItem('gyde-abertura','1'), 1)`);
 await send('Page.navigate', { url: `${BASE}/?r=1` }); await sleep(2000);
 
 ok('sem sessão: tela de Entrar com foco no e-mail', await espera(`/Entrar/.test(document.querySelector('#gate h1')?.textContent || '') && document.activeElement?.name === 'email'`));

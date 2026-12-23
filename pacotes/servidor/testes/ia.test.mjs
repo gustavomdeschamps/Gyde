@@ -19,7 +19,7 @@ import { completar, extrairJson } from '../motor.ts';
 import { acaoDaChamadaRecusada, acoesDoTexto } from '../provedores.ts';
 import { sistemaDoChat, IDENTIDADE, POR_TAREFA } from '../ia/prompts.ts';
 
-const med = (acertos, respondidas, limites = 0, ms = 1000) => ({ acertos, respondidas, limites, ms });
+const med = (acertos, respondidas, semResposta = 0, ms = 1000) => ({ acertos, respondidas, semResposta, ms });
 const MEDICOES = {
   em: '2026-11-04T00:00:00.000Z',
   modelos: {
@@ -47,9 +47,13 @@ function provedorFalso(comportamento) {
       if (r.status) { res.writeHead(r.status, cab); return res.end(JSON.stringify(r.erro ?? { error: { message: 'falso' } })); }
       res.writeHead(200, cab);
       if (r.travar) return; // nunca termina
-      if (!corpo.stream) return res.end(JSON.stringify({ usage: { total_tokens: 5 }, choices: [{ message: { content: r.texto, ...(r.raciocinio ? { reasoning: r.raciocinio } : {}) } }] }));
+      for (const p of r.raciocinios ?? []) res.write(`data: ${JSON.stringify({ choices: [{ delta: { reasoning_content: p } }] })}\n\n`);
+      if (r.raciocinio && corpo.stream) res.write(`data: ${JSON.stringify({ choices: [{ delta: { reasoning_content: r.raciocinio } }] })}\n\n`);
+      if (r.pensar) { res.write(`data: ${JSON.stringify({ choices: [{ delta: { reasoning_content: 'pensando' } }] })}\n\n`); await new Promise((ok) => setTimeout(ok, r.pensar)); }
+      if (!corpo.stream) return res.end(JSON.stringify({ usage: { total_tokens: 5 }, choices: [{ finish_reason: r.fim ?? 'stop', message: { content: r.texto, ...(r.raciocinio ? { [r.campo ?? 'reasoning']: r.raciocinio } : {}) } }] }));
       for (const p of r.pedacos ?? [r.texto]) res.write(`data: ${JSON.stringify({ choices: [{ delta: { content: p } }] })}\n\n`);
       if (r.quebrar) return setTimeout(() => res.destroy(), 30);
+      if (r.fim) res.write(`data: ${JSON.stringify({ choices: [{ delta: {}, finish_reason: r.fim }] })}\n\n`);
       res.end('data: [DONE]\n\n');
     });
   });
@@ -230,11 +234,28 @@ test('E (troca): nenhum modelo responde: erro claro, com número limitado de ten
   ctx.srv.close();
 });
 
+test('aprende com o uso: conta o tempo até a pessoa ver texto e descansa quem aceita o pedido mas não escreve nada', async () => {
+  const ctx = await montar(() => ({ pensar: 300, pedacos: ['Resposta depois de pensar, com texto suficiente para a pessoa ler.'] }));
+  await rodar(ctx, CLASSE('codigo'));
+  const visto = ctx.desempenho.estatistica('bom');
+  assert.ok(visto.ms >= 290, `contou só ${visto.ms} ms`);
+  assert.equal(visto.chamadas, 1, 'cada pedido conta uma vez');
+  assert.equal(visto.taxaOk, 1);
+  ctx.srv.close();
+  const mudo = await montar((c) => (c.model === 'bom' ? { pedacos: [] } : { texto: 'Veio do reserva, com texto suficiente para passar do filtro.' }));
+  const { tela } = await rodar(mudo, CLASSE('codigo'));
+  assert.ok(tela.startsWith('Veio do reserva'));
+  assert.equal(mudo.desempenho.disponivel('bom'), false, 'aceitou e não escreveu: descansa');
+  assert.equal(mudo.desempenho.estatistica('bom').taxaOk, 0);
+  mudo.srv.close();
+});
+
 test('direta: provedor que cai no meio mantém o que já apareceu e não recomeça com outro modelo', async () => {
   const ctx = await montar(() => ({ pedacos: ['Parte que já foi para a tela antes de o provedor cair sem avisar ninguém.'], quebrar: true }));
   const { tela } = await rodar(ctx, CLASSE('codigo'));
   assert.ok(tela.startsWith('Parte que já foi'));
   assert.equal(ctx.pedidos.length, 1);
+  assert.equal(ctx.desempenho.disponivel('bom'), false, 'quem corta no meio descansa');
   ctx.srv.close();
 });
 
@@ -269,6 +290,54 @@ test('Groq gpt-oss na Forja: ferramenta nativa recusada vira ação da Forja; re
   // sem valida, o raciocínio nunca vira resposta
   vez = 2;
   await assert.rejects(completar(ctx.provedores.router, { cadeia: ['bom'], messages: [] }), /vazio/);
+  ctx.srv.close();
+});
+
+test('resposta que ficou no campo do raciocínio (NVIDIA): o código do fim é a resposta; o raciocínio em si nunca aparece', async () => {
+  const codigo = '```js\nfunction soma(a, b) {\n  return a + b;\n}\n```';
+  const pensou = `${'The user wants a function.\n\n```js\n// rascunho\n```\n\nBetter:\n\n'}${codigo}`;
+  const reserva = { texto: 'Veio do reserva, com texto suficiente para passar do filtro.' };
+  const tela = async (bom) => { const ctx = await montar((c) => (c.model === 'bom' ? bom : reserva)); const { tela } = await rodar(ctx, CLASSE('codigo')); ctx.srv.close(); return tela; };
+  assert.equal(await tela({ pedacos: [], raciocinio: pensou, fim: 'stop' }), codigo);
+  assert.ok((await tela({ pedacos: [], raciocinio: pensou, fim: 'length' })).startsWith('Veio do reserva'), 'cortado no meio não é resposta');
+  assert.ok((await tela({ pedacos: [], raciocinio: `${pensou}\nWait, that is wrong.`, fim: 'stop' })).startsWith('Veio do reserva'), 'ainda pensando não é resposta');
+  assert.ok((await tela({ pedacos: [], raciocinio: 'The user is just saying hi.', fim: 'stop' })).startsWith('Veio do reserva'));
+  // sem streaming (Forja, revisor): o JSON também pode ficar lá
+  const ctx = await montar(() => ({ texto: null, campo: 'reasoning_content', raciocinio: 'Vou ler. {"acoes":[{"ferramenta":"ler","args":{"caminho":"a.js"}}]}' }));
+  const r = await completar(ctx.provedores.router, { cadeia: ['bom'], messages: [], valida: (t) => Array.isArray(extrairJson(t)?.acoes) });
+  assert.equal(extrairJson(r.texto).acoes[0].args.caminho, 'a.js');
+  ctx.srv.close();
+  // código solto no raciocínio nunca encerra uma tarefa da Forja: quem confere o formato só aceita o JSON
+  const solto = await montar(() => ({ texto: null, campo: 'reasoning_content', raciocinio: pensou, fim: 'stop' }));
+  await assert.rejects(completar(solto.provedores.router, { cadeia: ['bom'], messages: [], valida: () => true }), /vazio/);
+  assert.equal((await completar(solto.provedores.router, { cadeia: ['bom'], messages: [] })).texto, codigo, 'sem formato pedido, o código é a resposta');
+  solto.srv.close();
+});
+
+test('resposta escrita depois de </think>, ainda no campo do raciocínio (Nemotron Ultra): é a resposta, e aparece enquanto chega', async () => {
+  const resposta = 'A capital da Austrália é Camberra, e não Sydney, que é a maior cidade.';
+  const pensou = 'The user asks for the capital. Tags like "</think>" are not the end.';
+  const pedacos = [pensou, ' Answer now.</thi', 'nk>', resposta.slice(0, 50), resposta.slice(50)];
+  const ctx = await montar(() => ({ pedacos: [], raciocinios: pedacos, fim: 'stop' }));
+  const plano = await ctx.orq.planejar(CLASSE('codigo'), { modo: 'equilibrado', tamanho: 10, reserva: [] });
+  const vistos = [];
+  const r = await ctx.orq.executar(plano, { mensagens: [{ role: 'user', content: 'x' }], signal: new AbortController().signal, aoEscrever: (t) => vistos.push(t) });
+  assert.equal(r.texto, resposta);
+  assert.ok(vistos.length > 1, 'em partes, sem esperar o fim');
+  assert.equal(ctx.pedidos.length, 1, 'não precisou de outro modelo');
+  ctx.srv.close();
+  const semStream = await montar(() => ({ texto: null, campo: 'reasoning_content', raciocinio: pedacos.join(''), fim: 'stop' }));
+  assert.equal((await completar(semStream.provedores.router, { cadeia: ['bom'], messages: [] })).texto, resposta);
+  assert.equal((await completar(semStream.provedores.router, { cadeia: ['bom'], messages: [], valida: (t) => t === resposta })).texto, resposta, 'vale também para quem confere o formato');
+  semStream.srv.close();
+});
+
+test('pedidos internos deixam espaço para o modelo que raciocina antes de responder', async () => {
+  const PRECISA = 1800; // medido em 22/12/2026: um revisor da NVIDIA gastou 1756 tokens para achar um bug
+  const ctx = await montar((c) => (c.stream ? { texto: 'Resposta final reescrita, com o caso da lista vazia tratado.' } : (c.max_tokens ?? Infinity) < PRECISA ? { texto: '' }
+    : /revisor/i.test(String(c.messages[0].content)) ? { texto: '{"problemas":[{"gravidade":"alta","onde":"media","erro":"divide por zero","correcao":"trate a lista vazia"}]}' } : { texto: 'Rascunho com um erro escondido na lista vazia.' }));
+  const { r } = await rodar(ctx, CLASSE('codigo', { importante: true }));
+  assert.equal(r.revisadaPorOutro, true, 'o revisor respondeu');
   ctx.srv.close();
 });
 
@@ -467,6 +536,43 @@ test('contexto: conversa longa cabe no limite e usa o resumo; sem resumo, lista 
 test('contexto: segredo em anexo e arquivo de senhas nunca vão para o modelo', () => {
   const hist = [{ role: 'user', content: 'veja', attachments: [{ kind: 'file', name: '.env', text: 'SENHA=abc123' }] }];
   assert.ok(!String(selecionarHistorico(hist).mensagens[0].content).includes('abc123'));
+});
+
+const TEMAS = ['fotossíntese', 'revolução industrial', 'equações', 'modernismo', 'placas tectônicas'];
+const APOSTILA = Array.from({ length: 80 }, (_, i) => `Página ${i + 1}. ${i === 39 ? 'O prazo de entrega do trabalho é 17 de março. ' : ''}Este trecho fala de ${TEMAS[i % 5]}. ${'O texto segue com explicações para a turma estudar. '.repeat(9)}`).join('\n');
+const depoisDe = (doc, ...perguntas) => [
+  { role: 'user', content: 'Resuma.', attachments: [{ kind: 'file', name: 'apostila.pdf', ...doc }] }, { role: 'assistant', content: 'Resumo...', attachments: [] },
+  ...perguntas.flatMap((content, i) => [...(i ? [{ role: 'assistant', content: 'Resposta.', attachments: [] }] : []), { role: 'user', content, attachments: [] }]),
+];
+const ultimaDe = (hist) => String(selecionarHistorico(hist).mensagens.at(-1).content);
+
+test('documento: a segunda pergunta leva a parte que responde, mesmo no meio do arquivo', () => {
+  const texto = ultimaDe(depoisDe({ text: APOSTILA }, 'quais sao os prazos de entrega?'));
+  assert.match(texto, /^quais sao os prazos/, 'a pergunta vem primeiro');
+  assert.match(texto, /--- apostila\.pdf ---[\s\S]*17 de março/);
+  assert.ok(texto.length < 8800, `tamanho ${texto.length}`);
+  // palavras que o documento não tem não podem esconder a parte certa
+  assert.match(ultimaDe(depoisDe({ text: APOSTILA }, 'oi, estava lendo e fiquei numa dúvida enorme: qual seria o prazo limite pra gente caprichar no trabalho, por favor?')), /17 de março/);
+});
+
+test('documento: texto enorme colado como pergunta não trava o servidor', () => {
+  const colado = Array.from({ length: 3000 }, (_, i) => `palavra${i}`).join(' ');
+  const antes = performance.now();
+  assert.match(ultimaDe(depoisDe({ text: APOSTILA }, `${colado}. qual é o prazo de entrega?`)), /17 de março/, 'a pergunta costuma vir no fim');
+  assert.ok(performance.now() - antes < 1500, `${Math.round(performance.now() - antes)} ms`);
+});
+
+test('documento: "explica melhor" usa também a pergunta anterior; outro assunto não leva nada', () => {
+  assert.match(ultimaDe(depoisDe({ text: APOSTILA }, 'qual é o prazo de entrega do trabalho?', 'explica melhor')), /17 de março/);
+  const piada = 'me conta uma piada engraçada de gatos';
+  assert.equal(ultimaDe(depoisDe({ text: APOSTILA }, piada)), piada);
+});
+
+test('documento: o pequeno vai inteiro; arquivo de senhas não vai e chave no texto some', () => {
+  const pequeno = `${'linha do contrato. '.repeat(200)}Multa de 2%.`;
+  assert.match(ultimaDe(depoisDe({ text: pequeno }, 'e o resto?')), /Multa de 2%/);
+  assert.equal(ultimaDe(depoisDe({ name: '.env', text: `SENHA=abc123\n${'x '.repeat(2000)}` }, 'qual é a senha?')), 'qual é a senha?');
+  assert.doesNotMatch(ultimaDe(depoisDe({ text: `${pequeno}\ntoken nvapi-${'a1b2'.repeat(12)}` }, 'e o resto?')), /nvapi-a1b2/);
 });
 
 // ---------- identidade e filtro ----------

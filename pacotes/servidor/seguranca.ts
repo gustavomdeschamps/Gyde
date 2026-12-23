@@ -17,7 +17,7 @@ export const ARQUIVO_SECRETO = new RegExp([
 const PADROES = [
   /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g,
   /\b(sk-(?:proj-|ant-)?[A-Za-z0-9_-]{20,}|gsk_[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|gho_[A-Za-z0-9]{30,}|glpat-[A-Za-z0-9_-]{20,})\b/g,
-  /\b(AIza[0-9A-Za-z_-]{30,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,}|freellmapi-[A-Za-z0-9_-]{10,}|nvapi-[A-Za-z0-9_-]{20,}|hf_[A-Za-z0-9]{30,}|npm_[A-Za-z0-9]{30,})\b/g,
+  /\b(AIza[0-9A-Za-z_-]{30,}|AQ\.[0-9A-Za-z_-]{30,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,}|freellmapi-[A-Za-z0-9_-]{10,}|nvapi-[A-Za-z0-9_-]{20,}|hf_[A-Za-z0-9]{30,}|npm_[A-Za-z0-9]{30,})\b/g,
   /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g, // JWT
 ];
 // nome de segredo seguido de um valor (senha: "...", API_KEY=...)
@@ -29,9 +29,10 @@ const ARQUIVO_DE_CODIGO = /\.([cm]?[jt]sx?|svelte|vue|astro|html?|py|rb|php|go|r
 const VALOR_E_CODIGO = /^[^\w]*[A-Za-z_$][\w$]*([?!]?\.[A-Za-z_$][\w$]*)*[([<]|^[^\w]*[A-Za-z_$][\w$]*([?!]?\.[A-Za-z_$][\w$]*)+[^\w]*$|^[^\w]*[A-Za-z_$]+\d?[^\w]*$/;
 const LINHA_DE_ENV = /^\s*(export\s+)?[A-Z][A-Z0-9_]*=$/; // CHAVE=valor, como num .env: sempre some
 // Valor exato das chaves que o Gyde carregou (.env): some de qualquer texto, mesmo sem formato reconhecível (a chave do
-// Mistral, por exemplo, não tem prefixo). Lido na hora, porque a chave pode ser trocada sem reiniciar.
+// Mistral, por exemplo, não tem prefixo). Lido na hora, porque a chave pode ser trocada sem reiniciar. Uma variável pode ter
+// várias chaves, separadas por vírgula (ia/chaves.ts): some cada uma.
 const NOME_DE_SEGREDO = /(KEY|TOKEN|SECRET|PASSWORD|SENHA)$/i;
-const valoresSecretos = () => Object.entries(process.env).filter(([k, v]) => NOME_DE_SEGREDO.test(k) && typeof v === 'string' && v.length >= 12).map(([, v]) => v as string);
+const valoresSecretos = () => Object.entries(process.env).flatMap(([k, v]) => (NOME_DE_SEGREDO.test(k) && v ? [v, ...v.split(',').map((c) => c.trim())] : [])).filter((v) => v.length >= 12);
 /** arquivo: de onde o texto veio; só em arquivo de código um valor sem aspas pode ser mantido. */
 export function redigir(texto: unknown, arquivo = ''): string {
   const codigo = ARQUIVO_DE_CODIGO.test(arquivo);

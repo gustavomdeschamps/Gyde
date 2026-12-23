@@ -2,6 +2,7 @@
 // quem confere é ia/conferir-fontes.ts. O Gyde nunca baixa um endereço vindo de fora: ou o Groq abre as páginas nos
 // servidores dele (ferramenta browser_search), ou o texto vem da API da Wikipédia, que tem endereço fixo.
 import { redigir } from '../seguranca.ts';
+import { chaveDe, recusarChave, recusouChave } from './chaves.ts';
 import { PROVEDORES_GRATIS, urlDe } from './provedores-gratis.ts';
 
 export interface Fonte { id: number; titulo: string; url: string; texto: string }
@@ -12,8 +13,10 @@ const MAX_FONTES = 4;
 const MAX_TEXTO = 40_000; // por página, para a conferência
 const MAX_NO_PEDIDO = 5000; // por página, no pedido ao modelo
 const TAM_PARTE = 700;
+const NOTA_MINIMA = 0.3; // da melhor parte. Medido com 29 perguntas sobre documentos, escritas de 4 jeitos, e 20 de outro assunto
+const MAX_TERMOS = 20; // do começo e do fim: num texto colado como pergunta, cada termo seria procurado em todas as partes
 const PRAZO_BUSCA = 45_000, PRAZO_WIKIPEDIA = 10_000;
-const VAZIAS = new Set('a o as os um uma de do da dos das em no na nos nas e ou que qual quais quem como para por com sobre me se sua seu foi é são pesquise pesquisa pesquisar procure busque busca internet web fontes the of and in to is'.split(' '));
+const VAZIAS = new Set('a o as os um uma de do da dos das em no na nos nas e ou que qual quais quem como para por com sobre me se sua seu foi é são sao eu ele ela isso isto esse essa pra favor explique explica explicar diz diga dizer conte fale mostre detalhes quanto quanta quantos quantas quando onde porque voce aqui agora ja ter ser esta pode posso quero queria gostaria preciso saber entender mais muito tambem meu minha dele dela pesquise pesquisa pesquisar procure busque busca internet web fontes the of and in to is'.split(' '));
 
 const PEDE = /\b(pesquis\w+|procur\w+|busqu\w+|busca\w*|olh\w+|ve(ja|rifi\w+))\b.{0,60}\b(na|pela|da) (internet|web|wikip[ée]dia)\b|\bcite (as|suas|duas|tr[êe]s) ?fontes\b/i;
 const COMECA = /^\s*(por favor,? )?(pesquise|pesquisa (sobre|a[íi]|para mim|pra mim|quais?|quem|quando|quanto|se)|faça uma pesquisa)\b/i;
@@ -28,26 +31,43 @@ const MAX_AUTOMATICA = 160;
 export const pedePesquisa = (texto: string): boolean => PEDE.test(texto) || COMECA.test(texto) || (COM_FONTES.test(texto) && !VISUAL.test(texto)) || (texto.length <= MAX_AUTOMATICA && !DA_PESSOA.test(texto) && !TAREFA.test(texto) && ATUAL.test(texto));
 
 export const normalizar = (t: string): string => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-const termos = (t: string) => [...new Set(normalizar(t).split(/[^\p{L}\p{N}.]+/u).filter((p) => p.length > 1 && !VAZIAS.has(p)))];
+const termos = (t: string) => [...new Set(normalizar(t).split(/[^\p{L}\p{N}.]+/u).map((p) => p.replace(/^\.+|\.+$/g, '')).filter((p) => p.length > 1 && !VAZIAS.has(p)))];
+export const quantosTermos = (t: string): number => termos(t).length;
+const raiz = (p: string) => (p.length > 5 ? p.slice(0, -2) : p.length > 4 ? p.slice(0, -1) : p); // "prazos" acha "prazo"
 
-/** As partes da página que mais falam do assunto, na ordem em que aparecem. */
-export function partesUteis(texto: string, pergunta: string, limite = MAX_NO_PEDIDO): string {
-  if (texto.length <= limite) return texto;
-  const procurados = termos(pergunta);
+export function emPartes(texto: string): string[] {
   const partes: string[] = [];
   for (const linha of texto.split('\n')) {
     if (partes.length && partes.at(-1)!.length + linha.length < TAM_PARTE) partes.push(`${partes.pop()!}\n${linha}`);
     else for (let i = 0; i === 0 || i < linha.length; i += TAM_PARTE) partes.push(linha.slice(i, i + TAM_PARTE));
   }
-  const notas = partes.map((p, i) => { const n = normalizar(p); return { i, nota: procurados.filter((t) => n.includes(t)).length - i / 1000 }; });
-  const ficam = new Set<number>();
-  let total = 0;
-  for (const { i } of notas.sort((a, b) => b.nota - a.nota)) {
-    if (total + partes[i]!.length > limite) continue;
-    total += partes[i]!.length;
-    ficam.add(i);
+  return partes;
+}
+
+/**
+ * As posições das partes que mais falam da pergunta, na ordem do texto. Palavra rara no texto vale mais que palavra comum.
+ * `soDoAssunto`: deixa de fora as partes fracas, em vez de completar até o limite.
+ */
+export function escolherPartes(partes: string[], pergunta: string, limite: number, soDoAssunto = false): number[] {
+  const todos = termos(pergunta);
+  const procurados = [...new Set([...todos.slice(0, MAX_TERMOS), ...todos.slice(-MAX_TERMOS)])].map((t) => new RegExp(`(?<![\\p{L}\\p{N}])${raiz(t).replaceAll('.', '\\.')}`, 'gu'));
+  const vezes = partes.map((p) => { const n = normalizar(p); return procurados.map((r) => n.match(r)?.length ?? 0); });
+  const pesos = procurados.map((_, k) => Math.log(1 + partes.length / Math.max(1, vezes.filter((v) => v[k]).length)));
+  const notas = vezes.map((v) => v.reduce((s, n, k) => s + (n ? pesos[k]! * (1 + Math.log(n) / 2) : 0), 0));
+  let ordem = partes.map((_, i) => i).sort((a, b) => notas[b]! - notas[a]! || a - b);
+  if (soDoAssunto) {
+    const melhor = notas[ordem[0]!] ?? 0;
+    ordem = ordem.filter((i) => notas[i]! > 0 && notas[i]! >= melhor * NOTA_MINIMA);
   }
-  return partes.filter((_, i) => ficam.has(i)).join('\n');
+  let total = 0;
+  return ordem.filter((i) => total + partes[i]!.length <= limite && ((total += partes[i]!.length), true)).sort((a, b) => a - b);
+}
+
+/** As partes da página que mais falam do assunto, na ordem em que aparecem. */
+export function partesUteis(texto: string, pergunta: string, limite = MAX_NO_PEDIDO): string {
+  if (texto.length <= limite) return texto;
+  const partes = emPartes(texto);
+  return escolherPartes(partes, pergunta, limite).map((i) => partes[i]).join('\n');
 }
 
 const enderecoValido = (u: unknown): string | null => {
@@ -79,7 +99,7 @@ export function criarPesquisa({ buscar = fetch, permitida = () => true }: { busc
   const wikipedia = () => process.env.GYDE_URL_WIKIPEDIA || 'https://pt.wikipedia.org';
 
   async function peloGroq(pergunta: string, signal: AbortSignal): Promise<Fonte[]> {
-    const chave = process.env[groq.chaveEnv];
+    const chave = chaveDe(groq.chaveEnv);
     if (!chave) return [];
     for (const model of MODELOS_BUSCA) {
       try {
@@ -93,6 +113,7 @@ export function criarPesquisa({ buscar = fetch, permitida = () => true }: { busc
             ],
           }),
         });
+        if (!r.ok && recusouChave(r.status, await r.text().catch(() => '')) && recusarChave(groq.chaveEnv, chave)) return await peloGroq(pergunta, signal); // com a chave de reserva
         if (!r.ok) continue; // limite ou modelo fora do ar: tenta o outro
         const fontes = fontesDoGroq(await r.json() as RespostaGroq);
         if (fontes.length) return fontes;
@@ -145,4 +166,5 @@ export function textoDasFontes(a: Achado, pergunta: string): string {
   ].join('\n');
 }
 export const PESQUISA_DESLIGADA = 'A pessoa quer informação da internet, mas o Gyde está no modo "Só offline", em que nada sai do computador. Diga isso na primeira frase, responda com o que você sabe e avise o que pode ter mudado. Não invente fontes.';
+export const PESQUISA_COM_IMAGEM = 'A pessoa quer informação da internet e mandou uma imagem. O Gyde ainda não pesquisa quando há imagem na mensagem. Responda sobre a imagem com o que você sabe, avise que não pesquisou e diga que ela pode perguntar de novo só com texto. Não invente fontes.';
 export const SEM_PESQUISA = 'A pessoa quer informação da internet, mas a pesquisa não funcionou agora. Diga isso na primeira frase, responda com o que você sabe e avise o que pode ter mudado. Não invente fontes.';

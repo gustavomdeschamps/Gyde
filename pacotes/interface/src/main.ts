@@ -10,6 +10,7 @@ import { mostrarLogin, mostrarQuestionario, esconderEntrada } from './entrada.ts
 import { createSkillsPage } from './skills.svelte.ts';
 import { createAgentePage } from './agente.ts';
 import { aplicarTema, definirTema, temaAtual } from './tema.ts';
+import { deslizar } from './movimento.ts';
 import { vigiarErros } from './diagnostico.ts';
 import { desktop } from './desktop.ts';
 
@@ -42,18 +43,22 @@ const forja = createAgentePage({ root: $('#agenteView'), toast, renderMarkdown }
 document.addEventListener('click', tratarCliqueNaResposta);
 
 // ---------- rotas ----------
+// pergunta enviada e a conversa dela ainda sendo criada: "nova conversa" agora jogaria a pergunta fora
+const criandoConversa = () => chat.transmitindo && !chat.convId;
 async function rota() {
   app.classList.remove('sidebar-open');
   const h = location.hash;
   const s = h.match(/^#\/skills(?:\/([\w-]+))?/), a = h.match(/^#\/agente(?:\/([\w-]+))?/);
   const secao = s ? 'skills' : a ? 'agente' : 'chat';
   $('.main').dataset.page = secao;
+  const naTela = document.querySelector('.nav-item.active');
   document.querySelectorAll<HTMLElement>('.nav-item').forEach((el) => el.classList.toggle('active', el.dataset.nav === secao));
+  deslizar(naTela, document.querySelector('.nav-item.active'));
   if (a) { document.title = 'Forja · Gyde'; return forja.show(a[1]); }
   if (s) { document.title = 'Skills · Gyde'; return skills.show(s[1]); }
   const c = h.match(/^#\/c\/([\w-]+)/);
   if (c) { if (c[1] !== chat.convId) await abrirConversa(c[1]!); }
-  else { novaConversa(); $('#input')?.focus(); }
+  else if (!criandoConversa()) { novaConversa(); $('#input')?.focus(); }
 }
 addEventListener('hashchange', rota);
 
@@ -75,8 +80,10 @@ $<HTMLInputElement>('#search').addEventListener('input', (e) => {
   clearTimeout(esperaBusca); esperaBusca = setTimeout(carregarConversas, 200);
 });
 $('#openSidebar').addEventListener('click', () => app.classList.add('sidebar-open'));
-$('#closeSidebar').addEventListener('click', () => app.classList.remove('sidebar-open'));
-$('#scrim').addEventListener('click', () => app.classList.remove('sidebar-open'));
+// fechada, a barra some: o foco do teclado volta para o botão que a abriu
+const fecharBarra = () => { app.classList.remove('sidebar-open'); $('#openSidebar').focus(); };
+$('#closeSidebar').addEventListener('click', fecharBarra);
+$('#scrim').addEventListener('click', fecharBarra);
 
 // ---------- tema e configurações ----------
 $('#toggleTheme').addEventListener('click', () => definirTema(temaAtual() === 'dark' ? 'light' : 'dark'));
@@ -177,6 +184,7 @@ async function iniciar() {
   if (!me.user) return mostrarLogin({ modo: me.mode, modoEmail: me.emailMode, onentrar: () => iniciar() });
   if (!me.user.onboarded) return mostrarQuestionario({ nome: me.user.name, onfim: () => iniciar() });
   esconderEntrada();
+  chat.convId = null; // força a rota, no fim, a recarregar a conversa atual (a menos que a pessoa já pergunte algo antes disso)
   usuario = me.user;
   mostrarUsuario(me.user);
   // status e modelos rodam em paralelo: conferir o FreeLLMAPI e o Ollama pode levar uns 2 s quando um deles está
@@ -188,16 +196,15 @@ async function iniciar() {
     inicioAplicado = true;
     if (!location.hash || location.hash === '#/') {
       const pref = await pedir('/api/settings', C.Preferencias).then((p) => p.pagina_inicial).catch(() => 'chat');
-      if (pref !== 'chat') history.replaceState(null, '', `#/${pref}`);
+      if (pref !== 'chat' && !criandoConversa() && !chat.convId) history.replaceState(null, '', `#/${pref}`);
     }
   }
-  chat.convId = null; // força a rota a recarregar a conversa atual
   skills.refresh();
   await rota();
   conferirRascunho();
 }
 
-// o vídeo de abertura toca só na primeira vez; a tela real é montada por trás dele, perto do fim
+// a abertura toca só na primeira vez; a tela real é montada por trás dela, antes de a cena começar
 aplicarTema();
 (async () => {
   let comecou = false;

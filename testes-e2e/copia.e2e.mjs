@@ -1,4 +1,5 @@
 // Cópia de segurança pela tela: baixar, restaurar e ver os dados voltarem depois de reabrir o Gyde.
+import { unzipSync } from 'fflate';
 import { subirServidor, abrirNavegador, clienteApi, placar } from './ajuda.mjs';
 
 const { ok, fim } = placar();
@@ -22,6 +23,13 @@ try {
   ok('a cópia baixa como .zip', tamanho.tipo === 'application/zip' && /gyde-copia-\d{4}-\d{2}-\d{2}\.zip/.test(tamanho.nome) && tamanho.bytes > 1000, `${tamanho.bytes} bytes`);
 
   await criar('Depois da cópia'); // esta não está na cópia
+  // uma cópia automática (.db) também serve; aqui, com as duas conversas
+  const zip = new Uint8Array(await (await api.pedir('GET', '/api/dados/copia')).arrayBuffer());
+  const soBanco = Buffer.from(unzipSync(zip)['chat.db']).toString('base64');
+  await nav.avaliar(`(()=>{ const dt = new DataTransfer(); dt.items.add(new File([Uint8Array.from(atob('${soBanco}'), (c) => c.charCodeAt(0))], 'chat-diaria-2026-12-23.db')); const i = document.querySelector('[data-painel="dados"] input[type="file"]'); i.files = dt.files; i.dispatchEvent(new Event('change', { bubbles: true })); return i.accept.split(',').includes('.db'); })()`);
+  ok('a cópia automática (.db) também é aceita e conferida', await nav.esperar(`/1 conta\\(s\\) e 2 conversa\\(s\\)/.test(document.querySelector('.config-aviso')?.textContent || '')`));
+
+  // a última escolhida é a que vale
   await nav.avaliar(`(()=>{ const dt = new DataTransfer(); dt.items.add(new File([window.__copia], 'copia.zip', { type: 'application/zip' })); const i = document.querySelector('[data-painel="dados"] input[type="file"]'); i.files = dt.files; i.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()`);
   ok('pede confirmação antes de restaurar', await nav.esperar(`true`, 500) && nav.dialogos.some((d) => /Restaurar esta cópia/.test(d)));
   ok('cópia conferida: mostra contas e conversas e pede para reabrir', await nav.esperar(`/1 conta\\(s\\) e 1 conversa\\(s\\)/.test(document.querySelector('.config-aviso')?.textContent || '') && /abra de novo/.test(document.querySelector('.config-aviso').textContent)`));

@@ -67,7 +67,7 @@
               <tr>
                 {#if pessoal}<td><input type="checkbox" aria-label="Usar {m.id}" checked={!prefs.desligados.includes(m.id)} onchange={(e) => alternar(m.id, (e.currentTarget as HTMLInputElement).checked)}></td>{/if}
                 <td><code>{m.id}</code></td>
-                <td>{pct(m.acertos, m.respondidas)}{#if m.limites}{" "}<small>({m.limites} no limite)</small>{/if}</td>
+                <td>{pct(m.acertos, m.respondidas)}{#if m.semResposta}{" "}<small>({m.semResposta} sem resposta)</small>{/if}</td>
                 <td>{mil(m.contexto)}</td>
                 <td>{m.visao === null ? 'não medido' : m.visao ? 'sim' : 'não'}</td>
                 <td>{m.descansando ? 'descansando' : m.observado ? `${Math.round(m.observado.taxaOk * 100)}% ok` : 'sem uso ainda'}</td>

@@ -1,6 +1,6 @@
-# Gyde: tutor de programação com IA
+# Gyde: IA que ensina e revisa o seu código
 
-**Entenda o erro, não só corrija.** O Gyde é um tutor de programação com IA, em português, dentro do VS Code.
+**Entenda o erro, não só corrija.** O Gyde é uma IA em português, dentro do VS Code.
 Selecione um código e ele explica. Clique numa linha com erro e ele mostra **onde está, por que acontece e como
 corrigir**, no nível de quem está aprendendo. Grátis.
 
@@ -13,7 +13,7 @@ corrigir**, no nível de quem está aprendendo. Grátis.
 | **Explicar com o Gyde** | Selecione um trecho e aperte `Ctrl+Alt+G` (ou botão direito). O Gyde explica linha por linha. |
 | **Explicar o erro desta linha** | Com o cursor numa linha sublinhada de vermelho: ele lê o erro e o código em volta e explica a causa. |
 | **Revisar com o Gyde** | Revisa a seleção ou o arquivo inteiro: bugs, nomes, organização e dicas para melhorar. |
-| **Chat na barra lateral** | Pergunte qualquer coisa de programação. As respostas vêm formatadas, com blocos de código. |
+| **Chat na barra lateral** | Pergunte qualquer coisa. As respostas vêm formatadas, com blocos de código. |
 | **Gyde 1 ou Gyde 1 Pro** | No topo do painel. O Gyde escolhe o modelo certo para cada pedido; no Pro, um segundo modelo confere a resposta. Embaixo de cada resposta aparece o modelo que respondeu. |
 | **Pedir à Forja** | Botão direito num arquivo: escolha o pedido (melhorias, explicar, simplificar, achar bugs, testes) e confira o texto. Ele aparece no app do Gyde; lá, **Abrir na Forja** abre a Forja da pasta com o pedido escrito, e quem envia é você. Daqui não roda nada. |
 | **Inserir no editor** | Cada bloco de código da resposta tem **Inserir** (no cursor) e **Copiar**. |

@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { subirServidor, abrirNavegador, clienteApi, placar, criarProjetoForja } from './ajuda.mjs';
+import { subirServidor, abrirNavegador, clienteApi, placar, criarProjetoForja, espera } from './ajuda.mjs';
 import { provedorFalso } from './provedor-falso.mjs';
 import { apagarSeguro } from '../ferramentas/limpeza-segura.mjs';
 
@@ -108,7 +108,7 @@ try {
     await aoVivo.ir(`${servidor.base}/?r=${Math.random()}#/agente/${s.id}`, 2500);
     await aoVivo.esperar(`document.querySelector('#agenteView textarea') !== null`);
     await aoVivo.avaliar(`(()=>{ const t = document.querySelector('#agenteView textarea'); t.value = 'CIDADE-AO-VIVO: corrija a soma e crie um arquivo'; t.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('#agenteView form').requestSubmit(); return 1; })()`);
-    await aoVivo.esperar(`document.querySelector('.forja-turno') !== null`, 5000);
+    await aoVivo.esperar(`document.querySelector('.forja-turno') !== null && document.querySelector('#abaCidade') !== null`);
     await aoVivo.avaliar(`document.querySelector('#abaCidade').click()`);
     // o HUD fica 4,5 s na tela; as últimas atividades ficam registradas na seção (data-atividades), sem depender do tempo
     const feitas = `(document.querySelector('.cidade')?.dataset.atividades ?? '').split(' | ')`;
@@ -116,6 +116,12 @@ try {
     ok('Forja criou um arquivo: o HUD mostra a criação', await aoVivo.esperar(`${feitas}.includes('criando src/telas/novo.js')`, 20_000), await aoVivo.avaliar(`${feitas}.join(' | ')`) || 'sem atividade');
     await aoVivo.avaliar(`window.__copiado = null; navigator.clipboard.writeText = async (t) => { window.__copiado = t; }; [...document.querySelectorAll('.cidade-rodape button')].find((b) => /Copiar diagnóstico/.test(b.textContent)).click(); 1`);
     ok('o arquivo novo virou um prédio novo (5 prédios)', await aoVivo.esperar(`(window.__copiado || '').includes('Prédios: 5 ')`, 3000), await aoVivo.avaliar(`(window.__copiado || '').split('\\n').find((l) => l.startsWith('Prédios')) ?? ''`));
+    // reabrir a Cidade logo depois do trabalho: ela mostra o que acabou de acontecer, uma vez só
+    await aoVivo.avaliar(`document.querySelector('#abaConversa').click()`); await espera(300);
+    await aoVivo.avaliar(`document.querySelector('#abaCidade').click()`);
+    await aoVivo.esperar(`${feitas}.includes('criando src/telas/novo.js')`); await espera(1500);
+    const repetidas = await aoVivo.avaliar(`${feitas}`);
+    ok('Cidade aberta depois do trabalho mostra cada atividade uma vez', repetidas.includes('criando src/telas/novo.js') && new Set(repetidas).size === repetidas.length, repetidas.join(' | '));
     ok('sem erro de JavaScript com a Forja trabalhando', aoVivo.erros.length === 0, aoVivo.erros.slice(0, 3).join(' | '));
   } finally { await aoVivo.fechar(); projAoVivo.apagar(); }
 

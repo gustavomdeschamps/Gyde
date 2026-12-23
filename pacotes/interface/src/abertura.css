@@ -1,0 +1,22 @@
+/* Abertura (abertura.ts). O fundo é o da tela real: a cena termina com o logo pousado nela. */
+.intro { position: fixed; inset: 0; z-index: 90; background: var(--bg); overflow: hidden; cursor: pointer; }
+.intro.closing { opacity: 0; transition: opacity 240ms var(--ease); }
+.intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.intro-marca { position: absolute; left: 0; right: 0; padding-top: 22px; text-align: center; pointer-events: none; }
+.intro-marca b { display: block; font: 700 clamp(36px, 5vw, 56px)/1.15 var(--font-display); letter-spacing: -.03em; color: var(--text); }
+.intro-marca i { display: inline-block; font-style: normal; opacity: 0; transform: translateY(.4em); }
+.intro-marca span { display: block; margin-top: 6px; font-size: clamp(15px, 1.4vw, 19px); color: var(--text-soft); opacity: 0; }
+.intro-marca.on i { opacity: 1; transform: none; transition: opacity var(--t2) var(--ease), transform 460ms var(--ease); }
+.intro-marca.on i:nth-child(2) { transition-delay: 45ms; }
+.intro-marca.on i:nth-child(3) { transition-delay: 90ms; }
+.intro-marca.on i:nth-child(4) { transition-delay: 135ms; }
+.intro-marca.on span { opacity: 1; transition: opacity 420ms var(--ease) 240ms; }
+.intro-pular { position: absolute; right: 22px; bottom: 22px; padding: 8px 18px; border: 1px solid rgb(255 255 255 / .22); border-radius: 99px; background: rgb(3 8 30 / .66); color: #e7efff; font: 600 14px var(--font); cursor: pointer; transition: background-color var(--t1) var(--ease); }
+.intro-pular:hover { background: rgb(3 8 30 / .85); }
+.intro-pular:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+/* o fim: a tela real aparece num círculo que se abre a partir do logo */
+@property --r { syntax: '<length>'; inherits: false; initial-value: 0px; }
+.intro.revelando { cursor: default; -webkit-mask-image: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), transparent var(--r), #000 calc(var(--r) + 90px)); mask-image: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), transparent var(--r), #000 calc(var(--r) + 90px)); }
+.intro.revelando canvas { visibility: hidden; }
+.intro.revelando .intro-marca, .intro.revelando .intro-pular { opacity: 0; transition: opacity 180ms var(--ease); }
+.intro-logo { position: fixed; z-index: 95; transform-origin: 0 0; pointer-events: none; will-change: transform; filter: drop-shadow(0 10px 24px rgb(0 0 0 / .3)); }

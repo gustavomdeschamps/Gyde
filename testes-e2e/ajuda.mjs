@@ -114,6 +114,8 @@ export async function abrirNavegador({ largura = 1280, altura = 860, movel = fal
   await enviar('Runtime.enable'); await enviar('Page.enable');
   await enviar('Emulation.setDeviceMetricsOverride', { width: largura, height: altura, deviceScaleFactor: 1, mobile: movel });
   if (movel) await enviar('Emulation.setTouchEmulationEnabled', { enabled: true });
+  // as máquinas do GitHub com Windows e macOS pedem menos movimento; aqui vale o mesmo em todo computador
+  await enviar('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
   const avaliar = async (expressao) => {
     const r = await enviar('Runtime.evaluate', { expression: expressao, awaitPromise: true, returnByValue: true, userGesture: true });
     if (r.result?.exceptionDetails) throw new Error(`Erro no navegador: ${r.result.exceptionDetails.exception?.description ?? r.result.exceptionDetails.text}`);
@@ -122,11 +124,12 @@ export async function abrirNavegador({ largura = 1280, altura = 860, movel = fal
   return {
     erros, dialogos, enviar, avaliar,
     async ir(url, pausa = 2000) { await enviar('Page.navigate', { url }); await espera(pausa); },
-    async esperar(condicao, ms = 10_000) { const t = Date.now(); while (Date.now() - t < ms) { try { if (await avaliar(condicao)) return true; } catch { /* página trocando */ } await espera(200); } return false; },
-    // entra com uma conta e pula o vídeo de abertura
+    // conta tentativas, e não o relógio: se a máquina travar por uns segundos, a espera não acaba junto
+    async esperar(condicao, ms = 10_000) { for (let i = 0; i < ms / 200; i++) { try { if (await avaliar(condicao)) return true; } catch { /* página trocando */ } await espera(200); } return false; },
+    // entra com uma conta e pula a abertura
     async entrar(base, { email, senha }) {
       await this.ir(`${base}/`, 800);
-      await avaliar(`(async()=>{ localStorage.setItem('gyde-intro-vista','1'); await fetch('/api/auth/login',{method:'POST',headers:{'x-gyde':'1','Content-Type':'application/json'},body:${JSON.stringify(JSON.stringify({ email, password: senha }))}}); return 1; })()`);
+      await avaliar(`(async()=>{ localStorage.setItem('gyde-abertura','1'); await fetch('/api/auth/login',{method:'POST',headers:{'x-gyde':'1','Content-Type':'application/json'},body:${JSON.stringify(JSON.stringify({ email, password: senha }))}}); return 1; })()`);
     },
     async fechar() {
       ws.close();

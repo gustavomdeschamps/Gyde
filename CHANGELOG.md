@@ -3,6 +3,81 @@
 As extensões seguem a versão do app desde a 2.1.0. Histórico da extensão do VS Code:
 [pacotes/extensao-vscode/CHANGELOG.md](pacotes/extensao-vscode/CHANGELOG.md).
 
+## 2.13.0
+
+### Abertura nova
+- Curta e só do Gyde: uma luz percorre a trilha do logo e termina na tela de entrada, em poucos segundos. Um clique ou uma
+  tecla pula, e dá para rever em Configurações > Geral. O vídeo antigo, de 72 segundos e 13 MB, saiu.
+
+### Movimento
+- A resposta chega sem piscar: negrito, link e tabela pela metade não aparecem mais quebrados, e o texto que você selecionou
+  continua selecionado. A tela acompanha o texto só enquanto você está no fim da conversa.
+- Enquanto o Gyde pensa, uma luz percorre a trilha do logo, com o que ele está fazendo ao lado.
+- Perguntas, conversas da lista, abas, menus, anexos, janelas e avisos entram e saem com movimento curto. Quem pede menos
+  movimento no Windows vê tudo parado, já no lugar.
+- A troca de tema é suave, e o questionário do começo anda para o lado de quem avança ou volta.
+
+### Respostas
+- Dá para anexar Word, Excel e PowerPoint, escolhendo, arrastando ou colando. Tabelas mantêm as colunas, e o arquivo é lido no
+  seu computador. Formato antigo (.doc, .xls, .ppt) e arquivo com senha ganham um aviso que explica o que fazer.
+- Fórmulas de matemática e de química aparecem desenhadas, e não como código. Preços ("R$ 10") continuam como texto, e copiar
+  leva o que o modelo escreveu.
+- O Gyde não esquece mais o documento na segunda pergunta. Antes, depois da primeira resposta, só o começo do arquivo ia junto;
+  agora vão as partes que falam da pergunta. Numa comparação com 29 perguntas sobre documentos do projeto, a parte certa ia
+  junto em 4 e passou a ir em 27, também quando a pergunta vem cheia de outras palavras. A pesquisa na internet escolhe os trechos das páginas do mesmo jeito.
+- Quando um modelo demora para começar, o Gyde chama outro ao mesmo tempo e fica com quem escrever primeiro. Antes você
+  esperava o primeiro desistir, o que levava até 45 segundos.
+- O mesmo modelo pode responder direto ou pensar antes. O Gyde usa o jeito que foi melhor nas medições de cada tipo de
+  pedido, e avisa na tela quando o modelo está pensando.
+- Quando mais de um modelo participa de uma resposta, o Gyde mostra o nome deles, e não só "um 2º modelo".
+- A escolha dos modelos foi medida de novo em 22/12/2026, com 40 tarefas (antes eram 25), inclusive assuntos gerais e
+  leitura de imagens: erro num print, gráfico e exercício com figura. Os números estão em
+  [docs/avaliacao](docs/avaliacao/README.md#modelos-em-40-tarefas-22122026).
+- A fila de modelos nunca fica com uma empresa só quando outra também pode responder, e não gasta dois lugares com o mesmo
+  modelo da mesma empresa.
+
+### Chaves
+- Dá para guardar mais de uma chave da mesma empresa: uma em uso e as outras de reserva. Se a empresa recusar a primeira, a
+  reserva responde na mesma pergunta. As chaves não somam limites: isso contornaria as regras dos planos grátis.
+- Conectar IA mostra quando a chave salva foi recusada e já traz o campo para colar outra. "Testar de novo" confere todas.
+- Chave repetida em várias linhas do `.env` não se perde mais: antes só a última linha valia.
+- Quando a empresa recusa a chave, o aviso na conversa diz o que fazer, em vez de "O provedor nvidia respondeu 403".
+
+### Banco de dados
+- A busca nas conversas acha também sem acento ("funcao" acha "função") e, a partir de 3 letras, não lê
+  mais todas as mensagens.
+- A lista de conversas, a Forja e os acessos têm índices: as consultas de todo dia não leem mais a tabela inteira.
+- Salvar uma mensagem não espera mais o disco a cada vez. Se o banco estiver ocupado, o Gyde espera em vez de dar erro.
+- Uma cópia automática por dia, com as 5 mais recentes guardadas no seu computador. Dá para voltar a uma delas em Configurações >
+  Privacidade e dados. Conversas apagadas continuam nessas cópias até elas darem lugar a outras.
+- Apagar uma conversa da Forja apaga também as cópias do Desfazer dela, e as que tinham sobrado saem na atualização.
+
+### Correções
+- HTML escrito numa resposta não leva mais estilo nem classes do app: uma resposta, ou uma página pesquisada por ela, não consegue
+  cobrir a tela nem imitar os botões do Gyde.
+- As licenças do Gyde e do que ele usa agora vão dentro do app instalado.
+- "Apagar todas as conversas da Forja" apaga todas. Antes ficavam as que não cabiam na lista de 50.
+- Pergunta feita enquanto o Gyde ainda está abrindo é enviada e fica na tela. Num computador lento, ela podia se perder.
+- Pedido feito à Forja enquanto a conversa dela ainda está abrindo não esconde mais as abas, os botões e o histórico.
+- Abrir a Cidade logo depois de a Forja mexer nos arquivos não repete mais os mesmos avisos sem parar.
+- Subir para reler enquanto a resposta chega sempre solta a tela. Num computador lento, o texto novo podia puxar de volta.
+- Na busca de conversas, um resultado antigo que chega atrasado não aparece mais no lugar do novo.
+- Em janela pequena, a tela inicial abre do começo, e não rolada até o fim. No celular, o texto de exemplo do campo de pergunta
+  cabe em uma linha.
+- "Gerar de novo" pesquisa outra vez quando a pesquisa pedida no botão tinha falhado.
+- Pedir pesquisa junto com uma imagem agora traz o aviso de que o Gyde não pesquisou, em vez de ignorar o pedido.
+- Só com chaves coladas em Conectar IA, sem o FreeLLMAPI, agora também funcionam a memória, o "Mostrar o erro" e o agente
+  do navegador. Antes eles só procuravam os modelos do FreeLLMAPI.
+- Modelos que raciocinam antes de responder não ficam mais mudos: o limite curto acabava no raciocínio, e o título e a
+  revisão da resposta podiam voltar vazios.
+- A resposta que um modelo escreve no campo do raciocínio agora aparece. Antes o Gyde dizia "A IA respondeu vazio", jogava
+  fora uma resposta certa e trocava de modelo.
+- Conectar IA aceita as chaves novas do Google, que começam com `AQ.`. Antes o Gyde dizia que não era uma chave do Google.
+- Um modelo travado não reprova mais uma chave boa: o teste passa para o próximo modelo.
+- Imagem enviada sem nenhuma IA que leia imagens: o aviso diz isso e o que conectar, em vez de "A IA ainda não está conectada".
+- O Gyde conta o tempo até a pessoa ver texto e descansa o modelo que aceita o pedido e não escreve nada. Antes, bastava
+  ele aceitar para contar como rápido.
+
 ## 2.12.0
 
 ### Para qualquer assunto

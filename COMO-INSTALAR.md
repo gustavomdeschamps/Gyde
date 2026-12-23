@@ -10,7 +10,7 @@ administrador do computador nem saber usar o terminal.
 ## 1. Baixar o instalador
 
 1. Abra a página **[Releases do Gyde](https://github.com/gustavomdeschamps/Gyde/releases/latest)**.
-2. Na parte **Assets** (no fim da versão mais nova), clique em **`Gyde-Setup-2.12.0.exe`** (o número pode ser maior,
+2. Na parte **Assets** (no fim da versão mais nova), clique em **`Gyde-Setup-2.13.0.exe`** (o número pode ser maior,
    se houver uma versão mais nova). O download começa.
 
 ## 2. Instalar
@@ -50,8 +50,9 @@ empresa dá de graça, parecido com uma senha, só que para programas. **Uma cha
      conta (ou crie uma, é grátis) e crie uma chave. Ela começa com `nvapi-`. É um teste grátis da NVIDIA: as regras e
      os limites podem mudar.
    - **Google:** abra [aistudio.google.com/apikey](https://aistudio.google.com/apikey), entre com a sua conta Google e
-     crie uma chave. Ela começa com `AIza`. No plano grátis, o Google pode usar o que você envia para melhorar os
-     produtos dele: não mande dados pessoais nem confidenciais.
+     crie uma chave. Ela começa com `AQ.` (as mais antigas, com `AIza`) e pode levar um minuto para começar a valer. No
+     plano grátis, o Google pode usar o que você envia para melhorar os produtos dele: não mande dados pessoais nem
+     confidenciais.
 3. Copie a chave, cole no cartão da empresa que você escolheu e clique em **Testar chave**.
 4. Apareceu **Conectado**? Pronto. Por segurança, a chave não aparece mais na tela depois de salva.
 
@@ -65,7 +66,8 @@ empresa dá de graça, parecido com uma senha, só que para programas. **Uma cha
 - **OpenRouter** ([openrouter.ai/settings/keys](https://openrouter.ai/settings/keys)): mais uma reserva, com 50 pedidos grátis
   por dia (conferido em 21/12/2026).
 
-Uma chave por empresa basta: várias contas na mesma empresa não são uma opção no Gyde. Já usa o **FreeLLMAPI**? Ele continua em **Conectar IA > Avançado**.
+Uma chave por empresa basta. Se tiver mais de uma, cole em **Chave de reserva**: ela só entra se a empresa recusar a
+primeira, e não aumenta o limite grátis. Já usa o **FreeLLMAPI**? Ele continua em **Conectar IA > Avançado**.
 
 ## 5. A primeira conversa
 
@@ -142,6 +144,7 @@ livre, se a IA responde de verdade, o Python e o git, e diz o que fazer em cada 
 | "O Windows protegeu o computador" | Clique em **Mais informações** e em **Executar assim mesmo** (passo 2). |
 | "A IA ainda não está conectada" | Faça o passo 4: **Configurações > Conectar IA** e cole uma chave grátis. |
 | "A NVIDIA (ou o Google) recusou essa chave" | Copie a chave de novo, inteira, sem espaço no começo nem no fim. Se continuar, crie uma chave nova no site. |
+| "A NVIDIA recusou a chave", numa conversa | A chave salva deixou de valer (foi apagada ou venceu). Em **Configurações > Conectar IA**, crie uma nova e cole. |
 | Respostas lentas ou "limite" | Os serviços grátis têm limite por minuto. Espere um pouco ou conecte uma segunda chave (por exemplo o Groq). O Gyde troca de modelo sozinho quando um está no limite. |
 | A extensão diz "Não consegui falar com o Gyde" | Abra o app do Gyde e tente de novo. |
 | A extensão diz "Token inválido" | Gere outro token em **Configurações > Extensões** e cole de novo. |

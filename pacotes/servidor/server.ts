@@ -2,7 +2,7 @@
 import express from 'express';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { parseEnv } from 'node:util';
+import { lerEnv } from './ia/chaves.ts';
 import path from 'node:path';
 import { abrirBanco } from './banco.ts';
 import { aplicarRestauracaoPendente } from './copia.ts';
@@ -25,6 +25,8 @@ import { setupVotos } from './votos.ts';
 import { setupConfiguracao } from './configuracao.ts';
 import { setupPerfil, criarPreferencias } from './perfil.ts';
 import { criarImagens } from './imagens.ts';
+import { criarBusca } from './busca.ts';
+import { agendarCopiaDiaria } from './copia-diaria.ts';
 import { setupDiagnostico, registrarErro } from './diagnostico.ts';
 import { setupVerificacoes } from './verificacoes.ts';
 import { classificar } from './ia/classificar.ts';
@@ -46,7 +48,7 @@ const BASE = path.join(ROOT, '..', '..'); // pasta principal do Gyde (.env, data
 const ENV_FILE = process.env.GYDE_ENV_FILE ? path.resolve(process.env.GYDE_ENV_FILE) : path.join(BASE, '.env');
 if (existsSync(ENV_FILE)) {
   const doDesktop = process.env.GYDE_DESKTOP === '1' ? { PORT: process.env.PORT, DATA_DIR: process.env.DATA_DIR } : {};
-  Object.assign(process.env, parseEnv(readFileSync(ENV_FILE, 'utf8')), doDesktop); // porta e pasta de dados são do app de desktop
+  Object.assign(process.env, lerEnv(readFileSync(ENV_FILE, 'utf8')), doDesktop); // porta e pasta de dados são do app de desktop
 }
 
 const PORT = Number(process.env.PORT || 3210);
@@ -88,6 +90,7 @@ const catalogo = criarCatalogo({
 });
 const orquestrador = criarOrquestrador({ router, provedores, catalogo, desempenho });
 const imagens = criarImagens({ pasta: IMAGES_DIR });
+const busca = criarBusca(db);
 
 // ---------- API ----------
 const app = express();
@@ -151,10 +154,10 @@ const memoria = setupMemoria(app, db, { router, ...preferencias }); // memória 
 const { gravarNoEnv } = setupConfiguracao(app, { arquivoEnv: ENV_FILE, routerUrl: ROUTER_URL, provedores, imagens, db, pastaDados: DATA_DIR, asyncRoute }); // chaves e cópia de segurança
 setupConexoes(app, { conexoes, gravarNoEnv, asyncRoute, aoMudar: () => provedores.definirChave(process.env.FREELLMAPI_KEY ?? '') }); // Conectar IA
 const { preferenciasIA } = setupIA(app, { preferencias, catalogo, desempenho, avisoExtras: extras.erro, asyncRoute }); // modo de resposta e modelos ligados
-setupChat(app, db, { router, uso, imagens, asyncRoute, preferencias, skills, memoria, orquestrador, preferenciasIA, pesquisa: criarPesquisa({ permitida: () => provedores.modo() !== 'offline' }) }); // conversas e mensagens
+setupChat(app, db, { router, catalogo, uso, imagens, busca, asyncRoute, preferencias, skills, memoria, orquestrador, preferenciasIA, pesquisa: criarPesquisa({ permitida: () => provedores.modo() !== 'offline' }) }); // conversas e mensagens
 setupVotos(app, db, { router, orquestrador, asyncRoute }); // polegar e "Comparar respostas" (só neste computador)
-setupApontar(app, { router, asyncRoute, uso }); // "Mostrar o erro" num print (modelo com visão)
-setupAgente(app, { router, asyncRoute }); // agente do navegador da extensão do Chrome
+setupApontar(app, { router, catalogo, asyncRoute, uso }); // "Mostrar o erro" num print (modelo com visão)
+setupAgente(app, { router, catalogo, asyncRoute }); // agente do navegador da extensão do Chrome
 setupCodigoAgente(app, db, { router, asyncRoute, dataDir: DATA_DIR, uso, catalogo, orquestrador, preferenciasIA }); // Forja: trabalha numa pasta de projeto
 setupPerfil(app, db, preferencias); // questionário e preferências
 setupDiagnostico(app, { db, provedores, raiz: BASE, asyncRoute }); // relatório de erro (Configurações > Geral)
@@ -165,7 +168,7 @@ setupVerificacoes(app, {
     const plano = await orquestrador.planejar(classificar('oi'), { modo: 'rapido', tamanho: 50, reserva: [] });
     if (!plano.principal.length) return { ok: false, erro: 'nenhum modelo disponível' };
     const inicio = Date.now();
-    const r = await completar(router, { cadeia: plano.principal, messages: [{ role: 'user', content: 'Responda só com a palavra: ok' }], max_tokens: 8, temperature: 0, tempoLimite: 30_000 });
+    const r = await completar(router, { cadeia: plano.principal, messages: [{ role: 'user', content: 'Responda só com a palavra: ok' }], temperature: 0, tempoLimite: 30_000 });
     return { ok: Boolean(r.texto.trim()), modelo: r.modelo, ms: Date.now() - inicio };
   },
 });
@@ -194,4 +197,6 @@ const servidorHttp = app.listen(PORT, '127.0.0.1', () => {
   console.log(`\n  Gyde rodando em http://127.0.0.1:${typeof endereco === 'object' && endereco ? endereco.port : PORT}`);
   console.log(`  FreeLLMAPI: ${ROUTER_URL}  |  chave: ${provedores.temChave() ? 'configurada' : 'FALTANDO (cole em Configurações > IA e modelos)'}`);
   console.log(`  IA: modo ${process.env.GYDE_MODO_IA || 'auto'}  |  offline: Ollama ${OLLAMA_MODELO}\n`);
+  void busca.completarIndice(); // só agora, em segundo plano: não atrasa a abertura
+  agendarCopiaDiaria(path.join(DATA_DIR, 'chat.db'), PASTA_COPIAS);
 });

@@ -40,20 +40,20 @@ const ev = async (e) => (await send('Runtime.evaluate', { expression: e, awaitPr
 const espera = async (cond, ms = 15000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await ev(cond)) return true; await sleep(300); } return false; };
 await send('Runtime.enable');
 
-ok('abertura (vídeo) ou entrada aparece numa instalação nova', await espera(`!document.querySelector('#intro').hidden || !document.querySelector('#gate').hidden`));
+ok('abertura ou entrada aparece numa instalação nova', await espera(`!document.querySelector('#intro').hidden || !document.querySelector('#gate').hidden`));
 ok('página sem acesso ao Node', await ev(`typeof require === 'undefined' && typeof process === 'undefined'`));
 const perm = await ev(`(async()=>{ const q = async (n) => { try { return (await navigator.permissions.query({ name: n })).state; } catch (e) { return 'erro'; } };
   return { clipboard: await q('clipboard-write'), geo: await q('geolocation'), cam: await q('camera'), notif: await Notification.requestPermission() }; })()`);
 ok('permissões: só copiar é liberado (câmera, localização e notificações negadas)', perm?.clipboard === 'granted' && perm?.geo === 'denied' && perm?.cam === 'denied' && perm?.notif === 'denied', JSON.stringify(perm));
 ok('ponte do desktop: escolherPasta e redefinirSenha, sem Node na página', await ev(`typeof window.gydeDesktop?.escolherPasta === 'function' && typeof window.gydeDesktop?.redefinirSenha === 'function' && Object.keys(window.gydeDesktop).sort().join() === 'abrirRegistros,escolherPasta,importarDados,redefinirSenha,reiniciar'`));
-await ev(`(localStorage.setItem('gyde-intro-vista','1'), 1)`); await send('Page.reload'); await sleep(2000);
+await ev(`(localStorage.setItem('gyde-abertura','1'), 1)`); await send('Page.reload'); await sleep(2000);
 ok('entrada do desktop oferece trazer os dados do Gyde antigo', await espera(`/Trazer seus dados/.test(document.querySelector('#gate .gate-importar')?.textContent || '')`));
 await ev(`[...document.querySelectorAll('#gate .link')].find((b) => /Esqueci/.test(b.textContent))?.click()`);
 ok('"Esqueci minha senha" no desktop troca a senha aqui (sem .bat)', await espera(`document.querySelector('#gate form input[name="password"]') !== null && !/redefinir-senha\\.bat/.test(document.querySelector('#gate').textContent)`));
 const deFora = await fetch(`http://127.0.0.1:${porta}/api/auth/redefinir-local`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-gyde': '1', 'x-gyde-desktop': 'chute' }, body: '{"email":"a@t.test","password":"nova12345"}' });
 ok('rota de troca local recusa quem não tem o segredo do app', deFora.status === 403);
 const H = `{'x-gyde':'1','Content-Type':'application/json'}`;
-await ev(`(async()=>{ localStorage.setItem('gyde-intro-vista','1');
+await ev(`(async()=>{ localStorage.setItem('gyde-abertura','1');
   await fetch('/api/auth/register',{method:'POST',headers:${H},body:JSON.stringify({name:'Desktop Teste',email:'desk@t.test',password:'teste2026x'})});
   await fetch('/api/profile/skip',{method:'POST',headers:${H},body:'{}'}); return 1; })()`);
 await send('Page.reload'); await sleep(2500);

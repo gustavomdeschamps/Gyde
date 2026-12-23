@@ -6,12 +6,14 @@
   import type { TConexoes } from '$contratos';
   import { pedir, enviar, corpo, mensagemDe } from '../api.ts';
 
+  type Provedor = TConexoes['provedores'][number];
   let { toast, aoMudar }: { toast: (t: string) => void; aoMudar: () => void } = $props();
   let dados = $state<TConexoes | null>(null);
   let erro = $state('');
   const campo = $state<Record<string, string>>({});
   const resultado = $state<Record<string, { ok: boolean; texto: string } | undefined>>({});
   const testando = $state<Record<string, boolean>>({});
+  const outra = $state<Record<string, boolean>>({}); // campo para colar mais uma chave da mesma empresa
   let chaveFree = $state('');
   let salvandoFree = $state(false);
 
@@ -28,13 +30,20 @@
       const r = C.ResultadoTesteChave.parse(await enviar(`/api/ia/conexoes/${id}/testar`, corpo({ chave: campo[id] ?? '' })));
       resultado[id] = { ok: r.ok, texto: r.mensagem };
       dados = r.conexoes;
-      if (r.ok) { campo[id] = ''; aoMudar(); } // a chave sai do campo assim que é salva
+      if (r.ok) { campo[id] = ''; outra[id] = false; aoMudar(); } // a chave sai do campo assim que é salva
     } catch (e) { resultado[id] = { ok: false, texto: mensagemDe(e) }; }
     testando[id] = false;
   }
-  async function desconectar(id: string, nome: string) {
-    if (!confirm(`Desconectar ${nome}? A chave é apagada deste computador.`)) return; // nome já vem com artigo
-    try { dados = C.Conexoes.parse(await enviar(`/api/ia/conexoes/${id}`, { method: 'DELETE' })); resultado[id] = undefined; aoMudar(); } catch (e) { toast(mensagemDe(e)); }
+  async function desconectar({ id, artigo, chaves }: Provedor) {
+    if (!confirm(`Desconectar ${artigo}? ${chaves > 1 ? `As ${chaves} chaves são apagadas` : 'A chave é apagada'} deste computador.`)) return;
+    try { dados = C.Conexoes.parse(await enviar(`/api/ia/conexoes/${id}`, { method: 'DELETE' })); resultado[id] = undefined; outra[id] = false; aoMudar(); } catch (e) { toast(mensagemDe(e)); }
+  }
+  // "São 3 chaves salvas neste computador: uma em uso, 1 de reserva e 1 recusada."
+  function guardadas({ chaves, recusadas }: Provedor): string {
+    if (chaves === 1) return 'A chave está salva neste computador. Por segurança, ela não aparece mais aqui.';
+    const reserva = chaves - recusadas - 1;
+    const partes = ['uma em uso', reserva > 0 ? `${reserva} de reserva` : '', recusadas ? `${recusadas} ${recusadas === 1 ? 'recusada' : 'recusadas'}` : ''].filter(Boolean);
+    return `São ${chaves} chaves salvas neste computador: ${new Intl.ListFormat('pt-BR').format(partes)}. Por segurança, elas não aparecem mais aqui.`;
   }
   async function salvarFree(e: SubmitEvent) {
     e.preventDefault();
@@ -50,31 +59,38 @@
   }
 </script>
 
-{#snippet cartao(p: TConexoes['provedores'][number])}
-  <article class="conexao" class:conectada={p.conectado} aria-labelledby="conexao-{p.id}">
+{#snippet colar(p: Provedor)}
+  <ol class="conexao-passos">
+    <li><a href={p.linkChave} target="_blank" rel="noopener noreferrer">Abra o site {p.de}{@html svgIcone('external-link', undefined, 'icone-link')}<span class="sr-only"> (abre em outra aba)</span></a> e entre na sua conta (ou crie uma, é grátis).</li>
+    <li>Clique para criar uma chave e copie o código que aparecer{#if p.prefixo}{' '}(ele começa com <code>{p.prefixo}</code>){/if}.</li>
+    <li>Cole a chave aqui embaixo e clique em <b>Testar chave</b>.</li>
+  </ol>
+  <form class="conexao-campo" onsubmit={(e) => { e.preventDefault(); testar(p.id); }}>
+    <input type="password" autocomplete="off" spellcheck="false" aria-label="Chave {p.de}" placeholder={p.prefixo ? `${p.prefixo}…` : 'cole a chave aqui'} bind:value={campo[p.id]}>
+    <button class="btn small primary" disabled={!campo[p.id]?.trim() || testando[p.id]}>{testando[p.id] ? 'Testando…' : 'Testar chave'}</button>
+  </form>
+{/snippet}
+
+{#snippet cartao(p: Provedor)}
+  {@const semChaveBoa = p.conectado && p.recusadas === p.chaves}
+  <article class="conexao" class:conectada={p.conectado && !semChaveBoa} aria-labelledby="conexao-{p.id}">
     <header class="conexao-topo">
       <h3 id="conexao-{p.id}">{p.nome}</h3>
-      {#if p.conectado}<span class="conexao-selo">{@html svgIcone('circle-check')}Conectado</span>{/if}
+      {#if semChaveBoa}<span class="conexao-selo recusada">{@html svgIcone('circle-x')}Chave recusada</span>
+      {:else if p.conectado}<span class="conexao-selo">{@html svgIcone('circle-check')}Conectado</span>{/if}
     </header>
     <p class="conexao-desc">{p.descricao}</p>
     {#each p.avisos as aviso}<p class="conexao-aviso">{aviso}</p>{/each}
     {#if p.conectado}
-      <p class="config-nota">A chave está salva neste computador. Por segurança, ela não aparece mais aqui.</p>
+      <p class="config-nota">{semChaveBoa ? `Na última vez, a empresa recusou ${p.chaves > 1 ? `as ${p.chaves} chaves salvas` : 'a chave salva'}. Crie uma nova e cole aqui embaixo.` : guardadas(p)}</p>
       <div class="conexao-botoes">
-        <button type="button" class="btn small" disabled={testando[p.id]} onclick={() => testar(p.id)}>{testando[p.id] ? 'Testando…' : 'Testar de novo'}</button>
-        <button type="button" class="btn small ghost" onclick={() => desconectar(p.id, p.artigo)}>Desconectar</button>
+        <button type="button" class="btn small" disabled={testando[p.id]} onclick={() => { campo[p.id] = ''; testar(p.id); }}>{testando[p.id] ? 'Testando…' : 'Testar de novo'}</button>
+        {#if !semChaveBoa}<button type="button" class="btn small ghost" aria-expanded={Boolean(outra[p.id])} onclick={() => { outra[p.id] = !outra[p.id]; }}>Chave de reserva</button>{/if}
+        <button type="button" class="btn small ghost" onclick={() => desconectar(p)}>Desconectar</button>
       </div>
-    {:else}
-      <ol class="conexao-passos">
-        <li><a href={p.linkChave} target="_blank" rel="noopener noreferrer">Abra o site {p.de}{@html svgIcone('external-link', undefined, 'icone-link')}<span class="sr-only"> (abre em outra aba)</span></a> e entre na sua conta (ou crie uma, é grátis).</li>
-        <li>Clique para criar uma chave e copie o código que aparecer{#if p.prefixo}{' '}(ele começa com <code>{p.prefixo}</code>){/if}.</li>
-        <li>Cole a chave aqui embaixo e clique em <b>Testar chave</b>.</li>
-      </ol>
-      <form class="conexao-campo" onsubmit={(e) => { e.preventDefault(); testar(p.id); }}>
-        <input type="password" autocomplete="off" spellcheck="false" aria-label="Chave {p.de}" placeholder={p.prefixo ? `${p.prefixo}…` : 'cole a chave aqui'} bind:value={campo[p.id]}>
-        <button class="btn small primary" disabled={!campo[p.id]?.trim() || testando[p.id]}>{testando[p.id] ? 'Testando…' : 'Testar chave'}</button>
-      </form>
+      {#if outra[p.id] && !semChaveBoa}<p class="config-nota">A reserva só entra se a empresa recusar a chave em uso. Ela não aumenta o seu limite grátis.</p>{/if}
     {/if}
+    {#if !p.conectado || semChaveBoa || outra[p.id]}{@render colar(p)}{/if}
     {#if resultado[p.id]}
       <p class="conexao-resultado" class:ok={resultado[p.id]?.ok} role="status">{@html svgIcone(resultado[p.id]?.ok ? 'circle-check' : 'circle-x')}{resultado[p.id]?.texto}</p>
     {/if}

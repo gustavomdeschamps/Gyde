@@ -53,5 +53,11 @@ try {
   for (const rota of ['/api/pratica', '/api/turmas', '/api/duelos', '/api/certificados']) ok(`rota ${rota} não existe mais`, (await api.pedir('GET', rota)).status === 404);
   ok('sem erro de JavaScript', nav.erros.length === 0, nav.erros.slice(0, 3).join(' | '));
   ok('servidor sem resposta fora do contrato', !servidor.foraDoContrato(), servidor.foraDoContrato() ?? '');
+  // ---------- celular: a tela inicial começa do topo e o exemplo do campo cabe em uma linha ----------
+  await nav.enviar('Emulation.setDeviceMetricsOverride', { width: 390, height: 560, deviceScaleFactor: 1, mobile: true });
+  await nav.ir(`${servidor.base}/?r=${Date.now()}#/`, 2500);
+  const inicio = await nav.avaliar(`(() => { const t = document.querySelector('#thread'), i = document.querySelector('#input'); return { topo: t.scrollTop, rola: t.scrollHeight > t.clientHeight, campo: Math.max(i.scrollHeight, i.clientHeight) }; })()`);
+  ok('tela inicial pequena abre do topo', inicio.rola && inicio.topo === 0, JSON.stringify(inicio));
+  ok('o exemplo do campo de pergunta não passa de uma linha', inicio.campo < 60, JSON.stringify(inicio));
 } finally { await nav.fechar(); await servidor.parar(); await ia.fechar(); }
 process.exit(fim());

@@ -60,6 +60,7 @@ for (const tema of ['light', 'dark']) {
     await nav.avaliar(`document.querySelector('dialog.comparar').close()`);
     // Cidade em lista, com a saúde do projeto aberta (a cena 3D é um desenho; a lista é a forma acessível)
     await nav.ir(`${servidor.base}/?r=${Date.now()}#/agente/${sessao.id}`, 2500);
+    await nav.esperar(`document.querySelector('#abaCidade') !== null`);
     await nav.avaliar(`localStorage.setItem('cidadeModo', 'lista'); document.querySelector('#abaCidade').click(); 1`);
     await nav.esperar(`document.querySelector('details.saude') !== null && document.querySelectorAll('.cidade-bairro').length > 0`, 15_000);
     await nav.avaliar(`document.querySelector('details.saude').open = true; 1`);
@@ -81,7 +82,7 @@ for (const tema of ['light', 'dark']) {
   const nav = await abrirNavegador();
   try {
     await nav.ir(`${servidor.base}/`, 800);
-    await nav.avaliar(`(localStorage.setItem('gyde-intro-vista', '1'), 1)`);
+    await nav.avaliar(`(localStorage.setItem('gyde-abertura', '1'), 1)`);
     await nav.ir(`${servidor.base}/?r=1`, 1500);
     await auditar(nav, 'entrar');
   } finally { await nav.fechar(); }

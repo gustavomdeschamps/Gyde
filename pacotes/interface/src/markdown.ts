@@ -1,11 +1,14 @@
 // Markdown das respostas: código colorido com botões (Executar, Passo a passo, Copiar) e HTML sempre sanitizado.
-import { icone as svgIcone } from './icones.ts';
+import { icone as svgIcone, PENSANDO } from './icones.ts';
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
 import hljs from '@highlightjs/cdn-assets/es/highlight.min.js';
 import { execute, RUNNABLE, type Linguagem } from './runner.ts';
 import { openTrace } from './passo-a-passo.ts';
 import { copiarTexto, escaparHtml } from './util.ts';
+import 'temml/dist/Temml-Local.css';
+import { formulas, acompanharFormulas } from './formulas.ts';
+import { comCitacoes, semAtributos, type PaginaCitada } from './citacoes.ts';
 
 const icone = {
   play: svgIcone('play'),
@@ -41,17 +44,17 @@ renderer.image = ({ href, title, text }) => {
   if (imagemDaqui(src)) return `<img src="${escaparHtml(src)}" alt="${escaparHtml(text)}"${title ? ` title="${escaparHtml(title)}"` : ''}>`;
   return /^https?:\/\//i.test(src) ? `<a href="${escaparHtml(src)}" target="_blank" rel="noopener noreferrer">${escaparHtml(text || 'imagem')}</a>` : escaparHtml(text);
 };
-marked.use({ renderer });
+let paginas: PaginaCitada[] = []; // as do texto que está sendo desenhado agora
+renderer.html = ({ text }) => semAtributos(text, paginas);
+marked.use({ renderer }, formulas);
+// o "form" do <mo> é do MathML (dá o espaço certo em volta do sinal); em qualquer outro elemento ele continua saindo
+DOMPurify.addHook('uponSanitizeAttribute', (no, dado) => { if (dado.attrName === 'form' && no.localName === 'mo') dado.forceKeepAttr = true; });
 
-/** fontes: as páginas da pesquisa; o [1] do texto vira link para a página 1 (nunca um endereço escrito pelo modelo). */
-export function renderMarkdown(texto: string, fontes: { id: number; titulo: string; url: string }[] = []): string {
-  if (fontes.length) {
-    texto = texto.split(/(```[\s\S]*?(?:```|$)|~~~[\s\S]*?(?:~~~|$)|``[^\n]*?``|`[^`\n]*`)/).map((p, i) => (i % 2 ? p : p.replace(/\[(\d{1,2})\](?![(:])/g, (tudo, n: string) => {
-      const f = fontes.find((x) => x.id === Number(n));
-      return f ? `<a class="cita" href="${escaparHtml(f.url)}" title="${escaparHtml(f.titulo)}" target="_blank" rel="noopener noreferrer">${n}</a>` : tudo;
-    }))).join('');
-  }
-  return DOMPurify.sanitize(marked.parse(texto, { async: false }), { ADD_ATTR: ['target'], FORBID_TAGS: ['style', 'form'] });
+/** fontes: as páginas da pesquisa, para os [1] do texto virarem links. */
+export function renderMarkdown(texto: string, fontes: PaginaCitada[] = []): string {
+  acompanharFormulas(texto);
+  paginas = fontes;
+  return DOMPurify.sanitize(marked.parse(comCitacoes(texto, fontes), { async: false }), { ADD_ATTR: ['target'], FORBID_TAGS: ['style', 'form'] });
 }
 
 // Executa o código de um bloco da resposta e mostra a saída logo abaixo dele.
@@ -61,7 +64,7 @@ async function executarBloco(botao: HTMLButtonElement) {
   let saida = bloco.querySelector<HTMLElement>('.run-output');
   if (!saida) { saida = document.createElement('div'); saida.className = 'run-output'; bloco.append(saida); }
   const alvo = saida;
-  alvo.innerHTML = '<span class="run-label">Saída</span><div class="loading-line"><div class="thinking"><i></i><i></i><i></i></div>Executando…</div>';
+  alvo.innerHTML = `<span class="run-label">Saída</span><div class="loading-line">${PENSANDO}Executando…</div>`;
   botao.disabled = true;
   const r = await execute(botao.dataset.lang as Linguagem, { mode: 'run', code: codigo, fn: '__nenhuma__', tests: [] }, () => {
     const linha = alvo.querySelector('.loading-line');

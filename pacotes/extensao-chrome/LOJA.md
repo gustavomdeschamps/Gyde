@@ -13,7 +13,7 @@ Converse com o Gyde num painel lateral: ele lê a página, a seleção ou um pri
 
 **Descrição:**
 
-O Gyde é um tutor de programação com IA, em português e grátis. Esta extensão abre o Gyde num painel lateral do Chrome.
+O Gyde é uma IA em português e grátis, para pesquisar, aprender, escrever e construir. Esta extensão abre o Gyde num painel lateral do Chrome.
 
 O que ela faz:
 - Lê a página aberta, o texto que você selecionar ou um print da tela, e explica.

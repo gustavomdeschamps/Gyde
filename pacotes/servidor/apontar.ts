@@ -5,6 +5,7 @@ import type { Express } from 'express';
 import type { Router, AsyncRoute } from './tipos.ts';
 import { comoErro, erroGyde } from './tipos.ts';
 import type { Uso } from './uso.ts';
+import type { Catalogo } from './ia/catalogo.ts';
 import { CADEIAS, completar, extrairJson } from './motor.ts';
 import * as C from '../compartilhado/contratos.ts';
 import { responder } from './contratos-servidor.ts';
@@ -36,16 +37,17 @@ export function lerApontamento(texto: string): Apontamento | null {
   return { achou: true, regiao: { x, y, largura: Math.min(largura, 100 - x), altura: Math.min(altura, 100 - y) }, explicacao };
 }
 
-export function setupApontar(app: Express, { router, asyncRoute, uso }: { router: Router; asyncRoute: AsyncRoute; uso?: Uso }) {
+export function setupApontar(app: Express, { router, catalogo, asyncRoute, uso }: { router: Router; catalogo: Catalogo; asyncRoute: AsyncRoute; uso?: Uso }) {
   app.post('/api/apontar', asyncRoute(async (req, res) => {
     const imagem = String(req.body?.imagem || '');
     if (!IMAGEM.test(imagem)) return res.status(400).json({ error: 'Envie um print em PNG, JPG, WEBP ou GIF.' });
     if (imagem.length * 0.75 > MAX) return res.status(400).json({ error: 'O print passa de 8 MB.' });
     const pergunta = String(req.body?.pergunta || '').trim().slice(0, 500);
+    await catalogo.atualizar();
     const registro = uso?.iniciar(req.user.id, 'apontar');
     try {
       const { texto, modelo } = await completar(router, {
-        cadeia: CADEIAS.apontar ?? ['auto'], max_tokens: 500, temperature: 0.1, registro,
+        cadeia: catalogo.fixa(CADEIAS.apontar ?? ['auto'], catalogo.cadeia(['visao'], { precisaVisao: true })), temperature: 0.1, registro,
         messages: [{ role: 'system', content: SISTEMA }, { role: 'user', content: [
           { type: 'text', text: pergunta ? `O que a pessoa disse: ${pergunta}` : 'Onde está o erro neste print?' },
           { type: 'image_url', image_url: { url: imagem } },

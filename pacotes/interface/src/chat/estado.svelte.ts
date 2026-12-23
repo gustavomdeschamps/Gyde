@@ -7,6 +7,8 @@ import { toast } from '../util.ts';
 import { registrarUltima, atualizarUso, uso, nomeModelo, numero, type Consumo } from '../config/uso.svelte.ts';
 import { projectFromFolder, projectFromZip } from '../projeto.ts';
 import { lerEventos } from './sse.ts';
+import { carregarFormulas } from '../formulas.ts';
+import { ehOffice, lerDocumento } from '../documentos.ts';
 
 export const MODELO_PADRAO = 'gyde-1';
 const LADO_MAX_IMAGEM = 1600;
@@ -41,7 +43,9 @@ export const chat = $state({
   pendentes: [] as Pendente[],
   texto: '',
   transmitindo: false,
-  temporaria: null as { content: string; attachments: Anexo[] } | null, // pergunta enviada, ainda não confirmada
+  temporaria: null as { id: string; content: string; attachments: Anexo[] } | null, // pergunta enviada, ainda não confirmada
+  chaves: {} as Record<string, string>, // pergunta confirmada -> id provisório dela: na tela continua sendo o mesmo elemento
+  chegou: '', // resposta que acabou de ficar pronta: a tela mostra isso uma vez (Mensagens.svelte)
   resposta: null as null | { texto: string; status: string; skills: SkillAtiva[]; agente: AgenteAtivo | null; sugestao: SugestaoSkill | null; erro: string | null; envio: Envio | null },
   marcas: [{ id: MODELO_PADRAO, label: 'Gyde 1', hint: '' }] as Opcao[],
   modelos: [] as Opcao[],
@@ -66,10 +70,14 @@ const salvo = () => { try { return (localStorage.getItem('model') || MODELO_PADR
 export const rotuloModelo = (id: string | null | undefined) => chat.marcas.find((m) => m.id === id)?.label ?? (id === 'auto' ? 'Automático' : nomeModelo(id));
 
 // ---------- conversas ----------
+let ultimaLista = 0; // a resposta de uma busca antiga que chega atrasada não troca a lista da nova
 export async function carregarConversas() {
+  const esta = ++ultimaLista;
   try {
     const termo = chat.busca.trim();
-    chat.conversas = (await pedir(`/api/conversations${termo ? `?q=${encodeURIComponent(termo)}` : ''}`, C.ListaConversas)).conversations;
+    const { conversations } = await pedir(`/api/conversations${termo ? `?q=${encodeURIComponent(termo)}` : ''}`, C.ListaConversas);
+    if (esta !== ultimaLista) return;
+    chat.conversas = conversations;
   } catch (e) { toast(mensagemDe(e)); }
   chat.listaCarregada = true;
 }
@@ -77,14 +85,17 @@ export async function carregarConversas() {
 // cada abertura ganha um número; uma resposta que chega depois de outra abertura (ou de "Nova conversa") é ignorada,
 // senão a conversa antiga voltaria para a tela por cima da nova
 let ultimaAbertura = 0;
+let provisorias = 0;
 export async function abrirConversa(id: string, { manterRolagem = false } = {}) {
   const esta = ++ultimaAbertura;
   try {
     const c = await pedir(`/api/conversations/${id}`, C.Conversa);
+    await carregarFormulas((c.messages ?? []).map((m) => m.content).join('\n')); // já abre desenhada, sem o texto pular
     if (esta !== ultimaAbertura) return;
     chat.convId = c.id; chat.titulo = c.title === 'Nova conversa' ? '' : c.title; chat.modeloConversa = c.model;
     const vivo = fluxos.get(c.id);
-    chat.mensagens = c.messages ?? []; chat.resposta = vivo?.resposta ?? null; chat.temporaria = null; chat.transmitindo = Boolean(vivo);
+    chat.mensagens = c.messages ?? []; chat.resposta = vivo?.resposta ?? null; chat.transmitindo = Boolean(vivo);
+    chat.temporaria = c.messages?.at(-1)?.role === 'user' ? null : vivo?.temporaria ?? null; // pergunta a caminho, que o servidor ainda não guardou
     chat.modelo = c.model.replace(/^bugo-/, 'gyde-');
     document.title = c.title === 'Nova conversa' ? 'Gyde' : `${c.title} · Gyde`;
     if (!manterRolagem) chat.rolar++;
@@ -180,7 +191,8 @@ export async function adicionarArquivos(arquivos: File[]) {
         const r = await enviarApi<{ text: string; pages: number }>('/api/extract', { method: 'POST', body: arquivo });
         if (!r.text) throw new Error(`O PDF ${arquivo.name} não tem texto selecionável.`);
         item.text = r.text; item.sub = `PDF · ${r.pages} pág.`;
-      } else {
+      } else if (ehOffice(arquivo.name)) Object.assign(item, await lerDocumento(arquivo));
+      else {
         const conteudo = await arquivo.text();
         if (conteudo.includes('\0')) throw new Error(`${arquivo.name} não é um arquivo de texto, então o Gyde não consegue ler.`);
         item.text = conteudo; item.sub = 'Texto';
@@ -243,7 +255,7 @@ export async function enviar({ mode = 'new', messageId, content, attachments }: 
   const abertura = ultimaAbertura; // reabrir a mesma conversa também recarrega as mensagens
   const atual = () => chat.convId === minhaConversa;
   chat.transmitindo = true;
-  chat.temporaria = mode === 'new' || mode === 'edit' ? { content: content ?? '', attachments: attachments ?? [] } : null;
+  chat.temporaria = mode === 'new' || mode === 'edit' ? { id: `provisoria-${++provisorias}`, content: content ?? '', attachments: attachments ?? [] } : null;
   chat.resposta = { texto: '', status: '', skills: [], agente: null, sugestao: null, erro: null, envio };
   chat.rolar++;
   const resposta = chat.resposta; // continua recebendo o texto mesmo com outra conversa na tela
@@ -267,9 +279,9 @@ export async function enviar({ mode = 'new', messageId, content, attachments }: 
       buffer = lidos.resto;
       for (const ev of lidos.eventos) {
         if (ev.type === 'user') {
-          aceita = true;
+          aceita = true; fluxo.temporaria = null;
           const m = C.Mensagem.parse(ev.message);
-          if (atual() && !chat.mensagens.some((x) => x.id === m.id)) chat.mensagens.push(m);
+          if (atual() && !chat.mensagens.some((x) => x.id === m.id)) { if (chat.temporaria) chat.chaves[m.id] = chat.temporaria.id; chat.mensagens.push(m); }
           if (atual()) chat.temporaria = null;
         }
         else if (ev.type === 'skills') resposta.skills = ev.skills as SkillAtiva[];
@@ -285,8 +297,10 @@ export async function enviar({ mode = 'new', messageId, content, attachments }: 
           const consumo = ev.consumo as Consumo | undefined;
           if (consumo) { // modelo que respondeu de verdade e tokens, como o provedor informou
             registrarUltima(consumo);
-            const orq = ev.orquestracao as { estrategia: string; revisada: boolean } | null | undefined;
-            const selo = !orq?.revisada ? '' : orq.estrategia === 'comparada' ? 'comparada entre 2 modelos' : 'conferida por um 2º modelo';
+            const orq = ev.orquestracao as { estrategia: string; revisada: boolean; modelos: string[] } | null | undefined;
+            // quem mais participou, pelo nome: a pessoa vê quais modelos se juntaram
+            const outros = (orq?.modelos ?? []).map(nomeModelo).filter((n, i, todos) => n && n !== nomeModelo(consumo.modelo) && todos.indexOf(n) === i).join(' e ') || 'um 2º modelo';
+            const selo = !orq?.revisada ? '' : orq.estrategia === 'comparada' ? `junta respostas com ${outros}` : orq.estrategia === 'especialistas' ? `análise e conferência: ${outros}` : `conferida por ${outros}`;
             const partes = [nomeModelo(consumo.modelo), consumo.tokens?.total != null ? `${numero(consumo.tokens.total)} tokens` : '', selo, consumo.provedor === 'offline' ? 'modelo local, sem internet' : ''].filter(Boolean);
             if (partes.length) chat.metaExtra[m.id] = partes.join(' · ');
             // troca automática para o modelo local muda a qualidade: avisa em vez de trocar em silêncio
@@ -296,7 +310,7 @@ export async function enviar({ mode = 'new', messageId, content, attachments }: 
           if (resposta.skills.length) chat.metaSkills[m.id] = resposta.skills;
           if (resposta.agente) chat.metaAgente[m.id] = resposta.agente;
           if (resposta.sugestao) chat.metaSugestao[m.id] = resposta.sugestao;
-          if (atual()) { if (!chat.mensagens.some((x) => x.id === m.id)) chat.mensagens.push(m); chat.resposta = null; }
+          if (atual()) { if (!chat.mensagens.some((x) => x.id === m.id)) { chat.chegou = ev.stopped ? '' : m.id; chat.mensagens.push(m); } chat.resposta = null; }
           terminou(); // a conexão segue aberta só para o título: o campo já pode ser usado
         } else if (ev.type === 'title') {
           if (atual()) { chat.titulo = String(ev.title); document.title = `${ev.title} · Gyde`; }

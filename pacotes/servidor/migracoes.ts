@@ -215,4 +215,45 @@ export const MIGRACOES: Migracao[] = [
       db.exec('ALTER TABLE messages ADD COLUMN pesquisa TEXT;');
     },
   },
+  {
+    versao: 7,
+    nome: 'índices da Forja, da lista de conversas e dos acessos; as cópias do Desfazer somem junto com a conversa da Forja',
+    aplicar(db) {
+      // idx_convs_lista já entrega a ordem da tela (fixadas primeiro, depois as mais recentes) e cobre o que idx_convs_user
+      // fazia. "desfeito" entra em idx_desfazer_sessao para contar sem ler as cópias, que são arquivos inteiros.
+      db.exec(`CREATE INDEX idx_convs_lista ON conversations(user_id, pinned, updated_at);
+               DROP INDEX IF EXISTS idx_convs_user;
+               CREATE INDEX idx_sessoes_user ON agente_sessoes(user_id, updated_at);
+               CREATE INDEX idx_eventos_sessao ON agente_eventos(sessao_id);
+               CREATE INDEX idx_desfazer_sessao ON agente_desfazer(sessao_id, desfeito, created_at);
+               CREATE INDEX idx_sessions_user ON sessions(user_id);
+               CREATE INDEX idx_tokens_user ON api_tokens(user_id);`);
+      // cópias de conversas da Forja que a pessoa já apagou: nenhuma tela chega nelas
+      db.exec(`DELETE FROM agente_desfazer WHERE sessao_id NOT IN (SELECT id FROM agente_sessoes);
+               CREATE TRIGGER desfazer_some_com_a_sessao AFTER DELETE ON agente_sessoes
+               BEGIN DELETE FROM agente_desfazer WHERE sessao_id = old.id; END;`);
+    },
+  },
+  {
+    versao: 8,
+    nome: 'índice da busca nas conversas',
+    aplicar(db) {
+      // Guarda os grupos de 3 letras de cada mensagem, sem o texto (content='') nem a posição (detail=none): o texto já está
+      // em messages, e o índice fica com um quinto do tamanho do banco em vez de dobrá-lo. Por grupos de letras, e não por
+      // palavras, para continuar achando pedaço de palavra e símbolos (C++).
+      // deletemerge 0: com o padrão, apagar muitas conversas de uma vez regrava o índice (70 mil mensagens: 32 s; assim, 4 s).
+      // Os gatilhos só anotam a mensagem em busca_pendentes; quem mexe no índice é busca.ts, depois. Assim um índice
+      // estragado nunca impede de gravar ou apagar uma mensagem, e as mensagens antigas não atrasam a abertura.
+      db.exec(`CREATE VIRTUAL TABLE busca_mensagens USING fts5(content, content='', contentless_delete=1, detail=none, tokenize='trigram remove_diacritics 1');
+               INSERT INTO busca_mensagens(busca_mensagens, rank) VALUES ('deletemerge', 0);
+               CREATE TABLE busca_pendentes (id INTEGER PRIMARY KEY);
+               INSERT INTO busca_pendentes SELECT rowid FROM messages;
+               CREATE TRIGGER busca_mensagem_nova AFTER INSERT ON messages
+               BEGIN INSERT OR IGNORE INTO busca_pendentes VALUES (new.rowid); END;
+               CREATE TRIGGER busca_mensagem_mudada AFTER UPDATE OF content ON messages
+               BEGIN INSERT OR IGNORE INTO busca_pendentes VALUES (new.rowid); END;
+               CREATE TRIGGER busca_mensagem_apagada AFTER DELETE ON messages
+               BEGIN INSERT OR IGNORE INTO busca_pendentes VALUES (old.rowid); END;`);
+    },
+  },
 ];

@@ -10,6 +10,9 @@ export interface ProvedorGratis {
   descricao: string;
   avisos: string[];
   naoAceita?: string[];
+  prefixoAntigo?: string; // como começam as chaves de antes, que ainda valem
+  dicaRecusa?: string; // o que mais pode ter acontecido quando a empresa recusa a chave
+  leImagens?: RegExp; // modelos que leem imagens segundo o provedor: entram de reserva mesmo sem medição
   soModelos?: RegExp; // provedor que também vende modelos: só estes entram na fila e no teste da chave
 }
 
@@ -21,10 +24,14 @@ export const PROVEDORES_GRATIS: ProvedorGratis[] = [
     linkChave: 'https://build.nvidia.com/settings/api-keys', formatoChave: /^nvapi-[A-Za-z0-9_-]{20,}$/, prefixo: 'nvapi-', naTela: true, papel: 'inicial',
     descricao: 'Tem vários modelos e funcionou bem nos nossos testes, inclusive na Forja.',
     avisos: ['É um teste grátis da NVIDIA: as regras e os limites podem mudar, e a NVIDIA pode encerrar o teste.'],
+    leImagens: /-vl\b|omni|inkling/, // em 22/12/2026 a leitura de imagens dela estava fora do ar (503) e não deu para medir
   },
   {
     id: 'google', nome: 'Google AI Studio', artigo: 'o Google', de: 'do Google', url: 'https://generativelanguage.googleapis.com/v1beta/openai', chaveEnv: 'GEMINI_API_KEY',
-    linkChave: 'https://aistudio.google.com/apikey', formatoChave: /^AIza[0-9A-Za-z_-]{30,}$/, prefixo: 'AIza', naTela: true, papel: 'inicial',
+    linkChave: 'https://aistudio.google.com/apikey', naTela: true, papel: 'inicial',
+    // desde 28/05/2026 toda chave criada no AI Studio é do tipo novo, que leva até um minuto para valer (aistudio.google.com/docs/api-key)
+    formatoChave: /^(AQ\.|AIza)[0-9A-Za-z_-]{30,}$/, prefixo: 'AQ.', prefixoAntigo: 'AIza',
+    dicaRecusa: 'Se você acabou de criar a chave, espere um minuto e teste de novo: ela demora um pouco para valer.',
     descricao: 'Usa a sua conta Google e funcionou bem nos nossos testes, inclusive na Forja.',
     avisos: ['Privacidade: no plano grátis, o Google pode usar o que você envia para melhorar os produtos dele, e pessoas podem ler essas conversas. Não mande dados pessoais nem confidenciais.'],
   },

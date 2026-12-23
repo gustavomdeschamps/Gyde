@@ -31,7 +31,7 @@ for (const largura of LARGURAS) {
     const nav = await abrirNavegador({ largura, altura: movel ? 844 : 900, movel });
     try {
       await nav.entrar(servidor.base, conta);
-      await nav.avaliar(`localStorage.setItem('gyde-intro-vista','1'); localStorage.setItem('theme', ${JSON.stringify(tema === 'escuro' ? 'dark' : 'light')}); document.documentElement.dataset.theme = ${JSON.stringify(tema === 'escuro' ? 'dark' : 'light')}; 1`);
+      await nav.avaliar(`localStorage.setItem('gyde-abertura','1'); localStorage.setItem('theme', ${JSON.stringify(tema === 'escuro' ? 'dark' : 'light')}); document.documentElement.dataset.theme = ${JSON.stringify(tema === 'escuro' ? 'dark' : 'light')}; 1`);
       for (const nome of TELAS) {
         const r = ROTAS[nome];
         await nav.ir(`${servidor.base}/?r=${Math.random()}${r.hash}`, 1500);

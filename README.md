@@ -76,6 +76,9 @@ Estudar, escrever, planejar, decidir, programar: o Gyde reconhece o tipo de pedi
 Cole um erro ou um código. O Gyde aponta a linha, explica a causa e mostra a correção. Os blocos de Python e
 JavaScript têm o botão **Executar**, que roda o código ali mesmo.
 
+Anexe imagens, PDF, Word, Excel, PowerPoint ou arquivos de texto e pergunte sobre eles: em cada pergunta vão as partes que falam
+dela. Fórmulas de matemática e de química aparecem desenhadas.
+
 **Respostas diretas e código conferido.** A resposta começa pelo que você perguntou, sem "Claro!" nem "Espero ter
 ajudado", no tamanho do pedido ([guia de estilo](docs/guia-de-estilo.md)). Antes de entregar, o Gyde roda o código
 JavaScript da resposta isolado, sem acesso aos seus arquivos, à rede ou a outros programas; se der erro, pede a correção ao modelo (no
@@ -197,7 +200,7 @@ foram medidos por resultado, não melhoraram e saíram ([docs/avaliacao](docs/av
 
 ### Configurações
 No menu lateral, **Configurações** reúne tudo em seções: **Geral** (tema automático, claro ou escuro; página inicial;
-refazer o questionário; vídeo de abertura; restaurar padrões; **Diagnóstico**, que confere banco, pasta de dados,
+refazer o questionário; rever a abertura; restaurar padrões; **Diagnóstico**, que confere banco, pasta de dados,
 espaço livre, se a IA responde de verdade, Python e git e diz o que fazer; copiar um relatório de erro), **Conectar IA** (as chaves
 grátis), **IA e modelos** (geração de imagens, modo online, offline ou automático, como o Gyde deve responder, memória),
 **Uso e limites**, **Privacidade e dados** (o que fica no PC, o que vai para a IA, cópia de segurança para baixar e
@@ -214,7 +217,8 @@ pergunta), marcados conforme acontecem de verdade.
 - **Revisar projeto inteiro:** anexe uma pasta ou um `.zip` e peça a revisão.
 - **Imagens e voz:** gera imagens (Cloudflare, ligado em Configurações > IA) e lê as respostas em voz alta com a voz do Windows.
 - **App de desktop:** janela própria (Electron), uma instância só, seletor de pasta nativo, registro de diagnóstico e atualização pelo GitHub. Tema claro e escuro.
-- **Vídeo de abertura** em 3D, com narração e legendas.
+- **Abertura** de poucos segundos, desenhada na hora: uma luz percorre a trilha do logo e termina na tela de entrada.
+  Aparece só na primeira vez, dá para pular e respeita a opção de movimento reduzido do sistema.
 
 ## Extensões
 
@@ -269,8 +273,8 @@ não espera sem avisar. O app de desktop é Electron: sobe o servidor num proces
 ## Avaliação da IA
 
 A escolha dos modelos vem de chamadas reais, corrigidas automaticamente (código rodando contra testes, SQL num banco de
-verdade, arquivos conferidos no disco), em 17 categorias. Nas medições de 09/11/2026, com as chaves grátis ligadas
-direto, o melhor modelo no chat acertou 44 de 48 tarefas, e a Forja (NVIDIA + Groq) completou 7 de 8 cenários. Em 18/11/2026, o guia de estilo novo com a verificação do código
+verdade, arquivos conferidos no disco), em 18 categorias. Em 22/12/2026, com 36 tarefas de texto feitas até duas vezes, o melhor
+modelo no chat acertou 70 das 71 que respondeu. Em 09/11/2026, a Forja (NVIDIA + Groq) completou 7 de 8 cenários. Em 18/11/2026, o guia de estilo novo com a verificação do código
 subiu a nota das respostas de 97% para 99% (+3 pontos, intervalo de 90% de +1 a +4, 80 respostas de cada lado); o
 código das respostas rodou em 98% contra 87%. Resumo
 e dados brutos em [docs/avaliacao](docs/avaliacao/README.md). Amostras pequenas: servem para comparar, não como
@@ -336,7 +340,7 @@ As chaves são coladas em **Configurações > Conectar IA**. Se quiser editar à
 `%APPDATA%\Gyde` no app de desktop (ou na pasta principal, rodando pelo código) e **nunca vai para o GitHub**. Exemplo (sem chaves de verdade):
 
 ```ini
-# modelos online: uma chave já basta
+# modelos online: uma chave já basta. A segunda da mesma empresa, separada por vírgula, fica de reserva
 NVIDIA_API_KEY=cole-aqui-a-chave-da-nvidia
 GEMINI_API_KEY=cole-aqui-a-chave-do-google
 GROQ_API_KEY=                  # opcional: mais rápido e reserva
@@ -359,7 +363,9 @@ Pelo código (para quem desenvolve): `npm install`, `npm run build` e `npm start
 
 O app procura versões novas no GitHub ao abrir e **pergunta** antes de baixar; também dá para instalar o instalador
 novo por cima. Contas, conversas e chaves não são tocadas. Quando uma versão nova muda o banco, o Gyde guarda uma
-cópia dele antes em `copias-banco` (as 5 mais recentes). Pelo código: `git pull`, `npm install`, `npm run build` e
+cópia dele antes em `copias-banco` (as 5 mais recentes). Com o Gyde aberto, uma cópia automática por dia vai para a
+mesma pasta (também só as 5 mais recentes; sem as imagens). Conversas apagadas continuam nessas cópias até elas darem
+lugar a outras. Pelo código: `git pull`, `npm install`, `npm run build` e
 reinicie o servidor (se ele continuar aberto, a tela avisa que está rodando a versão anterior).
 
 ## Testes
@@ -411,6 +417,9 @@ escuro, e celular). O CI do GitHub roda tudo isso em Windows, Linux e macOS.
   atualização automática foi testada no Windows 11, não no Windows 10.
 - A **Cidade** mostra até 1500 arquivos por projeto. Em placa de vídeo muito antiga ela pode ficar lenta: a **Lista**
   mostra o mesmo em texto.
+- Do **Word** e do **PowerPoint** o Gyde lê o texto e as tabelas, mas não cabeçalhos, anotações do apresentador, gráficos nem
+  imagens. A Forja não recebe esses arquivos.
+- As **imagens criadas** continuam na pasta de dados depois que a conversa é apagada.
 - Os modelos grátis variam de um dia para o outro. A ordem dos modelos foi escolhida por uma avaliação pequena
   (veja "Avaliação da IA"), que serve para comparar, não como garantia.
 - A Forja só funciona no modo pessoal (rodando no seu PC), e só roda comandos no Windows: a proteção contra comandos

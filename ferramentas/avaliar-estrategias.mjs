@@ -8,9 +8,9 @@
 //   capricho       o que o Gyde decide sozinho no modo capricho
 // Grava acerto, chamadas, tempo e modelos. Amostra pequena: serve para decidir os padrões do Gyde, não para comparar com outros produtos.
 //   node ferramentas/avaliar-estrategias.mjs [--estrategias a,b] [--categorias a,b] [--repeticoes 2] [--juntos 3] [--saida arquivo.json]
-import { readFileSync, writeFileSync } from 'node:fs';
-import path from 'node:path';
+import { writeFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
+import { arg, espera, lerEnv } from './ambiente.mjs';
 import { TAREFAS } from './avaliacao-tarefas.mjs';
 import { migrar } from '../pacotes/servidor/banco.ts';
 import { criarProvedores } from '../pacotes/servidor/provedores.ts';
@@ -26,9 +26,7 @@ const limparErro = (t) => redigir(t).replace(/org_[A-Za-z0-9]{10,}/g, 'org_[ocul
 import { PROVEDORES_GRATIS } from '../pacotes/servidor/ia/provedores-gratis.ts';
 import { lerMedicoes } from '../pacotes/servidor/ia/catalogo.ts';
 
-const RAIZ = path.join(import.meta.dirname, '..');
-const arg = (nome, padrao) => { const i = process.argv.indexOf(`--${nome}`); return i > 0 ? process.argv[i + 1] : padrao; };
-const env = Object.fromEntries(readFileSync(path.join(RAIZ, '.env'), 'utf8').split(/\r?\n/).filter((l) => /^\w+=/.test(l)).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).trim()]));
+const env = lerEnv();
 const ESTRATEGIAS = arg('estrategias', 'legado,direta,revisada,comparada,especialistas,auto,capricho').split(',');
 const FORA = new Set(['agente', 'revisao', 'ferramentas', 'visao', 'agente-grande']); // têm avaliação própria
 const SO = arg('categorias', null)?.split(',');
@@ -38,7 +36,6 @@ const JUNTOS = Number(arg('juntos', '3'));
 const PAUSA = Number(arg('pausa', '6000'));
 const SAIDA = arg('saida', null);
 const SOFTWARE = new Set(['codigo', 'sql', 'frontend', 'backend']);
-const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const db = new DatabaseSync(':memory:');
 migrar(db);

@@ -1,0 +1,5 @@
+/* Fórmulas nas respostas. O desenho vem do CSS do Temml (importado em markdown.ts); aqui, só o encaixe no texto. */
+.formula-bloco { display: block; margin: 14px 0; padding: 2px 0; overflow: auto hidden; }
+/* o Chromium mede a seta esticada (reação química) pelo tamanho normal dela e às vezes corta a ponta, que vira um traço;
+   a sombra transparente aumenta a área pintada sem mudar o desenho */
+.md mo[stretchy="true"] { box-shadow: 0 0 0 30em transparent; }

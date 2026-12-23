@@ -17,6 +17,11 @@ try {
   // o programa que baixa o Python aponta para um endereço que não responde
   await avaliar(`(()=>{ const W = window.Worker; window.Worker = function () { return new W(URL.createObjectURL(new Blob(['importScripts("http://127.0.0.1:1/pyodide.js")'], { type: 'text/javascript' }))); }; ${BOTAO}.click(); return 1; })()`);
   ok('sem internet: explica e libera o botão', await esperar(`/precisa de internet na primeira vez/.test(document.querySelector('.run-output')?.textContent || '') && !${BOTAO}.disabled`, 10_000), await avaliar(`document.querySelector('.run-output')?.textContent`));
+  // a janela do Passo a passo abre mesmo assim, e some de vez ao fechar
+  await avaliar(`document.querySelector('.msg.assistant .trace-code').click()`);
+  ok('Passo a passo abre', await esperar(`document.querySelectorAll('dialog[open]').length === 1`));
+  await avaliar(`document.querySelector('dialog[open] [aria-label="Fechar"]').click()`);
+  ok('Passo a passo fecha e sai da página', await esperar(`document.querySelector('dialog[open]') === null && document.querySelector('.trace-dialog') === null`, 10_000));
 } finally {
   await nav.fechar(); await servidor.parar(); await ia.fechar();
 }

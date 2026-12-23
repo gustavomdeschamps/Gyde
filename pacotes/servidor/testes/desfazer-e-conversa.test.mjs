@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { DatabaseSync } from 'node:sqlite';
 import path from 'node:path';
 import { subirServidorDeTeste } from './subir-servidor.mjs';
 import { apagarSeguro } from '../../../ferramentas/limpeza-segura.mjs';
@@ -12,7 +13,7 @@ import { apagarSeguro } from '../../../ferramentas/limpeza-segura.mjs';
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 const pastas = [];
 const pastaNova = () => { const p = mkdtempSync(path.join(tmpdir(), 'gyde-desfazer-')); pastas.push(p); return p; };
-let ia, servidor, cookie, responder;
+let ia, servidor, cookie, responder, dados;
 
 const json = (res, texto) => { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ choices: [{ message: { content: texto } }] })); };
 const pedaco = (res, texto) => res.write(`data: ${JSON.stringify({ model: 'falso', choices: [{ delta: { content: texto } }] })}\n\n`);
@@ -32,7 +33,7 @@ before(async () => {
     json(res, 'Título');
   });
   await new Promise((r) => ia.listen(0, '127.0.0.1', r));
-  const dados = pastaNova();
+  dados = pastaNova();
   servidor = await subirServidorDeTeste({ DATA_DIR: dados, GYDE_ENV_FILE: path.join(dados, '.env'), GYDE_MODE: '', FREELLMAPI_URL: `http://127.0.0.1:${ia.address().port}`, FREELLMAPI_KEY: 'chave-falsa', OLLAMA_URL: 'http://127.0.0.1:1', GYDE_IA_SO: '' });
   cookie = (await pedir('POST', '/api/auth/register', { name: 'Ana', email: 'ana@t.test', password: 'senha12345' })).headers.get('set-cookie').split(';')[0];
 });
@@ -51,6 +52,20 @@ async function conversa() {
   await (await mandar({ content: 'P1', mode: 'new' })).text();
   return { id, mandar, mensagens };
 }
+
+test('com o índice da busca estragado, a pergunta e a resposta são gravadas do mesmo jeito', async () => {
+  const c = await conversa();
+  await pedir('GET', '/api/conversations?q=original'); // põe as mensagens no índice
+  const db = new DatabaseSync(path.join(dados, 'chat.db'), { defensive: false });
+  try { db.exec("PRAGMA busy_timeout = 5000; UPDATE busca_mensagens_data SET block = x'ffff'"); } finally { db.close(); }
+  responder = responde('Resposta depois do estrago.');
+  assert.match(await (await c.mandar({ content: 'P2', mode: 'new' })).text(), /"type":"done"/);
+  assert.deepEqual((await c.mensagens()).map((m) => m.content), ['P1', 'Resposta original.', 'P2', 'Resposta depois do estrago.']);
+  const { conversations } = await (await pedir('GET', '/api/conversations?q=estrago')).json();
+  assert.deepEqual(conversations.map((x) => x.id), [c.id]);
+  const { itens } = await (await pedir('GET', '/api/diagnostico/verificar')).json();
+  assert.equal(itens.find((i) => i.id === 'banco').estado, 'ok');
+});
 
 test('com uma resposta sendo escrita, a segunda na mesma conversa é recusada e nada se perde', async () => {
   const c = await conversa();
@@ -116,4 +131,14 @@ test('a pessoa salvou o arquivo enquanto um comando rodava: o Desfazer não apag
   const r = await t.desfazer();
   assert.match(r.error, /alterado depois da Forja/);
   assert.match(readFileSync(arq, 'utf8'), /TRABALHO DA PESSOA/);
+});
+
+test('"Apagar todas as conversas da Forja" apaga também as que não cabem na lista da tela (50)', async () => {
+  const pasta = pastaNova();
+  for (let i = 0; i < 53; i++) assert.equal((await pedir('POST', '/api/codigo/sessoes', { pasta })).status, 201);
+  const antes = (await (await pedir('GET', '/api/codigo/sessoes')).json()).sessoes.length;
+  assert.equal(antes, 50);
+  const { apagadas } = await (await pedir('DELETE', '/api/codigo/sessoes')).json();
+  assert.ok(apagadas >= 53, `apagou ${apagadas}`);
+  assert.deepEqual((await (await pedir('GET', '/api/codigo/sessoes')).json()).sessoes, []);
 });

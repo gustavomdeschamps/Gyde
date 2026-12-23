@@ -1,7 +1,7 @@
 {
   "name": "gyde-monorepo",
   "productName": "Gyde",
-  "version": "2.12.0",
+  "version": "2.13.0",
   "private": true,
   "license": "MIT",
   "description": "Gyde, IA em português para pesquisar, aprender, escrever e construir, com modelos grátis.",
@@ -20,7 +20,7 @@
     "dev:web": "npm run dev -w @gyde/interface",
     "build": "npm run build -w @gyde/interface",
     "check": "tsc -p . && npm run check -w @gyde/interface && eslint .",
-    "test": "npm run check && node --test pacotes/servidor/testes/*.test.mjs pacotes/interface/testes/*.test.mjs",
+    "test": "npm run check && node --test --test-force-exit pacotes/servidor/testes/*.test.mjs pacotes/interface/testes/*.test.mjs",
     "desktop": "npm run build && electron .",
     "dist:win": "npm run build && electron-builder --win --publish never",
     "extensoes": "npm run empacotar -w gyde -w @gyde/extensao-chrome",
@@ -31,8 +31,8 @@
     "teste:instalacao": "npm run dist:win && node testes-e2e/instalacao.mjs"
   },
   "dependencies": {
-    "@gyde/desktop": "2.12.0",
-    "@gyde/servidor": "2.12.0"
+    "@gyde/desktop": "2.13.0",
+    "@gyde/servidor": "2.13.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -56,6 +56,8 @@
     },
     "files": [
       "package.json",
+      "LICENSE",
+      "LICENCAS-DE-TERCEIROS.md",
       "pacotes/desktop/main.ts",
       "pacotes/desktop/preload.cjs",
       "pacotes/desktop/carregando.html",

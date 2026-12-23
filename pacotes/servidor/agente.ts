@@ -6,6 +6,7 @@ import { CADEIAS, completar, extrairJson } from './motor.ts';
 import type { Express } from 'express';
 import type { Router, AsyncRoute } from './tipos.ts';
 import { comoErro } from './tipos.ts';
+import type { Catalogo } from './ia/catalogo.ts';
 const MAX_STEPS = 25;
 const TIPOS = new Set(['clicar', 'digitar', 'selecionar', 'rolar', 'abrir', 'voltar', 'concluir', 'perguntar']);
 
@@ -65,7 +66,7 @@ export function parseAction(text: string): { explicacao: string; acao: Acao; con
   return { explicacao: String(obj.explicacao || '').slice(0, 400), acao, confirmar: Boolean(obj.confirmar || a.confirmar) };
 }
 
-export function setupAgente(app: Express, { router, asyncRoute }: { router: Router; asyncRoute: AsyncRoute }) {
+export function setupAgente(app: Express, { router, catalogo, asyncRoute }: { router: Router; catalogo: Catalogo; asyncRoute: AsyncRoute }) {
   app.post('/api/agente/passo', asyncRoute(async (req, res) => {
     const objetivo = String(req.body?.objetivo || '').trim().slice(0, 1000);
     const pagina = req.body?.pagina || {};
@@ -86,8 +87,9 @@ export function setupAgente(app: Express, { router, asyncRoute }: { router: Rout
     ].join('\n\n');
 
     try {
+      await catalogo.atualizar();
       const { texto } = await completar(router, {
-        cadeia: CADEIAS.agente, max_tokens: 700, temperature: 0.2,
+        cadeia: catalogo.cadeia(['agente', 'instrucoes'], { tamanho: user.length, reserva: CADEIAS.agente ?? [] }), temperature: 0.2, tempoLimite: 60_000,
         messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: user }],
         valida: (t) => Boolean(parseAction(t)),
       });

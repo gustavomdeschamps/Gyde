@@ -91,7 +91,7 @@ try {
   ok('Cidade: "1 arquivo · 1 linha" no singular', /1 arquivo · 1 linha\b/.test(cidade) && !/\b1 (arquivos|linhas|mudanças|commits)\b/.test(cidade));
 
   await nav.ir(`${servidor.base}/?r=3#/skills`, 1500);
-  ok('Skills: sem barra vazia nem "Comparar respostas" em cima do título', await avaliar(`document.querySelector('.topbar').offsetHeight === 0 && document.querySelector('.comparar-abrir').offsetHeight === 0`));
+  ok('Skills: sem barra vazia nem "Comparar respostas" em cima do título', await esperar(`document.querySelector('.topbar').offsetHeight === 0 && document.querySelector('.comparar-abrir').offsetHeight === 0`));
 
   await avaliar(`document.querySelector('#openSettings').click()`);
   await esperar(`document.querySelector('.config-linha .btn') !== null`, 5000);

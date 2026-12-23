@@ -89,6 +89,32 @@ try {
     ok('recarregar no meio: quando a tarefa acaba, o aviso "ainda está trabalhando" some', await esperar(`document.querySelector('.forja-proj-txt b') !== null && !/ainda está trabalhando/.test(document.querySelector('#agenteView').textContent)`, 15_000), await avaliar(`document.querySelector('#agenteView').textContent.replace(/\\s+/g, ' ').slice(0, 600)`));
   }
 
+  // ---------- pergunta feita enquanto o Gyde ainda está abrindo (computador lento) ----------
+  for (const [caso, lista, criacao, envio] of [['a conversa fica pronta antes', 1500, 0, 2500], ['a conversa ainda está sendo criada', 600, 2000, 0]]) {
+    const { result } = await nav.enviar('Page.addScriptToEvaluateOnNewDocument', { source: `{ const f = window.fetch, lento = (ms) => new Promise((r) => setTimeout(r, ms));
+      window.fetch = async (u, x) => { const m = x?.method ?? 'GET'; if (/\\/messages$/.test(u)) await lento(${envio}); else if (u === '/api/conversations') await lento(m === 'POST' ? ${criacao} : ${lista}); return f(u, x); }; }` });
+    await nav.ir(`${servidor.base}/?r=${Date.now()}#/`, 0);
+    await esperar(`document.querySelector('#gate')?.hidden && document.querySelector('#userName')?.textContent !== '' && document.querySelector('#input') !== null`);
+    await digitar('pergunta feita cedo'); await enter();
+    await avaliar(`(() => { window.__sumiu = 0; let viu = false; const olhar = () => { const ha = document.querySelector('.msg.user') !== null; if (ha) viu = true; else if (viu) window.__sumiu++; requestAnimationFrame(olhar); }; olhar(); return 1; })()`);
+    const respondeu = await esperar(`document.querySelectorAll('.msg.assistant .md').length === 1 && !${transmitindo}`);
+    ok(`pergunta feita com o Gyde ainda abrindo é respondida (${caso})`, respondeu, await avaliar(`JSON.stringify({ campo: document.querySelector('#input').value, mensagens: document.querySelectorAll('.msg').length, hash: location.hash })`));
+    ok(`e a pergunta não some da tela no meio (${caso})`, respondeu && await avaliar('window.__sumiu === 0'), String(await avaliar('window.__sumiu')));
+    await nav.enviar('Page.removeScriptToEvaluateOnNewDocument', { identifier: result.identifier });
+  }
+
+  // ---------- pedido à Forja feito enquanto a sessão ainda está abrindo ----------
+  {
+    const s = await novaSessao(); await tarefa(s, 'primeiro pedido');
+    const { result } = await nav.enviar('Page.addScriptToEvaluateOnNewDocument', { source: `{ const f = window.fetch; window.fetch = async (u, x) => { if (u === '/api/codigo/sessoes/${s}' && !x?.method) await new Promise((r) => setTimeout(r, 2500)); return f(u, x); }; }` });
+    await nav.ir(`${servidor.base}/?r=${Date.now()}#/agente/${s}`, 0);
+    await esperar(`document.querySelector('#gate')?.hidden && document.querySelector('#agenteView textarea') !== null`);
+    const cedo = await avaliar(`(() => { const antes = document.querySelector('#abaCidade') === null; const t = document.querySelector('#agenteView textarea'); t.value = 'CIDADE-AO-VIVO: segundo pedido'; t.dispatchEvent(new Event('input', { bubbles: true })); for (let i = 0; i < 2; i++) document.querySelector('#agenteView form').requestSubmit(); return antes; })()`);
+    const certo = await esperar(`document.querySelector('#abaCidade') !== null && document.querySelectorAll('.forja-turno').length === 2 && /primeiro pedido[\\s\\S]*segundo pedido/.test(document.querySelector('#agenteView').textContent)`, 30_000);
+    ok('pedido feito com a Forja ainda abrindo é enviado uma vez, e as abas e o histórico aparecem', cedo && certo, await avaliar(`JSON.stringify({ cedo: ${cedo}, abas: document.querySelector('#abaCidade') !== null, turnos: document.querySelectorAll('.forja-turno').length, campo: document.querySelector('#agenteView textarea').value })`));
+    await nav.enviar('Page.removeScriptToEvaluateOnNewDocument', { identifier: result.identifier });
+  }
+
   // ---------- IA fora do ar (por último: o provedor falso fecha aqui) ----------
   const boa = await conversa('pergunta com resposta boa');
   await abrir(`#/c/${boa}`);

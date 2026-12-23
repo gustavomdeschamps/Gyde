@@ -4,20 +4,22 @@ import type { Express } from 'express';
 import { randomUUID } from 'node:crypto';
 import type { AsyncRoute, Db, ErroGyde, MensagemIA, Router, Usuario } from './tipos.ts';
 import { consulta, comoErro } from './tipos.ts';
-import { cadeiaDe, CADEIAS, completar, textoDoConteudo } from './motor.ts';
+import { cadeiaDe, CADEIAS, completar } from './motor.ts';
 import { redigir } from './seguranca.ts';
 import { classificar, SOFTWARE } from './ia/classificar.ts';
 import { selecionarHistorico, tamanhoDe, type Anexo } from './ia/contexto.ts';
 import { PROMPT_RESUMO, sistemaDoChat } from './ia/prompts.ts';
-import { pedePesquisa, PESQUISA_DESLIGADA, SEM_PESQUISA, textoDasFontes, type Achado, type Pesquisa } from './ia/pesquisa.ts';
+import { pedePesquisa, PESQUISA_COM_IMAGEM, PESQUISA_DESLIGADA, SEM_PESQUISA, textoDasFontes, type Achado, type Pesquisa } from './ia/pesquisa.ts';
 import { conferirFontes, type PesquisaDaResposta } from './ia/conferir-fontes.ts';
 import { limparResposta } from './ia/filtro.ts';
 import { conferirResposta } from './ia/conferir-resposta.ts';
 import { respostaCortada, type Orquestrador } from './ia/orquestrador.ts';
+import type { Catalogo } from './ia/catalogo.ts';
 import type { PreferenciasIA } from './ia/rotas.ts';
 import { profileSummary, type Preferencias } from './perfil.ts';
 import type { Uso } from './uso.ts';
 import type { Imagens } from './imagens.ts';
+import type { Busca } from './busca.ts';
 import type { SkillAtiva, SkillListada } from './skills-sistema.ts';
 import { textoDaSkillNoPedido } from './skills-sistema.ts';
 import { escolherAgente, textoDoAgente } from './ia/agentes.ts';
@@ -29,8 +31,6 @@ import { registrarErro } from './diagnostico.ts';
 interface Conversa { id: string; user_id: string | null; title: string; model: string; pinned: number; created_at: number; updated_at: number; resumo: string; resumo_ate: number }
 interface LinhaMensagem { id: string; conversation_id: string; role: 'user' | 'assistant'; content: string; attachments: string; model: string | null; created_at: number; pesquisa: string | null }
 type Mensagem = Omit<LinhaMensagem, 'attachments' | 'pesquisa'> & { attachments: Anexo[]; pesquisa?: PesquisaDaResposta | null };
-// Resposta de chat do provedor (formato OpenAI), sem streaming
-interface RespostaChat { choices?: { message?: { content?: unknown } }[] }
 
 // Modelos da marca: nomes que o usuário vê. A escolha real é do orquestrador (ia/orquestrador.ts).
 const GYDE_MODELS: Record<string, { label: string; hint: string }> = {
@@ -46,23 +46,17 @@ export const limparAnexos = (lista: unknown): Anexo[] => (Array.isArray(lista) ?
   .map((a) => ({ kind: a.kind as Anexo['kind'], name: String(a.name ?? 'anexo').slice(0, 200), ...(typeof a.dataUrl === 'string' ? { dataUrl: a.dataUrl } : {}), ...(typeof a.text === 'string' ? { text: a.text } : {}) }));
 
 interface Opcoes {
-  router: Router; uso: Uso; imagens: Imagens; asyncRoute: AsyncRoute; preferencias: Preferencias;
+  router: Router; catalogo: Catalogo; uso: Uso; imagens: Imagens; busca: Busca; asyncRoute: AsyncRoute; preferencias: Preferencias;
   orquestrador: Orquestrador; pesquisa: Pesquisa; preferenciasIA: (userId: string) => PreferenciasIA;
   skills: { activeFor: (userId: string, texto: string) => { ativas: SkillAtiva[]; sugestao: SkillListada | null } };
-  memoria: { promptFor: (userId: string) => string; learnFrom: (user: Usuario, historico: Mensagem[], resposta: string) => unknown };
+  memoria: { promptFor: (userId: string) => string; learnFrom: (user: Usuario, historico: Mensagem[], resposta: string, cadeia: string[]) => unknown };
 }
 
-export function setupChat(app: Express, db: Db, { router, uso, imagens, asyncRoute, preferencias, skills, memoria, orquestrador, preferenciasIA, pesquisa }: Opcoes) {
-  // Modelo direto (sem "raciocínio em voz alta") para tarefas internas: títulos e prompts de imagem.
-  const UTIL_MODEL = process.env.UTIL_MODEL || 'mistral-code';
+export function setupChat(app: Express, db: Db, { router, catalogo, uso, imagens, busca, asyncRoute, preferencias, skills, memoria, orquestrador, preferenciasIA, pesquisa }: Opcoes) {
   const { getSetting } = preferencias;
   const q = {
     listConvs: consulta<Omit<Conversa, 'user_id' | 'created_at'>>(db, `SELECT id, title, model, pinned, updated_at FROM conversations WHERE user_id = ?
                            ORDER BY pinned DESC, updated_at DESC LIMIT 500`),
-    searchConvs: consulta<Omit<Conversa, 'user_id' | 'created_at'>>(db, `SELECT DISTINCT c.id, c.title, c.model, c.pinned, c.updated_at FROM conversations c
-                             LEFT JOIN messages m ON m.conversation_id = c.id
-                             WHERE c.user_id = ? AND (c.title LIKE ? ESCAPE '\\' OR m.content LIKE ? ESCAPE '\\')
-                             ORDER BY c.pinned DESC, c.updated_at DESC LIMIT 200`),
     getConv: consulta<Conversa>(db, 'SELECT * FROM conversations WHERE id = ? AND user_id = ?'),
     insertConv: db.prepare('INSERT INTO conversations (id, user_id, title, model, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)'),
     touchConv: db.prepare('UPDATE conversations SET updated_at = ? WHERE id = ?'),
@@ -97,14 +91,14 @@ export function setupChat(app: Express, db: Db, { router, uso, imagens, asyncRou
   }
 
   // Conversa longa: guarda um resumo do que ficou de fora do contexto. Em segundo plano; se falhar, fica a lista de pedidos.
-  // modelos utilitários primeiro; se não houver (só provedores diretos, sem FreeLLMAPI), os mesmos da resposta
-  const comReserva = (reserva: string[]) => [...new Set([...(CADEIAS.util ?? ['auto']), ...reserva])];
+  // tarefas internas (título, resumo, memória, prompt de imagem): modelos utilitários primeiro, depois os da resposta
+  const uteis = (reserva: string[]) => catalogo.fixa(CADEIAS.util ?? ['auto'], reserva);
   async function atualizarResumo(conv: Conversa, historico: Mensagem[], cortadas: number, reserva: string[] = []) {
     if (cortadas - conv.resumo_ate < 8) return;
     const trecho = historico.slice(conv.resumo_ate, cortadas).map((m) => `${m.role === 'user' ? 'Pessoa' : 'Gyde'}: ${redigir(m.content.slice(0, 1200))}`).join('\n\n');
     try {
       const { texto } = await completar(router, {
-        cadeia: comReserva(reserva), max_tokens: 500, temperature: 0.1, tempoLimite: 45_000,
+        cadeia: uteis(reserva), temperature: 0.1, tempoLimite: 45_000,
         messages: [{ role: 'system', content: PROMPT_RESUMO }, { role: 'user', content: `${conv.resumo ? `RESUMO ATÉ AGORA:\n${conv.resumo}\n\n` : ''}CONVERSA:\n${trecho}` }],
       });
       db.prepare('UPDATE conversations SET resumo = ?, resumo_ate = ? WHERE id = ?').run(texto.trim().slice(0, 3000), cortadas, conv.id);
@@ -114,7 +108,7 @@ export function setupChat(app: Express, db: Db, { router, uso, imagens, asyncRou
   async function generateTitle(convId: string, firstUserText: string, reserva: string[] = []) {
     try {
       const { texto } = await completar(router, {
-        cadeia: comReserva(reserva), max_tokens: 24, tempoLimite: 20_000,
+        cadeia: uteis(reserva), tempoLimite: 20_000,
         messages: [
           { role: 'system', content: 'Dê um título de 2 a 6 palavras, em português, que diga o assunto concreto desta conversa (o lugar, o tema, o erro, o conceito). Exemplos bons: "Roteiro de cinco dias em Salvador", "Diferença entre MEI e ME", "Erro de índice em Python". Ruins: "Dúvida", "Ajuda com código", "Pergunta". Responda só com o título, sem aspas nem ponto final.' },
           { role: 'user', content: firstUserText.slice(0, 2000) },
@@ -131,19 +125,15 @@ export function setupChat(app: Express, db: Db, { router, uso, imagens, asyncRou
   // Modelos de imagem entendem melhor inglês: o Gyde reescreve o pedido antes de gerar.
   async function improveImagePrompt(text: string) {
     try {
-      const res = await router('/v1/chat/completions', {
-        method: 'POST',
-        body: JSON.stringify({
-          model: UTIL_MODEL,
-          max_tokens: 200,
-          messages: [
-            { role: 'system', content: 'Rewrite the user request as a single detailed English prompt for an image generation model (subject, style, composition, lighting). Keep any text that must appear in the image in its original language, in quotes. Reply with the prompt only.' },
-            { role: 'user', content: text.slice(0, 2000) },
-          ],
-        }),
+      const { principal } = await orquestrador.planejar(classificar(text), { modo: 'rapido', tamanho: text.length, reserva: [] });
+      const { texto } = await completar(router, {
+        cadeia: uteis(principal), tempoLimite: 30_000,
+        messages: [
+          { role: 'system', content: 'Rewrite the user request as a single detailed English prompt for an image generation model (subject, style, composition, lighting). Keep any text that must appear in the image in its original language, in quotes. Reply with the prompt only.' },
+          { role: 'user', content: text.slice(0, 2000) },
+        ],
       });
-      const json = await res.json() as RespostaChat;
-      return textoDoConteudo(json.choices?.[0]?.message?.content).trim() || text;
+      return texto.trim();
     } catch {
       return text;
     }
@@ -156,8 +146,7 @@ export function setupChat(app: Express, db: Db, { router, uso, imagens, asyncRou
 
   app.get('/api/conversations', (req, res) => {
     const term = String(req.query.q || '').trim();
-    const padrao = `%${term.replace(/[\\%_]/g, '\\$&')}%`; // % e _ procurados como texto
-    const rows = term ? q.searchConvs.all(req.user.id, padrao, padrao) : q.listConvs.all(req.user.id);
+    const rows = term ? busca.procurar(req.user.id, term) : q.listConvs.all(req.user.id);
     responder(res, C.ListaConversas, { conversations: rows });
   });
 
@@ -216,6 +205,7 @@ export function setupChat(app: Express, db: Db, { router, uso, imagens, asyncRou
   // Parar: quem corta é o servidor. Ele grava o que já foi escrito e manda o "done" pela conexão que já está aberta, então
   // a tela recebe a resposta parcial junto com o fim (sem precisar recarregar e sem corrida com a gravação).
   const respondendo = new Map<string, AbortController>(); // conversa -> resposta em andamento
+  const pesquisaFalhou = new Set<string>(); // respostas que saíram sem a pesquisa pedida: "Gerar de novo" tenta pesquisar outra vez
   app.post('/api/conversations/:id/parar', (req, res) => {
     const conv = q.getConv.get(String(req.params.id), req.user.id);
     if (!conv) return res.status(404).json({ error: 'Conversa não encontrada.' });
@@ -238,7 +228,7 @@ export function setupChat(app: Express, db: Db, { router, uso, imagens, asyncRou
     // "Gerar de novo" numa imagem gera outra imagem.
     if (mode === 'regenerate' && messageId) isImage ||= /^!\[/.test(q.getMessage.get(messageId, conv.id)?.content || '');
     // e numa resposta com pesquisa, pesquisa de novo
-    const querPesquisa = req.body?.pesquisar === true || (mode === 'regenerate' && Boolean(messageId && q.getMessage.get(messageId, conv.id)?.pesquisa));
+    const querPesquisa = req.body?.pesquisar === true || (mode === 'regenerate' && Boolean(messageId && (pesquisaFalhou.has(messageId) || q.getMessage.get(messageId, conv.id)?.pesquisa)));
     // conversas antigas (ou pedidos de fora) com um modelo avulso passam a usar o Gyde 1: a escolha do modelo é do roteador
     const pedido = String(model || conv.model || DEFAULT_MODEL).replace(/^bugo-/, 'gyde-');
     const chosenModel = GYDE_MODELS[pedido] ? pedido : DEFAULT_MODEL;
@@ -315,8 +305,10 @@ export function setupChat(app: Express, db: Db, { router, uso, imagens, asyncRou
         const programacao = history.filter((m) => m.role === 'user').slice(-3).some((m) => SOFTWARE.has(classificar(m.content).tarefa));
         const extras = [...extrasDoSistema(req.user, activeSkills, selecao.nota, programacao), ...(agente ? [textoDoAgente(agente)] : [])];
         let achado: Achado | null = null;
-        if (ultima.content.trim() && !comImagem && (querPesquisa || pedePesquisa(ultima.content))) {
-          if (!pesquisa.permitida()) extras.push(PESQUISA_DESLIGADA);
+        const pesquisar = Boolean(ultima.content.trim()) && (querPesquisa || pedePesquisa(ultima.content));
+        if (pesquisar) {
+          if (comImagem) extras.push(PESQUISA_COM_IMAGEM);
+          else if (!pesquisa.permitida()) extras.push(PESQUISA_DESLIGADA);
           else {
             send({ type: 'status', text: 'Pesquisando na internet…' });
             achado = await pesquisa.pesquisar(ultima.content, controller.signal, history.slice(0, -1).filter((m) => m.role === 'user').slice(-2).map((m) => m.content));
@@ -367,6 +359,7 @@ export function setupChat(app: Express, db: Db, { router, uso, imagens, asyncRou
 
     if (answer) {
       const assistant = { id: randomUUID(), role: 'assistant', content: answer, attachments: [], model: servedModel, created_at: now(), pesquisa: conferencia };
+      if (querPesquisa && !conferencia) pesquisaFalhou.add(assistant.id);
       db.exec('BEGIN');
       try {
         const alvo = troca && q.rowidOf.get(messageId!, conv.id);
@@ -377,7 +370,7 @@ export function setupChat(app: Express, db: Db, { router, uso, imagens, asyncRou
       } catch (e) { db.exec('ROLLBACK'); throw e; }
       q.touchConv.run(Date.now(), conv.id);
       if (!res.writableEnded) send({ type: 'done', message: assistant, elapsedMs: Date.now() - started, stopped: controller.signal.aborted, consumo, orquestracao });
-      if (!isImage) { memoria.learnFrom(req.user, history, answer); void atualizarResumo(conv, history, cortadas, cadeiaDaResposta); } // em segundo plano
+      if (!isImage) { memoria.learnFrom(req.user, history, answer, uteis(cadeiaDaResposta)); void atualizarResumo(conv, history, cortadas, cadeiaDaResposta); } // em segundo plano
     } else if (!res.writableEnded) {
       send({ type: 'error', error: failure?.message || 'O modelo não devolveu nenhuma resposta. Tente de novo ou troque o modelo.' });
     }

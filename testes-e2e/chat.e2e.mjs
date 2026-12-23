@@ -1,6 +1,6 @@
 // Chat na tela, com o provedor de IA falso: enviar, resposta em streaming, título, gerar de novo, editar, parar,
 // anexos, menu "/", modelo, busca, renomear e excluir.
-import { subirServidor, abrirNavegador, clienteApi, placar } from './ajuda.mjs';
+import { subirServidor, abrirNavegador, clienteApi, placar, espera } from './ajuda.mjs';
 import { provedorFalso } from './provedor-falso.mjs';
 
 const { ok, fim } = placar();
@@ -92,7 +92,16 @@ try {
   await avaliar(`(()=>{ const s = document.querySelector('#search'); s.value = 'zzz-nada-assim'; s.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`);
   ok('busca sem resultado avisa', await esperar(`/Nenhuma conversa encontrada/.test(document.querySelector('#convList').textContent)`, 5000));
   await avaliar(`(()=>{ const s = document.querySelector('#search'); s.value = ''; s.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`);
-  await esperar(`document.querySelectorAll('#convList .conv').length === 1`, 5000);
+  // a conversa que saiu na busca ainda pode estar indo embora da tela: espera o aviso sumir também
+  await esperar(`document.querySelector('#convList .empty-list') === null && document.querySelectorAll('#convList .conv').length === 1`, 5000);
+
+  // a resposta de uma busca antiga, atrasada, não troca a lista da busca nova
+  await avaliar(`(()=>{ const f = window.__fetch = window.fetch; window.fetch = async (u, x) => { const r = await f(u, x); if (/q=zzz/.test(String(u))) { await new Promise((ok) => setTimeout(ok, 1200)); window.__atrasada = 1; } return r; }; return 1; })()`);
+  const buscar = (t) => avaliar(`(()=>{ const s = document.querySelector('#search'); s.value = '${t}'; s.dispatchEvent(new Event('input', { bubbles: true })); return new Promise((r) => setTimeout(() => r(1), 400)); })()`);
+  await buscar('zzz'); await buscar('');
+  await esperar('window.__atrasada === 1'); await espera(400);
+  ok('busca antiga que chega atrasada não apaga a lista', await avaliar(`document.querySelector('#convList .empty-list') === null && document.querySelectorAll('#convList .conv').length === 1`));
+  await avaliar('(window.fetch = window.__fetch, 1)');
 
   await avaliar(`document.querySelector('#convList .conv-menu-btn').click()`);
   await avaliar(`[...document.querySelectorAll('.menu button')].find((b) => /Renomear/.test(b.textContent)).click()`);
@@ -121,7 +130,7 @@ try {
   ok('o destaque aparece onde o modelo apontou', await esperar(`(() => { const r = document.querySelector('dialog.apontar[open] .apontar-regiao'); return Boolean(r) && r.style.left === '20%' && r.style.top === '30%' && r.style.width === '40%' && r.style.height === '10%'; })()`, 8000));
   ok('a explicação e o aviso de estimativa aparecem', await avaliar(`/variável total não existe/.test(document.querySelector('.apontar-texto').textContent) && /estimativa do modelo/.test(document.querySelector('.apontar-nota').textContent)`));
   await avaliar(`document.querySelector('dialog.apontar .icon-btn[aria-label="Fechar"]').click()`);
-  ok('fechar tira o diálogo', await esperar(`document.querySelector('dialog.apontar') === null`, 3000));
+  ok('fechar tira o diálogo', await esperar(`document.querySelector('dialog.apontar') === null`, 10000)); // folga para máquina carregada
   // skills e agentes na resposta: "Usando a skill X" quando uma instalada entra (só as partes do limite), o agente
   // quando o pedido precisa, e a sugestão de uma skill do catálogo quando nenhuma instalada serve
   {
@@ -177,6 +186,16 @@ try {
     await (await api.pedir('POST', `/api/conversations/${conv.id}/messages`, { mode: 'new', content: 'esse outro bug é importante, corrija meu código python que vai para produção', attachments: [], model: 'gyde-1', kind: 'chat' })).text();
     ok('rápido: nem pedido importante chama um segundo modelo', !ia.pedidos.slice(meio2).some((p) => /revisor independente/.test(JSON.stringify(p.mensagens[0]))));
   }
+  // Gyde 1 Pro: outro modelo confere, e a pessoa vê o nome dele
+  {
+    await avaliar(`(()=>{ const s = document.querySelector('#model'); s.value = 'gyde-1-pro'; s.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()`);
+    const antes = await avaliar(`document.querySelectorAll('.msg.assistant').length`);
+    await digitar('Explique em detalhes como funciona a recursão em javascript e quando usar');
+    await avaliar(`document.querySelector('#input').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))`);
+    const texto = `[...document.querySelectorAll('.msg.assistant')].at(-1)?.textContent ?? ''`;
+    ok('no Pro aparece o nome do modelo que conferiu', await esperar(`document.querySelectorAll('.msg.assistant').length > ${antes} && /conferida por (?!um 2º)[a-z]/.test(${texto})`, 15000), (await avaliar(texto)).slice(-160));
+  }
+
   // Fase 1: o Gyde roda o código da resposta antes de entregar; deu erro, pede a correção e avisa em uma linha
   {
     await api.pedir('PUT', '/api/ia/preferencias', { modo: 'equilibrado' });

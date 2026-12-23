@@ -3,7 +3,10 @@
   import { icone as svgIcone } from '../icones.ts';
   import { tick } from 'svelte';
   import { chat, enviar, parar, podeEnviar, adicionarArquivos, adicionarPasta, adicionarZip, type SkillInstalada } from './estado.svelte.ts';
+  import { EXTENSOES_OFFICE } from '../documentos.ts';
   import { toast } from '../util.ts';
+  import { flip } from 'svelte/animate';
+  import { abre, fecha, tempo } from '../movimento.ts';
   import { temDitado, ditar } from '../voz.ts';
 
   const icone = {
@@ -89,6 +92,8 @@
       aoTerminar: () => { ouvindo = null; },
     });
   }
+  // o último anexo sai na hora, junto com a faixa dos anexos (também é o caso de enviar): nada fica segurando a altura do campo
+  const saiAnexo = (el: Element) => (chat.pendentes.length ? fecha(el) : { duration: 0 });
   const temArquivos = (e: DragEvent) => Boolean(e.dataTransfer?.types.includes('Files'));
 </script>
 
@@ -102,8 +107,8 @@
 <form class="composer" class:dragging={arrastando > 0} id="composer" onsubmit={submeter}>
   <div class="drop-hint" id="dropHint">Solte os arquivos para anexar</div>
   <div class="attachments" id="attachments">
-    {#each chat.pendentes as a, i}
-      <div class="chip" class:loading={a.carregando}>
+    {#each chat.pendentes as a, i (a)}
+      <div class="chip" class:loading={a.carregando} in:abre out:saiAnexo animate:flip={{ duration: tempo('t2') }}>
         {#if a.kind === 'image' && a.dataUrl}<img src={a.dataUrl} alt="">{:else}<span class="chip-icon">{@html icone.arquivo}</span>{/if}
         <span><span class="chip-name">{a.name}</span><span class="chip-sub">{a.carregando ? 'Lendo…' : a.kind === 'image' ? 'Imagem' : a.sub || 'Arquivo'}</span></span>
         <button type="button" class="chip-x" aria-label="Remover anexo" onclick={() => chat.pendentes.splice(i, 1)}>{@html icone.fechar}</button>
@@ -111,7 +116,7 @@
     {/each}
   </div>
   {#if slash}
-    <div class="slash-menu" role="listbox">
+    <div class="slash-menu" role="listbox" in:abre out:fecha>
       {#if slash.length}
         <div class="slash-title">Skills instaladas</div>
         {#each slash as s, i}
@@ -125,7 +130,7 @@
     </div>
   {/if}
   <div class="composer-row">
-    <button type="button" class="icon-btn" id="attachBtn" aria-label="Anexar arquivo" aria-haspopup="menu" aria-expanded={Boolean(menuAnexo)} title="Anexar imagens, PDFs ou arquivos de texto" onclick={abrirMenuAnexo}>
+    <button type="button" class="icon-btn" id="attachBtn" aria-label="Anexar arquivo" aria-haspopup="menu" aria-expanded={Boolean(menuAnexo)} title="Anexar imagens, PDF, Word, Excel, PowerPoint ou arquivos de texto" onclick={abrirMenuAnexo}>
       {@html svgIcone('paperclip')}
     </button>
     <button type="button" class="mode-btn" id="imageBtn" aria-pressed={chat.modoImagem} title="Criar uma imagem a partir do que você escrever" onclick={modoImagem}>
@@ -141,7 +146,7 @@
     <input type="file" id="zipInput" accept=".zip,application/zip" hidden bind:this={entradaZip}
       onchange={(e) => { const el = e.currentTarget; const f = el.files?.[0]; if (f) adicionarZip(f); el.value = ''; }}>
     <input type="file" id="fileInput" multiple hidden bind:this={entradaArquivos}
-      accept="image/*,.pdf,.txt,.md,.csv,.json,.js,.ts,.jsx,.tsx,.py,.java,.c,.cpp,.cs,.html,.css,.sql,.xml,.yml,.yaml,.log"
+      accept={`image/*,.pdf,.${EXTENSOES_OFFICE.join(',.')},.txt,.md,.csv,.json,.js,.ts,.jsx,.tsx,.py,.java,.c,.cpp,.cs,.html,.css,.sql,.xml,.yml,.yaml,.log`}
       onchange={(e) => { const el = e.currentTarget; adicionarArquivos([...(el.files ?? [])]); el.value = ''; }}>
     <textarea id="input" rows="1" autocomplete="off" bind:this={campo} bind:value={chat.texto}
       placeholder={chat.modoImagem ? 'Descreva a imagem (ex.: um farol numa praia ao entardecer)' : chat.modoPesquisa ? 'O que você quer pesquisar?' : PADRAO}
@@ -160,8 +165,8 @@
 </form>
 
 {#if menuAnexo}
-  <div class="menu" role="menu" tabindex="-1" style="left:{menuAnexo.x}px;bottom:{innerHeight - menuAnexo.y}px" onclick={(e) => e.stopPropagation()} onkeydown={() => {}}>
-    <button role="menuitem" onclick={() => escolherAnexo('arquivos')}>{@html icone.arquivo}Arquivos, imagens ou PDF</button>
+  <div class="menu" role="menu" tabindex="-1" style="left:{menuAnexo.x}px;bottom:{innerHeight - menuAnexo.y}px;transform-origin:bottom left" onclick={(e) => e.stopPropagation()} onkeydown={() => {}} in:abre out:fecha>
+    <button role="menuitem" onclick={() => escolherAnexo('arquivos')}>{@html icone.arquivo}Imagem, PDF, Word, Excel ou outro arquivo</button>
     <button role="menuitem" onclick={() => escolherAnexo('pasta')}>{@html icone.pasta}Pasta de projeto</button>
     <button role="menuitem" onclick={() => escolherAnexo('zip')}>{@html icone.zip}Projeto .zip</button>
   </div>

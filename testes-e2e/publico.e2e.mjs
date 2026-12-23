@@ -19,10 +19,11 @@ const { avaliar, esperar } = nav;
 const preencher = (sel, valor) => avaliar(`(()=>{ const el = document.querySelector(${JSON.stringify(sel)}); el.value = ${JSON.stringify(valor)}; el.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`);
 try {
   await nav.ir(`${servidor.base}/`, 800);
-  await avaliar(`(localStorage.setItem('gyde-intro-vista', '1'), 1)`);
+  await avaliar(`(localStorage.setItem('gyde-abertura', '1'), 1)`);
   await nav.ir(`${servidor.base}/?r=1`, 1500);
 
   // cadastro com confirmação por e-mail
+  await esperar(`[...document.querySelectorAll('#gate .link')].some((b) => /Criar conta/.test(b.textContent))`);
   await avaliar(`[...document.querySelectorAll('#gate .link')].find((b) => /Criar conta/.test(b.textContent)).click()`);
   ok('cadastro no modo público avisa que o código é de teste (não fala em modo pessoal)', await esperar(`/Criar conta/.test(document.querySelector('#gate h1').textContent) && !/Modo pessoal/.test(document.querySelector('#gate').textContent)`));
   await preencher('#gate input[name="name"]', 'Aluna');

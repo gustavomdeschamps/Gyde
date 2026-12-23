@@ -11,13 +11,13 @@ a.btn { text-decoration: none; color: inherit; }
 .tab { border: 0; background: none; padding: 7px 14px; border-radius: 10px; font-weight: 600; font-size: 14px; color: var(--text-soft); display: flex; align-items: center; gap: 8px; transition: background-color var(--t2) var(--ease), color var(--t2) var(--ease), box-shadow var(--t2) var(--ease); }
 .tab span { font-size: 12px; min-width: 20px; padding: 0 6px; border-radius: 99px; background: var(--hover); color: var(--text-faint); }
 .tab:hover { color: var(--text); }
-.tab.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--border-strong); }
+.tab.active { color: var(--text); }
 .tab.active span { background: var(--accent-soft); color: var(--accent-text); }
 
 code.cmd { font: 600 13px var(--mono); color: var(--accent-text); background: var(--accent-soft); padding: 3px 9px; border-radius: 8px; }
 .empty-state { text-align: center; padding: 48px 16px; border: 1px dashed var(--border-strong); border-radius: 18px; color: var(--text-soft); animation: fade var(--t3) var(--ease); }
 
-.skill-detail { margin-top: 10px; display: grid; gap: 18px; animation: rise var(--t3) var(--ease) both; }
+.skill-detail { margin-top: 10px; display: grid; gap: 18px; }
 .skill-detail header { display: flex; gap: 16px; align-items: center; }
 .skill-detail h1 { margin: 0 0 4px; font: 800 28px/1.15 var(--font-display); letter-spacing: -.03em; }
 .skill-detail header p { margin: 0; color: var(--text-soft); }
@@ -52,7 +52,7 @@ code.cmd { font: 600 13px var(--mono); color: var(--accent-text); background: va
 .skill-chip { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; color: var(--accent-text); background: var(--accent-soft); border-radius: 99px; padding: 3px 11px 3px 4px; }
 
 /* Menu de comandos "/" */
-.slash-menu { position: absolute; left: 8px; right: 8px; bottom: calc(100% + 8px); background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow-lg); padding: 6px; max-height: 300px; overflow-y: auto; z-index: 5; animation: pop-in var(--t2) var(--ease); transform-origin: bottom left; }
+.slash-menu { position: absolute; left: 8px; right: 8px; bottom: calc(100% + 8px); background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow-lg); padding: 6px; max-height: 300px; overflow-y: auto; z-index: 5; transform-origin: bottom left; }
 .slash-title { font: 700 11px var(--font); text-transform: uppercase; letter-spacing: .06em; color: var(--text-faint); padding: 6px 10px 4px; }
 .slash-item { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: none; text-align: left; padding: 8px 10px; border-radius: 10px; transition: background-color var(--t1) var(--ease); }
 .slash-item.active, .slash-item:hover { background: var(--hover); }
@@ -64,15 +64,6 @@ code.cmd { font: 600 13px var(--mono); color: var(--accent-text); background: va
 .slash-item code { margin-left: auto; font: 600 12.5px var(--mono); color: var(--accent-text); flex: none; }
 .slash-empty { padding: 10px; font-size: 14px; color: var(--text-soft); }
 .slash-empty a { color: var(--accent-text); }
-
-/* Vídeo de abertura */
-.intro { position: fixed; inset: 0; z-index: 90; background: #010103; display: grid; place-items: center; animation: fade var(--t2) var(--ease); }
-.intro.closing { animation: fade var(--t3) var(--ease) reverse forwards; }
-.intro video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-@media (max-aspect-ratio: 13/10) { .intro video { object-fit: contain; } } /* tela alta (celular): o vídeo inteiro, com o mesmo fundo em volta */
-.intro { cursor: default; }
-.intro-som { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); margin: 0; padding: 7px 16px; border-radius: 99px; background: rgb(4 7 15 / .6); color: #c7d2fe; font-size: 14px; pointer-events: none; animation: fade var(--t3) var(--ease) both, pulse-soft 2.4s ease-in-out 1s infinite; }
-@keyframes pulse-soft { 50% { opacity: .55; } }
 
 /* Passos numerados nas telas de entrada (troca de senha local) */
 .gate-steps { margin: 0 0 18px; padding-left: 1.3em; display: grid; gap: 6px; color: var(--text-soft); }
@@ -103,16 +94,6 @@ code.cmd { font: 600 13px var(--mono); color: var(--accent-text); background: va
 .loja-search { max-width: 420px; margin: 0 0 18px; background: var(--surface); border: 1px solid var(--border); }
 .loja-aviso { margin: 12px 0 0; padding: 10px 14px; border-radius: 12px; background: var(--accent-soft); color: var(--text-soft); font-size: 13.5px; line-height: 1.5; }
 .loja-detail header small { margin-top: 6px; }
-.intro-legenda { position: absolute; left: 50%; bottom: max(64px, 8vh); transform: translateX(-50%); width: min(1100px, 88vw); margin: 0; text-align: center; color: #eef2ff; font-size: clamp(16px, 1.35vw, 24px); font-weight: 500; line-height: 1.45; text-shadow: 0 1px 2px rgb(0 0 0 / .9), 0 0 14px rgb(0 0 0 / .7); pointer-events: none; opacity: 0; transition: opacity 220ms var(--ease); }
-.intro-legenda.on { opacity: 1; }
-/* Fim da abertura: a tela real aparece num círculo que se abre a partir da logo */
-@property --r { syntax: '<length>'; inherits: false; initial-value: 0px; }
-.intro.revelando { -webkit-mask-image: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), transparent var(--r), #000 calc(var(--r) + 90px)); mask-image: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), transparent var(--r), #000 calc(var(--r) + 90px)); }
-.intro-logo { position: fixed; z-index: 95; transform-origin: 0 0; pointer-events: none; will-change: transform; filter: drop-shadow(0 10px 24px rgb(0 0 0 / .3)); }
-.intro-som-btn { position: absolute; right: 22px; bottom: 22px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; border: 1px solid rgb(157 188 255 / .22); background: rgb(3 6 14 / .5); color: #c7d6ff; opacity: .55; cursor: pointer; transition: opacity var(--t2) var(--ease), border-color var(--t2) var(--ease); }
-.intro-som-btn:hover, .intro-som-btn:focus-visible { opacity: 1; border-color: rgb(157 188 255 / .55); }
-.intro-som-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.intro-som-btn[aria-pressed="true"] .mudo, .intro-som-btn[aria-pressed="false"] .onda { display: none; }
 
 /* Catálogo de skills. A cor da categoria (--cat) aparece só no quadrado do ícone e no selo: a cor diz a categoria. */
 .sk-topo { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 18px 0 20px; }
@@ -131,7 +112,7 @@ code.cmd { font: 600 13px var(--mono); color: var(--accent-text); background: va
 .sk-limpar svg { width: 18px; height: 18px; }
 .sk-exemplos { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 13.5px; color: var(--text-faint); }
 .sk-exemplos span { margin-right: 2px; }
-.sk-exemplos button { border: 1px solid var(--border); background: var(--bg-soft); color: var(--text-soft); border-radius: 99px; padding: 3px 11px; font-size: 13px; transition: border-color var(--t2) var(--ease), color var(--t2) var(--ease); }
+.sk-exemplos button { border: 1px solid var(--border); background: var(--bg-soft); color: var(--text-soft); border-radius: 99px; padding: 3px 11px; font-size: 13px; transition: border-color var(--t2) var(--ease), color var(--t2) var(--ease), transform var(--t1) var(--ease); }
 .sk-exemplos button:hover { border-color: var(--accent); color: var(--accent-text); }
 
 .sk-secao { margin-top: 30px; }
@@ -194,7 +175,7 @@ code.cmd { font: 600 13px var(--mono); color: var(--accent-text); background: va
 
 /* Filtro por categoria */
 .sk-filtros { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-.sk-filtros button { --cat: var(--accent); display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: var(--surface); border-radius: 99px; padding: 5px 12px 5px 10px; font-size: 13px; font-weight: 600; color: var(--text-soft); transition: border-color var(--t2) var(--ease), background-color var(--t2) var(--ease), color var(--t2) var(--ease); }
+.sk-filtros button { --cat: var(--accent); display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: var(--surface); border-radius: 99px; padding: 5px 12px 5px 10px; font-size: 13px; font-weight: 600; color: var(--text-soft); transition: border-color var(--t2) var(--ease), background-color var(--t2) var(--ease), color var(--t2) var(--ease), transform var(--t1) var(--ease); }
 .sk-filtros button svg { width: 15px; height: 15px; color: color-mix(in srgb, var(--cat) 78%, var(--text)); }
 .sk-filtros button span { font-size: 12px; font-weight: 500; color: var(--text-faint); }
 .sk-filtros button:hover { border-color: var(--border-strong); color: var(--text); }

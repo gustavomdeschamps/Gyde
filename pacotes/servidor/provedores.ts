@@ -6,6 +6,7 @@ import type { Uso } from './uso.ts';
 import type { Registro, RouterInit, Provedor, UsoInformado } from './tipos.ts';
 import { erroGyde, comoErro } from './tipos.ts';
 import { adaptadorFreeLLMAPI, adaptadorOllama, adaptadorOpenAI, tipoDoErro, type Adaptador, type CorpoChat, type ProvedorExtraLido } from './ia/adaptadores.ts';
+import { aceitarChave, chaveDe, recusarChave, recusouChave } from './ia/chaves.ts';
 import type { Desempenho } from './ia/desempenho.ts';
 import { PROVEDORES_GRATIS, urlDe } from './ia/provedores-gratis.ts';
 
@@ -84,7 +85,7 @@ export function criarProvedores({ routerUrl, routerKey: chaveInicial, ollamaUrl,
   const local = adaptadorOllama({ url: ollamaUrl, modelo: ollamaModelo });
   // provedores grátis sempre registrados (a chave pode chegar depois, pela tela Conectar IA); modelos-extras.json por cima
   const externos = new Map<string, Adaptador>([
-    ...PROVEDORES_GRATIS.map((p): [string, Adaptador] => [p.id, adaptadorOpenAI({ id: p.id, url: urlDe(p), chaveEnv: p.chaveEnv, ...(p.naoAceita ? { naoAceita: p.naoAceita } : {}) })]),
+    ...PROVEDORES_GRATIS.map((p): [string, Adaptador] => [p.id, adaptadorOpenAI({ id: p.id, nome: p.artigo, url: urlDe(p), chaveEnv: p.chaveEnv, ...(p.naoAceita ? { naoAceita: p.naoAceita } : {}) })]),
     ...extras.map((e): [string, Adaptador] => [e.id, adaptadorOpenAI(e)]),
   ]);
   const temChaveDireta = () => PROVEDORES_GRATIS.some((p) => p.naTela && Boolean(process.env[p.chaveEnv]));
@@ -154,6 +155,7 @@ export function criarProvedores({ routerUrl, routerKey: chaveInicial, ollamaUrl,
     if (!adaptador.temChave()) {
       throw erroGyde(adaptador === online ? 'A IA ainda não está conectada. Abra Configurações > Conectar IA e cole uma chave grátis.' : `A chave de ${adaptador.id} não está configurada. Abra Configurações > Conectar IA.`, { status: 503 });
     }
+    const chave = adaptador.chaveEnv ? chaveDe(adaptador.chaveEnv) : '';
     const body = pedido ? JSON.stringify(adaptador.corpo(pedido)) : init.body;
     const inicio = Date.now();
     // só o que passa pelo roteador conta para escolher modelos (o Ollama é um modelo só)
@@ -166,7 +168,7 @@ export function criarProvedores({ routerUrl, routerKey: chaveInicial, ollamaUrl,
       res = await fetch(adaptador.url(pathname), {
         ...init,
         body: body ?? null,
-        headers: { 'Content-Type': 'application/json', ...adaptador.cabecalhos(), ...(init.headers as Record<string, string> | undefined) },
+        headers: { 'Content-Type': 'application/json', ...adaptador.cabecalhos(chave), ...(init.headers as Record<string, string> | undefined) },
       });
     } catch (cause) {
       reg?.chamada({ provedor, ok: false });
@@ -184,16 +186,27 @@ export function criarProvedores({ routerUrl, routerKey: chaveInicial, ollamaUrl,
     registrar(res, provedor);
     const via = res.headers.get('x-routed-via');
     reg?.chamada({ provedor, ok: res.ok, modelo: offline ? ollamaModelo : via });
-    if (!res.ok) {
+    if (res.ok) aceitarChave(chave);
+    else {
       let detail = '';
-      let erro: { error?: { message?: string; code?: string; failed_generation?: string }; message?: string } = {};
-      try { erro = await res.json() as typeof erro; detail = erro.error?.message || erro.message || ''; } catch { /* corpo vazio */ }
+      let erro: { error?: { message?: string; code?: string; failed_generation?: string }; message?: string; detail?: unknown } = {};
+      try {
+        const lido = await res.json() as typeof erro | (typeof erro)[];
+        erro = (Array.isArray(lido) ? lido[0] : lido) ?? {}; // o Google manda o erro dentro de uma lista
+        detail = erro.error?.message || erro.message || '';
+      } catch { /* corpo vazio */ }
+      // "detail" (NVIDIA) só serve para reconhecer a recusa: pode trazer o número da conta, então não vai para a tela
+      if (adaptador.chaveEnv && recusouChave(res.status, `${detail} ${String(erro.detail ?? '')}`)) {
+        if (recusarChave(adaptador.chaveEnv, chave)) return chamar(pathname, init, reg, recuperarAcao);
+        throw erroGyde(adaptador.mensagemErro(401, ''), { status: 502 });
+      }
       const acao = recuperarAcao && res.status === 400 && erro.error?.code === 'tool_use_failed' ? acaoDaChamadaRecusada(erro.error.failed_generation) : null;
       if (acao) { // o modelo agiu, só que pelo caminho errado: vira a resposta em JSON que a Forja entende
         observar(true, null, via);
         return new Response(JSON.stringify({ model: pedido?.model, choices: [{ message: { role: 'assistant', content: acao } }] }), { status: 200, headers: { 'Content-Type': 'application/json' } });
       }
-      observar(false, tipoDoErro(res.status), null);
+      // 403 que não é da chave: o modelo está bloqueado para esta conta, e conta como falha dele
+      observar(false, adaptador.chaveEnv && res.status === 403 ? 'outro' : tipoDoErro(res.status), null);
       // 429 do roteador inteiro (acabaram os pedidos do minuto) para tudo; 429 de um modelo só deixa tentar outro
       if (res.status === 429 && ultimo.limite?.restante === 0) {
         throw erroGyde(await mensagemLimite(), { status: 429, limite: 'roteador-minuto' });
@@ -201,7 +214,7 @@ export function criarProvedores({ routerUrl, routerKey: chaveInicial, ollamaUrl,
       // nunca 401 para a tela: lá 401 quer dizer "sessão do Gyde expirou" e a página volta para o login
       throw erroGyde(adaptador.mensagemErro(res.status, detail), { status: 502, final: offline });
     }
-    observar(true, null, via);
+    if (!pedido?.stream) observar(true, null, via); // em streaming, aceitar não é responder: o orquestrador anota quando o texto aparece
     return res;
   }
 

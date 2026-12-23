@@ -8,9 +8,9 @@ import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import type { Router } from '../tipos.ts';
 import type { Desempenho } from './desempenho.ts';
-import type { ProvedorExtraLido } from './adaptadores.ts';
+import { semVariante, type ProvedorExtraLido } from './adaptadores.ts';
 
-export interface MedicaoCategoria { acertos: number; respondidas: number; limites: number; ms: number | null }
+export interface MedicaoCategoria { acertos: number; respondidas: number; semResposta: number; ms: number | null } // semResposta: limite, erro ou demora
 export interface MedicaoModelo { via: string[]; categorias: Record<string, MedicaoCategoria> }
 export interface Medicoes { em: string | null; modelos: Record<string, MedicaoModelo> }
 export type ModoResposta = 'rapido' | 'equilibrado' | 'capricho';
@@ -33,7 +33,7 @@ export function lerMedicoes(arquivo = path.join(import.meta.dirname, 'medicoes.j
 
 // O mesmo modelo chega com nomes diferentes conforme o caminho: "nvidia:poolside/laguna-xs-2.1" (o pedido), "poolside/laguna-xs-2.1"
 // (o que o provedor informa), "groq/qwen/qwen3.8-27b" (FreeLLMAPI). Vale o nome do modelo, sem provedor nem dono.
-const nomeReal = (id: string) => id.toLowerCase().replace(/:free$/, '').replace(/^[a-z][a-z-]*:/, '').split('/').at(-1)!;
+const nomeReal = (id: string) => semVariante(id).toLowerCase().replace(/:free$/, '').replace(/^[a-z][a-z-]*:/, '').split('/').at(-1)!;
 export const mesmoModeloReal = (a: string | null | undefined, b: string | null | undefined): boolean => Boolean(a && b && nomeReal(a) === nomeReal(b));
 
 // extras e apenas aceitam função: a tela Conectar IA liga e desliga provedores sem reiniciar o Gyde.
@@ -72,32 +72,33 @@ export function criarCatalogo({ router, desempenho, medicoes = lerMedicoes(), ex
   }
 
   // "<provedor>:<modelo>" só existe com aquele provedor ligado; os outros nomes são do FreeLLMAPI
-  const conhecido = (id: string) => (id.includes(':') ? Boolean(extraDe(id)) : doProvedor.size === 0 || doProvedor.has(id));
-  const contextoDe = (id: string) => doProvedor.get(id)?.contexto ?? extraDe(id)?.contexto ?? null;
+  const conhecido = (id: string) => (id.includes(':') ? Boolean(extraDe(id)) : doProvedor.size === 0 || doProvedor.has(semVariante(id)));
+  const contextoDe = (id: string) => doProvedor.get(semVariante(id))?.contexto ?? extraDe(id)?.contexto ?? null;
   const medido = (id: string, categorias: string[]) => {
     const m = medicoes.modelos[id];
-    let acertos = 0, respondidas = 0, limites = 0, msSoma = 0, msN = 0;
+    let acertos = 0, respondidas = 0, semResposta = 0, msSoma = 0, msN = 0;
     for (const c of categorias) {
       const x = m?.categorias[c];
       if (!x) continue;
-      acertos += x.acertos; respondidas += x.respondidas; limites += x.limites;
+      acertos += x.acertos; respondidas += x.respondidas; semResposta += x.semResposta;
       if (x.ms != null) { msSoma += x.ms; msN++; }
     }
-    return { acertos, respondidas, limites, ms: msN ? msSoma / msN : null };
+    return { acertos, respondidas, semResposta, ms: msN ? msSoma / msN : null };
   };
   const visaoDe = (id: string): boolean | null => {
-    const e = extraDe(id);
-    if (e?.visao !== undefined) return e.visao;
     const v = medicoes.modelos[id]?.categorias.visao;
-    return v && v.respondidas ? v.acertos > 0 : null;
+    return v?.respondidas ? v.acertos > 0 : extraDe(id)?.visao ?? null;
   };
+  // por onde o modelo responde, seja o pedido direto ou pelo FreeLLMAPI: "groq/openai/gpt-oss-20b"
+  const rotaDe = (id: string) => { const via = medicoes.modelos[id]?.via; return via?.length === 1 ? via[0]! : semVariante(id); };
+  const empresaDe = (id: string): string => /^([^:/]*)[:/]/.exec(rotaDe(id))?.[1] ?? '';
 
-  // Nota para ordenar, não para mostrar: acertos medidos (com a correção de amostra pequena: sem medição vale 0,5, abaixo
-  // de quem provou qualidade), vezes a chance de o modelo estar disponível, menos o custo do tempo no modo escolhido.
+  // Nota para ordenar, não para mostrar: acertos medidos, vezes a chance de o modelo estar disponível, menos o custo do tempo
+  // no modo escolhido. Com poucas perguntas na tarefa, pesa também o que ele acertou em todas; sem medição nenhuma vale 0,5.
   function pontuar(id: string, categorias: string[], modo: ModoResposta): number {
-    const m = medido(id, categorias);
-    const qualidade = (m.acertos + 2) / (m.respondidas + 4);
-    const tentativas = m.respondidas + m.limites;
+    const m = medido(id, categorias), tudo = medido(id, Object.keys(medicoes.modelos[id]?.categorias ?? {}));
+    const qualidade = (m.acertos + 4 * (tudo.acertos + 2) / (tudo.respondidas + 4)) / (m.respondidas + 4);
+    const tentativas = m.respondidas + m.semResposta;
     const dispMedida = tentativas ? m.respondidas / tentativas : 0.7;
     const visto = desempenho?.estatistica(id);
     const disponibilidade = visto && visto.chamadas >= 3 ? (dispMedida + visto.taxaOk * 2) / 3 : dispMedida;
@@ -115,39 +116,54 @@ export function criarCatalogo({ router, desempenho, medicoes = lerMedicoes(), ex
 
   // Ordem de modelos para uma tarefa. Termina sempre em 'auto', que funciona com qualquer conjunto de chaves.
   function cadeia(categorias: string[], { modo = 'equilibrado', tamanho = 0, precisaVisao = false, excluir = [], desligados = [], max = 5, reserva = [], agora }: OpcoesCadeia = {}): string[] {
-    const fora = { has: (id: string) => desligados.includes(id) || excluir.some((x) => mesmoModeloReal(x, id)) }; // o mesmo modelo por outro provedor também sai
+    const fora = { has: (id: string) => desligados.includes(semVariante(id)) || excluir.some((x) => mesmoModeloReal(x, id)) }; // o mesmo modelo por outro provedor também sai
     const cabe = (id: string) => {
       const c = contextoDe(id);
       return c == null || tamanho / POR_TOKEN < c * 0.9;
     };
     const elegivel = (id: string) => !fora.has(id) && conhecido(id) && cabe(id) && (desempenho?.disponivel(id, tamanho, agora) ?? true) && (!precisaVisao || visaoDe(id) === true);
     const provouErrar = (id: string) => { const m = medido(id, categorias); return m.respondidas >= 2 && m.acertos === 0; };
-    const ordem = candidatos().filter(elegivel).filter((id) => !provouErrar(id))
+    const direto = (id: string) => Number(id.includes(':'));
+    const todos = candidatos().filter(elegivel).filter((id) => !provouErrar(id))
       .map((id) => ({ id, nota: pontuar(id, categorias, modo) }))
-      .sort((a, b) => b.nota - a.nota || a.id.localeCompare(b.id)).map((x) => x.id).slice(0, max);
+      .sort((a, b) => b.nota - a.nota || direto(b.id) - direto(a.id) || a.id.localeCompare(b.id)).map((x) => x.id)
+      // de cada modelo, só a versão que foi melhor nesta tarefa; e um caminho só até ele (direto ou FreeLLMAPI)
+      .filter((id, i, ids) => ids.findIndex((x) => rotaDe(x) === rotaDe(id)) === i);
+    // chave recusada ou queda derruba a empresa inteira: se ela ficaria com todos os lugares, o último é do melhor de outra
+    const primeiros = todos.slice(0, max), empresas = new Set(primeiros.map(empresaDe));
+    const outra = empresas.size === 1 && max > 1 ? todos.slice(max).find((id) => !empresas.has(empresaDe(id))) : undefined;
+    const ordem = outra ? [...primeiros.slice(0, -1), outra] : primeiros;
     // só um provedor e todos descansando: tenta assim mesmo, em vez de desistir sem chamar ninguém
     if (listaApenas()) return ordem.length ? ordem : candidatos().filter((id) => !fora.has(id) && conhecido(id) && cabe(id) && (!precisaVisao || visaoDe(id) === true)).slice(0, max);
     const lista = ordem.length ? ordem : reserva.filter(elegivel);
     return fora.has('auto') ? lista : [...lista, 'auto'];
   }
 
+  // Funções com modelos escolhidos à mão (título, "Mostrar o erro"...): os nomes são do FreeLLMAPI. Sem ele, só vale a reserva,
+  // que são os modelos que a pessoa conectou.
+  const fixa = (nomes: string[], reserva: string[]): string[] => (listaApenas() ? reserva : [...new Set([...nomes, ...reserva])]);
+
   // Tudo o que se sabe de um modelo, para a tela "Como o Gyde funciona". `null` = não medido (não é "ruim").
+  // As duas versões do mesmo modelo (com e sem raciocínio) aparecem numa linha só, com tudo o que foi medido somado.
   function perfis() {
-    return candidatos().filter(conhecido).map((id) => {
-      const m = medicoes.modelos[id];
-      const cats = m?.categorias ?? {};
-      const soma = Object.values(cats).reduce((a, c) => ({ acertos: a.acertos + c.acertos, respondidas: a.respondidas + c.respondidas, limites: a.limites + c.limites }), { acertos: 0, respondidas: 0, limites: 0 });
-      const f = cats.ferramentas;
-      const e = extraDe(id);
+    const conhecidos = candidatos().filter(conhecido);
+    return [...new Set(conhecidos.map(semVariante))].map((id) => {
+      const versoes = conhecidos.filter((v) => semVariante(v) === id);
+      const categorias: Record<string, { acertos: number; respondidas: number }> = {};
+      let acertos = 0, respondidas = 0, semResposta = 0;
+      for (const v of versoes) for (const [c, x] of Object.entries(medicoes.modelos[v]?.categorias ?? {})) {
+        acertos += x.acertos; respondidas += x.respondidas; semResposta += x.semResposta;
+        const y = categorias[c] ?? { acertos: 0, respondidas: 0 };
+        categorias[c] = { acertos: y.acertos + x.acertos, respondidas: y.respondidas + x.respondidas };
+      }
       return {
-        id, contexto: contextoDe(id), visao: visaoDe(id), ferramentas: e?.ferramentas ?? (f && f.respondidas ? f.acertos > 0 : null),
-        via: m?.via ?? [], acertos: soma.acertos, respondidas: soma.respondidas, limites: soma.limites,
-        categorias: Object.fromEntries(Object.entries(cats).filter(([c]) => c !== 'ferramentas').map(([c, x]) => [c, { acertos: x.acertos, respondidas: x.respondidas }])),
-        observado: desempenho?.estatistica(id) ?? null, descansando: desempenho ? !desempenho.disponivel(id) : false,
+        id, contexto: contextoDe(id), visao: versoes.map(visaoDe).find((v) => v !== null) ?? null,
+        via: [...new Set(versoes.flatMap((v) => medicoes.modelos[v]?.via ?? []))], acertos, respondidas, semResposta, categorias,
+        observado: desempenho?.estatistica(...versoes) ?? null, descansando: desempenho ? !desempenho.disponivel(id) : false,
       };
     });
   }
 
-  return { atualizar, cadeia, perfis, pontuar, visaoDe, contextoDe, viaMedida: (id: string) => medicoes.modelos[id]?.via ?? [], medidoEm: medicoes.em };
+  return { atualizar, cadeia, fixa, perfis, pontuar, visaoDe, empresaDe, contextoDe, medidoEm: medicoes.em };
 }
 export type Catalogo = ReturnType<typeof criarCatalogo>;

@@ -144,3 +144,20 @@ Cada decisão importante, com o motivo. As mais recentes ficam no fim.
       pedidos por dia, só para avaliação), Z.AI (a página de preços não promete um plano grátis fixo) e Cloudflare
       Workers AI (exige também o número da conta no endereço);
     - várias contas no mesmo provedor para somar limites não são uma opção: vale um provedor diferente, com uma chave cada.
+28. **2.13.0: modelos medidos de novo, corrida e chaves de reserva (dezembro de 2026).**
+    - Os modelos foram medidos com 40 tarefas, lendo as respostas reprovadas uma a uma. Quatro corretores estavam errados e
+      foram consertados antes de a tabela valer ([avaliacao/](avaliacao/README.md#modelos-em-40-tarefas-22122026));
+    - corrida em vez de espera: depois de 8 s de silêncio, outro modelo começa junto e fica quem escrever primeiro. Custa às
+      vezes uma chamada a mais, e a pessoa não espera mais 45 s por um modelo travado;
+    - mais de uma chave da mesma empresa: uma em uso e as outras só de reserva, para quando a empresa recusa a primeira. O
+      Gyde não alterna chaves para somar cotas, nem troca no limite: os termos de teste da NVIDIA proíbem contornar as
+      restrições técnicas do serviço (itens 1.1 e 4.8, lidos em 22/12/2026), e não dizem se a cota é por chave ou por conta;
+    - imagem: os modelos da NVIDIA que leem imagens responderam 503 em todas as medições. Entram depois dos que provaram ler;
+    - repositórios estudados em 22/12/2026. Entraram: fórmulas com o Temml (MIT), com as regras do cifrão adaptadas do chat-ui
+      da Hugging Face (Apache-2.0); a ideia de levar só as partes do documento que falam da pergunta (anything-llm, MIT, e
+      open-webui), escrita aqui e sem banco de vetores; e a leitura de Word, Excel e PowerPoint, com ideias do mammoth.js
+      (BSD-2), do officeParser e do read-excel-file (MIT). Os avisos estão em
+      [LICENCAS-DE-TERCEIROS.md](../LICENCAS-DE-TERCEIROS.md);
+    - ficaram de fora: sqlite-vec, RouteLLM, litellm e GPTCache (o ganho não paga outro programa ou outro modelo rodando no
+      computador da pessoa), mermaid e exceljs (peso) e as bibliotecas de animação (motion, GSAP, animate.css): o navegador e o
+      Svelte já fazem o que o Gyde precisa. O banco continua sendo o SQLite do Node, com a busca de texto dele.

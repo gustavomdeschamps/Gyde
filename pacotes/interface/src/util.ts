@@ -1,14 +1,15 @@
 // Utilidades de tela compartilhadas: aviso rápido (toast) e copiar texto.
 import { icone as svgIcone } from './icones.ts';
-const ICONE_OK = svgIcone('check');
+const ICONE_OK = svgIcone('check', undefined, 'surge');
 
 let tempoToast: ReturnType<typeof setTimeout> | undefined;
 export function toast(texto: string) {
   const el = document.getElementById('toast');
   if (!el) return;
-  el.textContent = texto; el.hidden = false;
+  el.textContent = texto;
+  el.hidePopover(); el.showPopover(); // reabrir põe o aviso por cima da janela que estiver aberta
   clearTimeout(tempoToast);
-  tempoToast = setTimeout(() => { el.hidden = true; }, 2200);
+  tempoToast = setTimeout(() => el.hidePopover(), 2200);
 }
 
 // copia e mostra "Copiado" no próprio botão (ou um aviso, se não houver botão)

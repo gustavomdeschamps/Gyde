@@ -11,7 +11,7 @@ const CHAVE_BOA = `nvapi-${'boa0'.repeat(8)}`;
 const CHAVE_RUIM = `nvapi-${'ruim'.repeat(8)}`;
 const CHAVE_LIMITE = `nvapi-${'lim0'.repeat(8)}`;
 const NVIDIA = PROVEDORES_GRATIS.find((p) => p.id === 'nvidia');
-const medicoes = { em: null, modelos: { 'nvidia:poolside/laguna-xs-2.1': { via: [], categorias: { codigo: { acertos: 4, respondidas: 4, limites: 0, ms: 900 } } }, 'nvidia:modelo/que-sumiu': { via: [], categorias: { codigo: { acertos: 4, respondidas: 4, limites: 0, ms: 900 } } } } };
+const medicoes = { em: null, modelos: { 'nvidia:poolside/laguna-xs-2.1': { via: [], categorias: { codigo: { acertos: 4, respondidas: 4, semResposta: 0, ms: 900 } } }, 'nvidia:modelo/que-sumiu': { via: [], categorias: { codigo: { acertos: 4, respondidas: 4, semResposta: 0, ms: 900 } } } } };
 
 // provedor falso: a lista de modelos abre sem chave (como a da NVIDIA de verdade); a chamada de chat confere a chave
 let listaModelos = ['poolside/laguna-xs-2.1', 'nvidia/embed-qa-4', 'outro/modelo-novo'];
@@ -52,6 +52,46 @@ test('testar chave: formato errado, recusada, certa, no limite e sem internet di
   const semRede = await criarConexoes({ medicoes, buscar: async () => { throw new TypeError('fetch failed'); } }).testar(NVIDIA, CHAVE_BOA);
   assert.equal(semRede.ok, false);
   assert.match(semRede.mensagem, /internet/);
+});
+
+test('Google: aceita a chave nova (AQ.) e a antiga (AIza), e explica a recusa de uma chave recém-criada', async () => {
+  const google = PROVEDORES_GRATIS.find((p) => p.id === 'google');
+  const nova = `AQ.${'Ab1_'.repeat(12)}x-`, antiga = `AIza${'Q1w2-'.repeat(7)}`;
+  const respostas = [];
+  const buscar = async (url) => (String(url).endsWith('/models') ? new Response(JSON.stringify({ data: [{ id: 'models/gemini-x-flash' }] })) : respostas.shift());
+  const c = criarConexoes({ medicoes, buscar });
+  for (const chave of [nova, antiga]) {
+    respostas.push(new Response('{}'));
+    assert.equal((await c.testar(google, chave)).ok, true, chave.slice(0, 4));
+  }
+  const errada = await c.testar(google, 'AQ.curta');
+  assert.equal(errada.ok, false);
+  assert.match(errada.mensagem, /começa com "AQ\."/);
+  assert.match(errada.mensagem, /AIza/, 'quem tem uma chave antiga também se reconhece no aviso');
+  respostas.push(new Response(JSON.stringify([{ error: { code: 401, message: 'invalid authentication credentials' } }]), { status: 401 }));
+  const recusada = await c.testar(google, nova);
+  assert.equal(recusada.ok, false);
+  assert.match(recusada.mensagem, /acabou de criar.*espere um minuto/, 'a chave nova do Google pode levar até um minuto para valer');
+});
+
+test('testar chave: modelo travado não reprova a chave; testa primeiro o mais rápido e só culpa a internet quando é a internet', async () => {
+  const cat = (ms) => ({ via: [], categorias: { codigo: { acertos: 1, respondidas: 1, semResposta: 0, ms } } });
+  const med = { em: null, modelos: { 'nvidia:a/lento': cat(40_000), 'nvidia:a/rapido': cat(900), 'nvidia:a/medio': cat(5000) } };
+  const tentados = [];
+  const demora = () => { throw new DOMException('demorou', 'TimeoutError'); };
+  const falar = (resposta) => criarConexoes({ medicoes: med, buscar: async (url, init) => {
+    if (String(url).endsWith('/models')) return new Response(JSON.stringify({ data: ['a/lento', 'a/rapido', 'a/medio'].map((id) => ({ id })) }));
+    const { model } = JSON.parse(init.body);
+    tentados.push(model);
+    return resposta(model);
+  } }).testar(NVIDIA, CHAVE_BOA);
+  const r = await falar((m) => (m === 'a/rapido' ? demora() : new Response('{}')));
+  assert.equal(r.ok, true, r.mensagem);
+  assert.deepEqual(tentados, ['a/rapido', 'a/medio'], 'do mais rápido para o mais lento, e passa para o próximo');
+  const todos = await falar(demora);
+  assert.equal(todos.ok, false);
+  assert.match(todos.mensagem, /demorou demais.*pode estar certa/);
+  assert.doesNotMatch(todos.mensagem, /internet/);
 });
 
 test('lista ao vivo: modelo medido que sumiu sai da fila; se todos sumirem, entram os de conversa que o provedor tem agora', async () => {

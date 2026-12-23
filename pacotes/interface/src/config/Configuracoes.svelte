@@ -1,12 +1,13 @@
 <script lang="ts">
   // Configurações do Gyde: cada controle salva na hora. Preferências da conta vão para o servidor (contrato
-  // Preferencias); tema e vídeo de abertura são deste navegador.
+  // Preferencias); tema e abertura são deste navegador.
   import { icone as svgIcone } from '../icones.ts';
   import { untrack } from 'svelte';
   import * as C from '$contratos';
   import type { TMemoria, TTokens } from '$contratos';
   import { pedir, enviar, corpo, mensagemDe } from '../api.ts';
   import { temaSalvo, definirTema, type Tema } from '../tema.ts';
+  import { marcador } from '../movimento.ts';
   import { uso, atualizarUso, nomeModelo, NOME_PROVEDOR } from './uso.svelte.ts';
   import UsoAba from './UsoAba.svelte';
   import InteligenciaIA from './InteligenciaIA.svelte';
@@ -26,6 +27,7 @@
   let aba = $state<Aba>('geral');
   let tema = $state<Tema>(temaSalvo());
   let pref = $state({ about_user: '', response_style: '', pagina_inicial: 'chat' as C.TPreferencias['pagina_inicial'] });
+  let chegando = $state(false); // preferências a caminho: editar antes disso gravaria por cima do que já estava salvo
   let memoria = $state<TMemoria | null>(null);
   let novaMemoria = $state('');
   let tokens = $state<TTokens['tokens']>([]);
@@ -37,9 +39,10 @@
 
   export async function abrir(qual: Aba = 'geral') {
     aba = qual; tema = temaSalvo(); tokenNovo = '';
-    try { pref = await pedir('/api/settings', C.Preferencias); } catch (e) { toast(mensagemDe(e)); }
+    if (!dialogo?.open) dialogo?.showModal(); // abre na hora: os dados chegam logo depois
+    chegando = true;
+    try { pref = await pedir('/api/settings', C.Preferencias); } catch (e) { toast(mensagemDe(e)); } finally { chegando = false; }
     carregarMemoria(); carregarTokens(); carregarChave();
-    if (!dialogo?.open) dialogo?.showModal();
   }
   // ao trocar de aba, busca os dados dela (untrack: o carregamento escreve estado e não pode reativar o efeito)
   $effect(() => { const a = aba; untrack(() => { if (a === 'uso' || a === 'ia') atualizarUso(); if (a === 'ia') carregarChave(); }); });
@@ -138,14 +141,14 @@
       <button type="button" class="icon-btn" aria-label="Fechar" onclick={fechar}>{@html svgIcone('x')}</button>
     </header>
     <div class="config-corpo">
-      <div class="config-abas" role="tablist" aria-label="Seções das configurações" tabindex="-1" onkeydown={teclaAbas}>
+      <div class="config-abas" role="tablist" aria-label="Seções das configurações" tabindex="-1" onkeydown={teclaAbas} use:marcador={aba}>
         {#each ABAS as [id, rotulo]}
           <button type="button" role="tab" data-aba={id} aria-selected={aba === id} tabindex={aba === id ? 0 : -1} onclick={() => (aba = id)}>{rotulo}</button>
         {/each}
       </div>
 
       {#if aba === 'geral'}
-        <section class="config-painel" role="tabpanel" data-painel="geral">
+        <section class="config-painel" role="tabpanel" data-painel="geral" inert={chegando}>
           <div class="config-linha">
             <div><b>Tema</b><small>Automático segue o tema do Windows. Fica salvo neste navegador.</small></div>
             <select bind:value={tema} onchange={() => definirTema(tema)} aria-label="Tema"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Escuro</option></select>
@@ -159,7 +162,7 @@
             <button type="button" class="btn ghost" id="redoQuiz" onclick={() => { fechar(); refazerQuiz(); }}>Refazer o questionário</button>
           </div>
           <div class="config-linha">
-            <div><b>Vídeo de abertura</b><small>Aparece só na primeira vez em cada navegador.</small></div>
+            <div><b>Abertura</b><small>A animação do Gyde aparece só na primeira vez em cada navegador.</small></div>
             <button type="button" class="btn ghost" id="replayIntro" onclick={() => { fechar(); verAbertura(); }}>Ver de novo</button>
           </div>
           <div class="config-linha">
@@ -187,7 +190,7 @@
           {/if}
         </section>
       {:else if aba === 'ia'}
-        <section class="config-painel" role="tabpanel" data-painel="ia">
+        <section class="config-painel" role="tabpanel" data-painel="ia" inert={chegando}>
           {#if uso.dados}
             {@const d = uso.dados}
             {#if !pessoal}
@@ -223,7 +226,8 @@
             </dl>
             {#if d.modo === 'auto'}<p class="config-nota">No automático, se o FreeLLMAPI parar de responder, o Gyde usa o modelo local e avisa na resposta. Ele é mais simples e mais lento, e nada sai do computador.</p>{/if}
           {:else}
-            <p class="msg-error">{uso.erro ? 'Não consegui falar com o servidor do Gyde.' : 'Carregando…'}</p>
+            {#if uso.erro}<p class="msg-error">Não consegui falar com o servidor do Gyde.</p>
+            {:else}<p class="sr-only" role="status">Carregando</p><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>{/if}
           {/if}
           <InteligenciaIA {toast} {pessoal} />
           <label>O que o Gyde deve saber sobre você?
@@ -256,8 +260,8 @@
           </div>
           {#if pessoal}
           <div class="config-linha"><div><b>Baixar cópia de segurança</b><small>Um .zip com tudo deste Gyde: contas (senhas só como hash), conversas, progresso, memória e imagens. Guarde em lugar seguro.</small></div><a class="btn ghost" href="/api/dados/copia" download>Baixar</a></div>
-          <div class="config-linha"><div><b>Restaurar cópia</b><small>Troca os dados deste Gyde pelos de uma cópia (.zip). Vale quando o Gyde reabre.</small></div>
-            <label class="btn ghost" class:desligado={restaurando}>{restaurando ? 'Conferindo…' : 'Escolher .zip'}<input type="file" accept=".zip,application/zip" hidden disabled={restaurando} onchange={restaurarCopia}></label></div>
+          <div class="config-linha"><div><b>Restaurar cópia</b><small>Troca os dados deste Gyde pelos de uma cópia: o .zip que você baixou ou uma das automáticas (o Gyde guarda uma por dia, as 5 últimas, sem as imagens, na pasta copias-banco dos dados dele). Vale quando o Gyde reabre.</small></div>
+            <label class="btn ghost" class:desligado={restaurando}>{restaurando ? 'Conferindo…' : 'Escolher cópia'}<input type="file" accept=".zip,.db,application/zip" hidden disabled={restaurando} onchange={restaurarCopia}></label></div>
           {#if restaurada}
             <div class="config-aviso" role="status">
               <p>Cópia conferida: {restaurada.contas} conta(s) e {restaurada.conversas} conversa(s). {#if desktop}Reabra o Gyde para usar.{:else}Feche o servidor do Gyde e abra de novo para usar.{/if}</p>
