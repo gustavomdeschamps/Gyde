@@ -123,7 +123,7 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .new-chat kbd { margin-left: auto; font: 11px var(--font); color: var(--text-faint); }
 
 .main-nav { display: grid; gap: 2px; }
-.nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; color: var(--text-soft); text-decoration: none; font-weight: 550; font-size: 14px; position: relative; transition: background-color var(--t2) var(--ease), color var(--t2) var(--ease), transform var(--t1) var(--ease); }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; color: var(--text-soft); text-decoration: none; font-weight: 550; font-size: 14px; position: relative; transition: background-color var(--t2) var(--ease), color var(--t2) var(--ease); }
 .nav-item:hover { background: var(--hover); color: var(--text); }
 .nav-item.active { background: none; color: var(--accent-text); }
 /* o destaque do item ativo é uma peça à parte, por baixo do texto de todos (z-index dentro da caixa), para poder deslizar de
@@ -344,10 +344,9 @@ a.cita:hover { background: var(--accent); color: var(--accent-ink); }
 .composer.dragging .drop-hint { display: grid; animation: fade var(--t1) var(--ease); }
 .footnote { text-align: center; font-size: 12px; color: var(--text-faint); margin: 8px 16px 12px; }
 
-/* troca de tema: a tela nova aparece por cima da antiga, sem segurar os cliques */
-::view-transition { pointer-events: none; }
+/* troca de tema: a tela nova aparece por cima da antiga. Curta (--t1) porque o navegador não entrega cliques enquanto dura */
 ::view-transition-group(root), ::view-transition-old(root) { animation: none; }
-::view-transition-new(root) { animation: fade var(--t2) var(--ease); mix-blend-mode: normal; }
+::view-transition-new(root) { animation: fade var(--t1) var(--ease); mix-blend-mode: normal; }
 
 /* ---------- Diálogo, botões, toast ---------- */
 .dialog { border: 1px solid var(--border); border-radius: 20px; padding: 24px; width: min(540px, calc(100% - 32px)); background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg); }
@@ -376,8 +375,9 @@ a.cita:hover { background: var(--accent); color: var(--accent-ink); }
 .btn svg { width: 17px; height: 17px; }
 .toast { inset: auto 16px 24px; margin: 0 auto; border: 0; background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 12px; font-size: 14px; box-shadow: var(--shadow-lg); }
 .scrim { display: none; }
-/* o toque aparece no próprio botão */
-:is(.nav-item, .side-btn, .tab, .uso-chip, .config-abas button, .sk-filtros button, .sk-exemplos button, .ag-sugestoes button):active { transform: scale(.97); }
+/* o toque aparece no próprio botão; nas abas e na navegação quem responde é o destaque que desliza (transform ali o poria por
+   cima do texto dos vizinhos) */
+:is(.side-btn, .uso-chip, .sk-filtros button, .sk-exemplos button, .ag-sugestoes button):active { transform: scale(.97); }
 
 /* ---------- Telas de entrada (login, cadastro, quiz) ---------- */
 .gate { position: fixed; inset: 0; z-index: 40; background: var(--bg); display: grid; place-items: center; padding: 24px 16px; overflow-y: auto; animation: fade var(--t2) var(--ease); }

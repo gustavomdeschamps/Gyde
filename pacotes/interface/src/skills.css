@@ -8,7 +8,7 @@
 a.btn { text-decoration: none; color: inherit; }
 
 .tabs { display: inline-flex; gap: 4px; padding: 4px; background: var(--bg-soft); border: 1px solid var(--border); border-radius: 13px; margin-bottom: 18px; }
-.tab { border: 0; background: none; padding: 7px 14px; border-radius: 10px; font-weight: 600; font-size: 14px; color: var(--text-soft); display: flex; align-items: center; gap: 8px; transition: background-color var(--t2) var(--ease), color var(--t2) var(--ease), box-shadow var(--t2) var(--ease), transform var(--t1) var(--ease); }
+.tab { border: 0; background: none; padding: 7px 14px; border-radius: 10px; font-weight: 600; font-size: 14px; color: var(--text-soft); display: flex; align-items: center; gap: 8px; transition: background-color var(--t2) var(--ease), color var(--t2) var(--ease), box-shadow var(--t2) var(--ease); }
 .tab span { font-size: 12px; min-width: 20px; padding: 0 6px; border-radius: 99px; background: var(--hover); color: var(--text-faint); }
 .tab:hover { color: var(--text); }
 .tab.active { color: var(--text); }

@@ -27,6 +27,7 @@
   let aba = $state<Aba>('geral');
   let tema = $state<Tema>(temaSalvo());
   let pref = $state({ about_user: '', response_style: '', pagina_inicial: 'chat' as C.TPreferencias['pagina_inicial'] });
+  let chegando = $state(false); // preferências a caminho: editar antes disso gravaria por cima do que já estava salvo
   let memoria = $state<TMemoria | null>(null);
   let novaMemoria = $state('');
   let tokens = $state<TTokens['tokens']>([]);
@@ -39,7 +40,8 @@
   export async function abrir(qual: Aba = 'geral') {
     aba = qual; tema = temaSalvo(); tokenNovo = '';
     if (!dialogo?.open) dialogo?.showModal(); // abre na hora: os dados chegam logo depois
-    try { pref = await pedir('/api/settings', C.Preferencias); } catch (e) { toast(mensagemDe(e)); }
+    chegando = true;
+    try { pref = await pedir('/api/settings', C.Preferencias); } catch (e) { toast(mensagemDe(e)); } finally { chegando = false; }
     carregarMemoria(); carregarTokens(); carregarChave();
   }
   // ao trocar de aba, busca os dados dela (untrack: o carregamento escreve estado e não pode reativar o efeito)
@@ -146,7 +148,7 @@
       </div>
 
       {#if aba === 'geral'}
-        <section class="config-painel" role="tabpanel" data-painel="geral">
+        <section class="config-painel" role="tabpanel" data-painel="geral" inert={chegando}>
           <div class="config-linha">
             <div><b>Tema</b><small>Automático segue o tema do Windows. Fica salvo neste navegador.</small></div>
             <select bind:value={tema} onchange={() => definirTema(tema)} aria-label="Tema"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Escuro</option></select>
@@ -188,7 +190,7 @@
           {/if}
         </section>
       {:else if aba === 'ia'}
-        <section class="config-painel" role="tabpanel" data-painel="ia">
+        <section class="config-painel" role="tabpanel" data-painel="ia" inert={chegando}>
           {#if uso.dados}
             {@const d = uso.dados}
             {#if !pessoal}

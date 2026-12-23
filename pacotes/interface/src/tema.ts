@@ -22,6 +22,6 @@ export function definirTema(t: Tema) {
     aplicarTema();
   };
   // a tela no tema novo aparece por cima da antiga (::view-transition, no style.css); sem suporte ou com menos movimento, troca direto
-  if (!tempo('t2') || !document.startViewTransition) { trocar(); return; }
+  if (!tempo('t1') || !document.startViewTransition) { trocar(); return; }
   document.startViewTransition(trocar).ready.catch(() => { /* interrompida por outra troca: o tema já valeu */ });
 }
