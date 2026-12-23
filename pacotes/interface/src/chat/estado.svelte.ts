@@ -7,6 +7,7 @@ import { toast } from '../util.ts';
 import { registrarUltima, atualizarUso, uso, nomeModelo, numero, type Consumo } from '../config/uso.svelte.ts';
 import { projectFromFolder, projectFromZip } from '../projeto.ts';
 import { lerEventos } from './sse.ts';
+import { carregarFormulas } from '../formulas.ts';
 
 export const MODELO_PADRAO = 'gyde-1';
 const LADO_MAX_IMAGEM = 1600;
@@ -84,6 +85,7 @@ export async function abrirConversa(id: string, { manterRolagem = false } = {}) 
   const esta = ++ultimaAbertura;
   try {
     const c = await pedir(`/api/conversations/${id}`, C.Conversa);
+    await carregarFormulas((c.messages ?? []).map((m) => m.content).join('\n')); // já abre desenhada, sem o texto pular
     if (esta !== ultimaAbertura) return;
     chat.convId = c.id; chat.titulo = c.title === 'Nova conversa' ? '' : c.title; chat.modeloConversa = c.model;
     const vivo = fluxos.get(c.id);

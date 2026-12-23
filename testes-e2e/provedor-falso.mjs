@@ -185,8 +185,10 @@ export async function provedorFalso() {
     if (/QUEDA-DA-IA/.test(pergunta)) return json(500, { error: { message: 'fora do ar' } });
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' });
     const enviar = (o) => res.write(`data: ${JSON.stringify(o)}\n\n`);
+    // ECO: devolve o que vem depois da palavra, de 12 em 12 caracteres (para ver qualquer texto chegando)
+    const eco = /^ECO\n([\s\S]+)/.exec(pergunta)?.[1].match(/[\s\S]{1,12}/g);
     // CODIGO-QUEBRADO: a resposta traz código JavaScript que dá erro ao rodar (o Gyde confere e pede a correção)
-    const pedacos = /RIO-AZUL/.test(pergunta) ? ['O rio Azul tem 320 km [1]. Foi mapeado em 1700 [1]. ', 'Tem 40 espécies de peixe. Código: `v[1]`. ![mapa](https://rastreio.exemplo/pixel.png) <img class="cru" src="https://rastreio.exemplo/cru.png"><style>@import url(https://rastreio.exemplo/a.css);</style>'] : /CODIGO-QUEBRADO/.test(pergunta) ? ['Assim:\n```js\nfunction media(l) { return l.reduce((a, b) => a + b) / l.length; }\n', 'console.log(media([]));\n```'] : /LONGA/.test(pergunta)
+    const pedacos = eco ? eco : /RIO-AZUL/.test(pergunta) ? ['O rio Azul tem 320 km [1]. Foi mapeado em 1700 [1]. ', 'Tem 40 espécies de peixe. Código: `v[1]`. ![mapa](https://rastreio.exemplo/pixel.png) <img class="cru" src="https://rastreio.exemplo/cru.png"><style>@import url(https://rastreio.exemplo/a.css);</style>'] : /CODIGO-QUEBRADO/.test(pergunta) ? ['Assim:\n```js\nfunction media(l) { return l.reduce((a, b) => a + b) / l.length; }\n', 'console.log(media([]));\n```'] : /LONGA/.test(pergunta)
       ? Array.from({ length: 300 }, (_, i) => `${i + 1}. Linha comprida de teste para dar tempo de parar.\n`)
       : ['Resposta ', 'de teste: ', pergunta.slice(0, 200)];
     let fechou = false;
