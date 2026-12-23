@@ -1,6 +1,6 @@
 // Mais de uma chave da mesma empresa: uma em uso e as outras de reserva. A reserva só entra quando a empresa RECUSA a chave
 // em uso; no limite de uso ninguém troca de chave (somar cotas contornaria o limite grátis).
-import { test, after, beforeEach } from 'node:test';
+import { mock, test, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -13,6 +13,7 @@ import { chaveDe, chavesDe, foiRecusada, lerEnv, recusouChave } from '../ia/chav
 import { criarConexoes, setupConexoes } from '../ia/conexoes.ts';
 import { criarDesempenho } from '../ia/desempenho.ts';
 import { criarPesquisa } from '../ia/pesquisa.ts';
+import { PROVEDORES_GRATIS } from '../ia/provedores-gratis.ts';
 import { criarProvedores } from '../provedores.ts';
 import { redigir } from '../seguranca.ts';
 import { apagarSeguro } from '../../../ferramentas/limpeza-segura.mjs';
@@ -26,6 +27,7 @@ const recusas = {
   google: [400, [{ error: { code: 400, message: 'API key not valid. Please pass a valid API key.', status: 'INVALID_ARGUMENT' } }]], // como o Google
   cheia: [429, { error: { message: 'Too Many Requests' } }],
   censura: [403, { error: { message: 'Your input was flagged by moderation' } }],
+  modelo: [403, { error: { message: 'You are not authorized to access this model' } }],
 };
 const usadas = [];
 let segura = null; // promessa que segura as recusas, para dois pedidos caírem na mesma chave
@@ -56,6 +58,7 @@ test('.env com a mesma chave em várias linhas: todas valem, e a última (a que 
   assert.equal(env.NVIDIA_API_KEY, 'um,dois');
   assert.equal(env.GROQ_API_KEY, 'so-uma');
   assert.equal(env.PORT, '2', 'o que não é chave continua valendo a última linha');
+  assert.equal(lerEnv('NVIDIA_API_KEY="um","dois"\n').NVIDIA_API_KEY, 'um,dois', 'aspas em cada chave');
   process.env.NVIDIA_API_KEY = ' a , b,,a ';
   assert.deepEqual(chavesDe('NVIDIA_API_KEY'), ['a', 'b']);
 });
@@ -74,7 +77,7 @@ test('chave recusada: a reserva responde no mesmo pedido, e os próximos já vã
 });
 
 test('limite de uso e recusa por outro motivo não trocam de chave', async () => {
-  for (const tipo of ['cheia', 'censura']) {
+  for (const tipo of ['cheia', 'censura', 'modelo']) {
     usadas.length = 0;
     const [a] = salvar(chave(tipo), chave('boa'));
     await assert.rejects(pedir());
@@ -107,6 +110,7 @@ test('só é recusa de chave quando a empresa fala da chave', () => {
   assert.ok(recusouChave(403, 'Authorization failed'));
   assert.ok(recusouChave(400, 'Invalid Auth key.'));
   assert.ok(!recusouChave(403, 'The model `x` is blocked at the project level.'));
+  assert.ok(!recusouChave(403, 'You are not authorized to access this model'));
   assert.ok(!recusouChave(400, 'messages[1].content must be a string'));
   assert.ok(!recusouChave(429, 'API key over quota'));
 });
@@ -119,6 +123,18 @@ test('empresa com todas as chaves recusadas sai da fila quando outra pode respon
   assert.deepEqual(c.extras().map((e) => e.id), ['nvidia']);
   process.env.GROQ_API_KEY = 'gsk_boa';
   assert.deepEqual(c.extras().map((e) => e.id), ['groq']);
+  // a recusa pode ter sido passageira: depois do descanso ela volta para a fila
+  mock.timers.enable({ apis: ['Date'], now: Date.now() + 11 * 60_000 });
+  try { assert.deepEqual(c.extras().map((e) => e.id).sort(), ['groq', 'nvidia']); } finally { mock.timers.reset(); }
+});
+
+test('modelo bloqueado para a conta (403) conta como falha do modelo, e "Testar de novo" não põe a culpa na chave', async () => {
+  const [a] = salvar(chave('modelo'));
+  await assert.rejects(pedir('nvidia:a/bloqueado'));
+  assert.equal(desempenho.estatistica('nvidia:a/bloqueado').falhas, 1);
+  const c = criarConexoes({ medicoes: { em: null, modelos: {} } });
+  await c.testar(PROVEDORES_GRATIS.find((p) => p.id === 'nvidia'), a);
+  assert.ok(!foiRecusada(a));
 });
 
 test('pesquisa na internet: com a primeira chave do Groq recusada, usa a reserva', async () => {

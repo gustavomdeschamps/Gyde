@@ -205,7 +205,8 @@ export function criarProvedores({ routerUrl, routerKey: chaveInicial, ollamaUrl,
         observar(true, null, via);
         return new Response(JSON.stringify({ model: pedido?.model, choices: [{ message: { role: 'assistant', content: acao } }] }), { status: 200, headers: { 'Content-Type': 'application/json' } });
       }
-      observar(false, tipoDoErro(res.status), null);
+      // 403 que não é da chave: o modelo está bloqueado para esta conta, e conta como falha dele
+      observar(false, adaptador.chaveEnv && res.status === 403 ? 'outro' : tipoDoErro(res.status), null);
       // 429 do roteador inteiro (acabaram os pedidos do minuto) para tudo; 429 de um modelo só deixa tentar outro
       if (res.status === 429 && ultimo.limite?.restante === 0) {
         throw erroGyde(await mensagemLimite(), { status: 429, limite: 'roteador-minuto' });

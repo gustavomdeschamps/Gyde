@@ -551,6 +551,15 @@ test('documento: a segunda pergunta leva a parte que responde, mesmo no meio do 
   assert.match(texto, /^quais sao os prazos/, 'a pergunta vem primeiro');
   assert.match(texto, /--- apostila\.pdf ---[\s\S]*17 de março/);
   assert.ok(texto.length < 8800, `tamanho ${texto.length}`);
+  // palavras que o documento não tem não podem esconder a parte certa
+  assert.match(ultimaDe(depoisDe({ text: APOSTILA }, 'oi, estava lendo e fiquei numa dúvida enorme: qual seria o prazo limite pra gente caprichar no trabalho, por favor?')), /17 de março/);
+});
+
+test('documento: texto enorme colado como pergunta não trava o servidor', () => {
+  const colado = Array.from({ length: 3000 }, (_, i) => `palavra${i}`).join(' ');
+  const antes = performance.now();
+  ultimaDe(depoisDe({ text: APOSTILA }, `prazo ${colado}`));
+  assert.ok(performance.now() - antes < 1500, `${Math.round(performance.now() - antes)} ms`);
 });
 
 test('documento: "explica melhor" usa também a pergunta anterior; outro assunto não leva nada', () => {

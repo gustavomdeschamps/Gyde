@@ -8,7 +8,7 @@ import * as C from '../../compartilhado/contratos.ts';
 import { responder } from '../contratos-servidor.ts';
 import { redigir } from '../seguranca.ts';
 import { maiuscula, semVariante, type ProvedorExtraLido } from './adaptadores.ts';
-import { aceitarChave, chaveDe, chavesDe, foiRecusada, recusarChave, recusouChave } from './chaves.ts';
+import { aceitarChave, chaveDe, chavesDe, deLado, foiRecusada, recusarChave, recusouChave } from './chaves.ts';
 import type { Medicoes } from './catalogo.ts';
 import { AVISO_IDADE, PROVEDORES_GRATIS, urlDe, type ProvedorGratis } from './provedores-gratis.ts';
 
@@ -23,7 +23,7 @@ export function criarConexoes({ medicoes, buscar = fetch }: { medicoes: Medicoes
   const aoVivo = new Map<string, { modelos: string[] | null; em: number }>();
   const naTela = PROVEDORES_GRATIS.filter((p) => p.naTela);
   const conectados = () => naTela.filter((p) => chavesDe(p.chaveEnv).length > 0);
-  const recusada = (p: ProvedorGratis) => chavesDe(p.chaveEnv).length > 0 && chavesDe(p.chaveEnv).every(foiRecusada);
+  const recusada = (p: ProvedorGratis) => chavesDe(p.chaveEnv).length > 0 && chavesDe(p.chaveEnv).every(deLado); // só por um tempo: a recusa pode ter sido passageira
   const medidosDe = (p: ProvedorGratis) => Object.keys(medicoes.modelos).filter((id) => id.startsWith(`${p.id}:`)).map((id) => id.slice(p.id.length + 1));
 
   async function listar(p: ProvedorGratis, chave = chaveDe(p.chaveEnv)): Promise<string[] | null> {
@@ -92,7 +92,7 @@ export function criarConexoes({ medicoes, buscar = fetch }: { medicoes: Medicoes
       if (r.ok) return { ok: true, mensagem: `Funcionou! O Gyde já pode usar ${p.artigo}.`, modelo };
       const corpo = redigir(await r.text().catch(() => ''));
       if (r.status === 429) return { ok: true, mensagem: `A chave funciona. ${maiuscula(p.artigo)} disse que o limite deste minuto acabou: o Gyde espera e usa quando liberar.`, modelo };
-      if (r.status === 403 || recusouChave(r.status, corpo)) {
+      if (recusouChave(r.status, corpo)) {
         recusarChave(p.chaveEnv, chave);
         return { ok: false, mensagem: `${maiuscula(p.artigo)} recusou essa chave. Confira se copiou ela inteira, sem espaços, ou crie uma nova no site.${p.dicaRecusa ? ` ${p.dicaRecusa}` : ''}` };
       }
@@ -114,7 +114,7 @@ export function criarConexoes({ medicoes, buscar = fetch }: { medicoes: Medicoes
     const rs = await Promise.all(chavesDe(p.chaveEnv).map((c) => testar(p, c)));
     const boas = rs.filter((r) => r.ok);
     if (rs.length < 2 || !boas.length) return rs[0]!;
-    return { ok: true, mensagem: boas.length === rs.length ? `As ${rs.length} chaves funcionam.` : `${boas.length} de ${rs.length} chaves ${boas.length === 1 ? 'funciona' : 'funcionam'}. O Gyde usa só as que funcionam.` };
+    return { ok: true, mensagem: boas.length === rs.length ? `As ${rs.length} chaves funcionam.` : `${boas.length} de ${rs.length} chaves ${boas.length === 1 ? 'funciona' : 'funcionam'} agora.` };
   }
 
   return { atualizar, extras, testar, testarSalvas, estado, ids: () => conectados().map((p) => p.id), conectados };

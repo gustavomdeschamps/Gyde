@@ -5,7 +5,8 @@ import { parseEnv } from 'node:util';
 
 const DESCANSO = 10 * 60_000; // depois disso a chave recusada ganha outra chance: a recusa pode ter sido passageira
 const recusadas = new Map<string, number>(); // chave → até quando fica de lado
-const deLado = (chave: string) => (recusadas.get(chave) ?? 0) > Date.now();
+/** Recusada há pouco: não vale tentar agora. */
+export const deLado = (chave: string): boolean => (recusadas.get(chave) ?? 0) > Date.now();
 
 export const chavesDe = (variavel: string): string[] => [...new Set((process.env[variavel] ?? '').split(',').map((c) => c.trim()).filter(Boolean))];
 
@@ -21,13 +22,13 @@ export const aceitarChave = (chave: string): void => { recusadas.delete(chave); 
 /** Na última vez em que foi usada ou testada, a empresa recusou. */
 export const foiRecusada = (chave: string): boolean => recusadas.has(chave);
 
-/** 401 é sempre a chave. 400 e 403 também servem para outras coisas (modelo bloqueado, moderação): só vale se a mensagem falar da chave. */
+/** 401 é sempre a chave. 400 e 403 também servem para outras coisas (modelo bloqueado, moderação): só vale se a mensagem falar da chave e não de um modelo. */
 export const recusouChave = (status: number, mensagem: string): boolean =>
-  status === 401 || ((status === 400 || status === 403) && /(api|auth)[ _-]?key|authoriz|authentic|credential/i.test(mensagem));
+  status === 401 || ((status === 400 || status === 403) && /(api|auth)[ _-]?key|authoriz|authentic|credential/i.test(mensagem) && !/\bmodel\b/i.test(mensagem));
 
-/** Lê o .env. A mesma chave em várias linhas vira uma lista: o leitor do Node ficaria só com a última, que continua na frente. */
+/** Lê o .env. A mesma chave em várias linhas, ou "a","b" na mesma linha, vira uma lista: o leitor do Node ficaria com uma só. A última linha vem na frente. */
 export function lerEnv(texto: string): NodeJS.Dict<string> {
-  const env = parseEnv(texto), linhas = texto.split(/\r?\n/).map((l) => parseEnv(l));
-  const listas = Object.keys(env).filter((nome) => nome.endsWith('_API_KEY')).map((nome) => [nome, [...new Set(linhas.flatMap((l) => l[nome] || []).reverse())]] as const);
+  const env = parseEnv(texto), linhas = texto.split(/\r?\n/).map((l) => parseEnv(l.replace(/["']/g, '')));
+  const listas = Object.keys(env).filter((nome) => nome.endsWith('_API_KEY')).map((nome) => [nome, [...new Set(linhas.toReversed().flatMap((l) => l[nome]?.split(',') ?? []).map((c) => c.trim()).filter(Boolean))]] as const);
   return { ...env, ...Object.fromEntries(listas.filter(([, chaves]) => chaves.length > 1).map(([nome, chaves]) => [nome, chaves.join(',')])) };
 }
