@@ -47,6 +47,8 @@ As extensões seguem a versão do app desde a 2.1.0. Histórico da extensão do 
 - A busca nas conversas acha também sem acento ("funcao" acha "função") e não lê mais todas as mensagens a cada letra.
 - A lista de conversas, a Forja e os acessos têm índices: as consultas de todo dia não leem mais a tabela inteira.
 - Salvar uma mensagem não espera mais o disco a cada vez. Se o banco estiver ocupado, o Gyde espera em vez de dar erro.
+- Uma cópia automática por dia, com as 5 mais recentes guardadas no seu computador. Dá para voltar a uma delas em Configurações >
+  Privacidade e dados. Conversas apagadas continuam nessas cópias até elas darem lugar a outras.
 - Apagar uma conversa da Forja apaga também as cópias do Desfazer dela, e as que tinham sobrado saem na atualização.
 
 ### Correções

@@ -602,7 +602,7 @@ label.btn.desligado { opacity: .6; pointer-events: none; }
 .primeiros-passos li > div { display: grid; gap: 1px; min-width: 0; }
 .primeiros-passos li b { font-size: 14px; font-weight: 600; }
 .primeiros-passos li small { font-size: 12.5px; color: var(--text-soft); }
-.primeiros-passos li.feito b { color: var(--text-soft); text-decoration: line-through; text-decoration-color: var(--border); }
+.primeiros-passos li.feito b { color: var(--text-soft); }
 .pp-marca svg { width: 18px; height: 18px; color: var(--text-soft); display: block; }
 .primeiros-passos li.feito .pp-marca svg { color: var(--success); }
 .pp-acoes { display: inline-flex; gap: 6px; }

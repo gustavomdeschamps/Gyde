@@ -258,8 +258,8 @@
           </div>
           {#if pessoal}
           <div class="config-linha"><div><b>Baixar cópia de segurança</b><small>Um .zip com tudo deste Gyde: contas (senhas só como hash), conversas, progresso, memória e imagens. Guarde em lugar seguro.</small></div><a class="btn ghost" href="/api/dados/copia" download>Baixar</a></div>
-          <div class="config-linha"><div><b>Restaurar cópia</b><small>Troca os dados deste Gyde pelos de uma cópia (.zip). Vale quando o Gyde reabre.</small></div>
-            <label class="btn ghost" class:desligado={restaurando}>{restaurando ? 'Conferindo…' : 'Escolher .zip'}<input type="file" accept=".zip,application/zip" hidden disabled={restaurando} onchange={restaurarCopia}></label></div>
+          <div class="config-linha"><div><b>Restaurar cópia</b><small>Troca os dados deste Gyde pelos de uma cópia: o .zip que você baixou ou uma das automáticas (o Gyde guarda uma por dia, as 5 últimas, sem as imagens, na pasta copias-banco dos dados dele). Vale quando o Gyde reabre.</small></div>
+            <label class="btn ghost" class:desligado={restaurando}>{restaurando ? 'Conferindo…' : 'Escolher cópia'}<input type="file" accept=".zip,.db,application/zip" hidden disabled={restaurando} onchange={restaurarCopia}></label></div>
           {#if restaurada}
             <div class="config-aviso" role="status">
               <p>Cópia conferida: {restaurada.contas} conta(s) e {restaurada.conversas} conversa(s). {#if desktop}Reabra o Gyde para usar.{:else}Feche o servidor do Gyde e abra de novo para usar.{/if}</p>
