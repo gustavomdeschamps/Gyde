@@ -1,11 +1,20 @@
 import { desktop } from './desktop.ts';
+import { FORMULA } from './formulas.ts';
 
 // Voz: ler respostas em voz alta (voz do próprio Windows/navegador) e ditado (fala vira texto).
+
+// código no meio da frase é lido; fórmula, só se não tiver comando de LaTeX (n + 1 sim, \frac{1}{2} não)
+const CODIGO_OU_FORMULA = new RegExp(`\`([^\`]+)\`|${FORMULA}`, 'gu');
+const lerTrecho = (_: string, codigo?: string, _b1?: string, _b2?: string, l1?: string, l2?: string) => {
+  if (codigo) return codigo;
+  const curta = (l1 ?? l2 ?? '').trim();
+  return curta && !/[\\{}^_]/.test(curta) ? curta : '(fórmula na tela)';
+};
 
 export function textoParaFala(markdown: string) {
   return markdown
     .replace(/```[\s\S]*?```/g, ' (tem um bloco de código aqui na tela) ')
-    .replace(/`([^`]+)`/g, '$1')
+    .replace(CODIGO_OU_FORMULA, lerTrecho)
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
     .replace(/^\s*[#>|-]+\s*/gm, '')

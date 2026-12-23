@@ -6,6 +6,9 @@ import hljs from '@highlightjs/cdn-assets/es/highlight.min.js';
 import { execute, RUNNABLE, type Linguagem } from './runner.ts';
 import { openTrace } from './passo-a-passo.ts';
 import { copiarTexto, escaparHtml } from './util.ts';
+import 'temml/dist/Temml-Local.css';
+import { formulas, acompanharFormulas } from './formulas.ts';
+import { comCitacoes, type PaginaCitada } from './citacoes.ts';
 
 const icone = {
   play: svgIcone('play'),
@@ -41,17 +44,14 @@ renderer.image = ({ href, title, text }) => {
   if (imagemDaqui(src)) return `<img src="${escaparHtml(src)}" alt="${escaparHtml(text)}"${title ? ` title="${escaparHtml(title)}"` : ''}>`;
   return /^https?:\/\//i.test(src) ? `<a href="${escaparHtml(src)}" target="_blank" rel="noopener noreferrer">${escaparHtml(text || 'imagem')}</a>` : escaparHtml(text);
 };
-marked.use({ renderer });
+marked.use({ renderer }, formulas);
+// o "form" do <mo> é do MathML (dá o espaço certo em volta do sinal); em qualquer outro elemento ele continua saindo
+DOMPurify.addHook('uponSanitizeAttribute', (no, dado) => { if (dado.attrName === 'form' && no.localName === 'mo') dado.forceKeepAttr = true; });
 
-/** fontes: as páginas da pesquisa; o [1] do texto vira link para a página 1 (nunca um endereço escrito pelo modelo). */
-export function renderMarkdown(texto: string, fontes: { id: number; titulo: string; url: string }[] = []): string {
-  if (fontes.length) {
-    texto = texto.split(/(```[\s\S]*?(?:```|$)|~~~[\s\S]*?(?:~~~|$)|``[^\n]*?``|`[^`\n]*`)/).map((p, i) => (i % 2 ? p : p.replace(/\[(\d{1,2})\](?![(:])/g, (tudo, n: string) => {
-      const f = fontes.find((x) => x.id === Number(n));
-      return f ? `<a class="cita" href="${escaparHtml(f.url)}" title="${escaparHtml(f.titulo)}" target="_blank" rel="noopener noreferrer">${n}</a>` : tudo;
-    }))).join('');
-  }
-  return DOMPurify.sanitize(marked.parse(texto, { async: false }), { ADD_ATTR: ['target'], FORBID_TAGS: ['style', 'form'] });
+/** fontes: as páginas da pesquisa, para os [1] do texto virarem links. */
+export function renderMarkdown(texto: string, fontes: PaginaCitada[] = []): string {
+  acompanharFormulas(texto);
+  return DOMPurify.sanitize(marked.parse(comCitacoes(texto, fontes), { async: false }), { ADD_ATTR: ['target'], FORBID_TAGS: ['style', 'form'] });
 }
 
 // Executa o código de um bloco da resposta e mostra a saída logo abaixo dele.
