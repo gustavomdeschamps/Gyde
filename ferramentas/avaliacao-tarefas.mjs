@@ -14,6 +14,8 @@ import { PROMPT_REVISOR } from '../pacotes/servidor/ia/prompts.ts';
 import { extrairJson } from '../pacotes/servidor/motor.ts';
 import { apagarSeguro } from './limpeza-segura.mjs';
 
+const PRAZO_CODIGO = 5000; // ms: só corta laço infinito; com o computador ocupado, 1 s reprovava código certo
+
 // ---------- imagem de teste: PNG 64x64 vermelho com um quadrado azul no canto ----------
 function png(largura, altura, pixel) {
   const crc = (b) => { let c = ~0; for (const x of b) { c ^= x; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1)); } return ~c >>> 0; };
@@ -37,9 +39,9 @@ export const blocoDeCodigo = (texto, linguagem) => {
 // roda funções JS geradas num contexto separado; `nome` precisa existir no fim
 function rodarJs(codigo, nome) {
   const ctx = vm.createContext({});
-  vm.runInContext(`${codigo.replace(/^\s*export\s+(default\s+)?/gm, '').replace(/module\.exports[^\n]*/g, '')}\n;globalThis.__f = typeof ${nome} === 'function' ? ${nome} : null;`, ctx, { timeout: 1000 });
+  vm.runInContext(`${codigo.replace(/^\s*export\s+(default\s+)?/gm, '').replace(/module\.exports[^\n]*/g, '')}\n;globalThis.__f = typeof ${nome} === 'function' ? ${nome} : null;`, ctx, { timeout: PRAZO_CODIGO });
   if (!ctx.__f) throw new Error(`não definiu ${nome}`);
-  return (...args) => JSON.parse(vm.runInContext(`JSON.stringify(__f(...${JSON.stringify(args)}))`, ctx, { timeout: 1000 }) ?? 'null');
+  return (...args) => JSON.parse(vm.runInContext(`JSON.stringify(__f(...${JSON.stringify(args)}))`, ctx, { timeout: PRAZO_CODIGO }) ?? 'null');
 }
 const casosJs = (texto, nome, casos, comparar = (a, b) => JSON.stringify(a) === JSON.stringify(b)) => {
   try {
@@ -148,9 +150,9 @@ const LISTA = [
     corrigir: (t) => {
       try {
         const ctx = vm.createContext({});
-        vm.runInContext(`${blocoDeCodigo(t, 'js').replace(/^\s*export\s+(default\s+)?/gm, '')}\n;globalThis.p = criarLimitador(2, 100);`, ctx, { timeout: 1000 });
+        vm.runInContext(`${blocoDeCodigo(t, 'js').replace(/^\s*export\s+(default\s+)?/gm, '')}\n;globalThis.p = criarLimitador(2, 100);`, ctx, { timeout: PRAZO_CODIGO });
         const seq = [['a', 0, true], ['a', 10, true], ['a', 20, false], ['b', 20, true], ['a', 99, false], ['a', 100, true], ['a', 109, false], ['a', 110, true]];
-        const erradas = seq.filter(([c, n, e]) => vm.runInContext(`p(${JSON.stringify(c)}, ${n})`, ctx, { timeout: 500 }) !== e);
+        const erradas = seq.filter(([c, n, e]) => vm.runInContext(`p(${JSON.stringify(c)}, ${n})`, ctx, { timeout: PRAZO_CODIGO }) !== e);
         return { ok: !erradas.length, motivo: erradas.length ? `${erradas.length}/${seq.length} passos errados` : 'janela certa' };
       } catch (e) { return { ok: false, motivo: `não rodou: ${e.message.slice(0, 80)}` }; }
     } },
