@@ -58,6 +58,8 @@ As extensões seguem a versão do app desde a 2.1.0. Histórico da extensão do 
 - As licenças do Gyde e do que ele usa agora vão dentro do app instalado.
 - "Apagar todas as conversas da Forja" apaga todas. Antes ficavam as que não cabiam na lista de 50.
 - Pergunta feita enquanto o Gyde ainda está abrindo é enviada e fica na tela. Num computador lento, ela podia se perder.
+- Pedido feito à Forja enquanto a conversa dela ainda está abrindo não esconde mais as abas, os botões e o histórico.
+- Abrir a Cidade logo depois de a Forja mexer nos arquivos não repete mais os mesmos avisos sem parar.
 - Na busca de conversas, um resultado antigo que chega atrasado não aparece mais no lugar do novo.
 - Em janela pequena, a tela inicial abre do começo, e não rolada até o fim. No celular, o texto de exemplo do campo de pergunta
   cabe em uma linha.

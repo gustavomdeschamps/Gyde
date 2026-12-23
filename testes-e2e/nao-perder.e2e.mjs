@@ -103,6 +103,18 @@ try {
     await nav.enviar('Page.removeScriptToEvaluateOnNewDocument', { identifier: result.identifier });
   }
 
+  // ---------- pedido à Forja feito enquanto a sessão ainda está abrindo ----------
+  {
+    const s = await novaSessao(); await tarefa(s, 'primeiro pedido');
+    const { result } = await nav.enviar('Page.addScriptToEvaluateOnNewDocument', { source: `{ const f = window.fetch; window.fetch = async (u, x) => { if (u === '/api/codigo/sessoes/${s}' && !x?.method) await new Promise((r) => setTimeout(r, 2500)); return f(u, x); }; }` });
+    await nav.ir(`${servidor.base}/?r=${Date.now()}#/agente/${s}`, 0);
+    await esperar(`document.querySelector('#gate')?.hidden && document.querySelector('#agenteView textarea') !== null`);
+    const cedo = await avaliar(`(() => { const antes = document.querySelector('#abaCidade') === null; const t = document.querySelector('#agenteView textarea'); t.value = 'CIDADE-AO-VIVO: segundo pedido'; t.dispatchEvent(new Event('input', { bubbles: true })); for (let i = 0; i < 2; i++) document.querySelector('#agenteView form').requestSubmit(); return antes; })()`);
+    const certo = await esperar(`document.querySelector('#abaCidade') !== null && document.querySelectorAll('.forja-turno').length === 2 && /primeiro pedido[\\s\\S]*segundo pedido/.test(document.querySelector('#agenteView').textContent)`, 30_000);
+    ok('pedido feito com a Forja ainda abrindo é enviado uma vez, e as abas e o histórico aparecem', cedo && certo, await avaliar(`JSON.stringify({ cedo: ${cedo}, abas: document.querySelector('#abaCidade') !== null, turnos: document.querySelectorAll('.forja-turno').length, campo: document.querySelector('#agenteView textarea').value })`));
+    await nav.enviar('Page.removeScriptToEvaluateOnNewDocument', { identifier: result.identifier });
+  }
+
   // ---------- IA fora do ar (por último: o provedor falso fecha aqui) ----------
   const boa = await conversa('pergunta com resposta boa');
   await abrir(`#/c/${boa}`);

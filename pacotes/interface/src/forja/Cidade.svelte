@@ -119,13 +119,14 @@
     clearTimeout(tempoAtividade);
     tempoAtividade = setTimeout(() => { atividade = null; }, 4500);
   }
-  $effect(() => ouvirCidade((sinal) => {
+  // ouvirCidade entrega na hora os avisos recentes, que leem e mudam o estado daqui: sem o untrack, o efeito chamaria a si mesmo
+  $effect(() => { void modo; return untrack(() => ouvirCidade((sinal) => {
     if (modo !== '3d') return;
     if (cena) { mostrarAtividade(sinal, cena.reagir(sinal)); return; }
     pendentes = [...pendentes, { sinal, em: Date.now() }].slice(-20);
     if (cidade) mostrarAtividade(sinal, existeNaCidade(sinal));
     else semMapa = [...semMapa, { sinal, em: Date.now() }].slice(-20);
-  }));
+  })); });
   // o mapa chegou depois dos sinais: registra todos e o HUD mostra o mais recente (o prédio acende quando a cena 3D ficar pronta)
   $effect(() => {
     if (!cidade) return;

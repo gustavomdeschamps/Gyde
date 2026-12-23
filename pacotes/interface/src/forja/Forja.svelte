@@ -127,7 +127,8 @@
       else if (pendente.__forjaRascunho) { texto = pendente.__forjaRascunho; pendente.__forjaRascunho = null; await tick(); ajustarAltura(); campo?.focus(); } // pedido do VS Code: só escreve, quem envia é a pessoa
     } catch (e) { erro = mensagemDe(e); sessao = null; }
   }
-  $effect(() => { void id; vista = 'conversa'; aoVivoAberto = false; carregar(); });
+  let abertura: Promise<void> = Promise.resolve();
+  $effect(() => { void id; vista = 'conversa'; aoVivoAberto = false; abertura = carregar(); });
 
   function alternarPrevia() { aoVivoAberto = !aoVivoAberto; }
 
@@ -222,6 +223,8 @@
       if (!(await conectarPasta())) pendente.__forjaPendente = null;
       return;
     }
+    // sessão ainda abrindo (computador lento): espera, senão a resposta dela chegaria no meio da tarefa e seria descartada
+    const alvo = id; await abertura; if (controle || id !== alvo) return;
     const t = texto.trim(); if (!t && !anexos.length) return;
     const anexosEnviados = anexos;
     const lista = anexos.map(({ nome, tipo, dataUrl, texto: conteudo }) => ({ nome, tipo, dataUrl, texto: conteudo }));
