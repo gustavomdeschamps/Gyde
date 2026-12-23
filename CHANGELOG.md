@@ -9,6 +9,13 @@ As extensões seguem a versão do app desde a 2.1.0. Histórico da extensão do 
 - Curta e só do Gyde: uma luz percorre a trilha do logo e termina na tela de entrada, em poucos segundos. Um clique ou uma
   tecla pula, e dá para rever em Configurações > Geral. O vídeo antigo, de 72 segundos e 13 MB, saiu.
 
+### Movimento
+- A resposta chega sem piscar: negrito, link e tabela pela metade não aparecem mais quebrados, e o texto que você selecionou
+  continua selecionado. A tela acompanha o texto só enquanto você está no fim da conversa.
+- Enquanto o Gyde pensa, uma luz percorre a trilha do logo, com o que ele está fazendo ao lado.
+- Perguntas, conversas da lista, abas, menus, anexos, janelas e avisos entram e saem com movimento curto. Quem pede menos
+  movimento no Windows vê tudo parado, já no lugar.
+
 ### Respostas
 - O Gyde não esquece mais o documento na segunda pergunta. Antes, depois da primeira resposta, só o começo do arquivo ia junto;
   agora vão as partes que falam da pergunta. Numa comparação com 29 perguntas sobre documentos do projeto, a parte certa ia
@@ -31,7 +38,13 @@ As extensões seguem a versão do app desde a 2.1.0. Histórico da extensão do 
 - Chave repetida em várias linhas do `.env` não se perde mais: antes só a última linha valia.
 - Quando a empresa recusa a chave, o aviso na conversa diz o que fazer, em vez de "O provedor nvidia respondeu 403".
 
+### Banco de dados
+- A lista de conversas, a Forja e os acessos têm índices: as consultas de todo dia não leem mais a tabela inteira.
+- Salvar uma mensagem não espera mais o disco a cada vez. Se o banco estiver ocupado, o Gyde espera em vez de dar erro.
+- Apagar uma conversa da Forja apaga também as cópias do Desfazer dela, e as que tinham sobrado saem na atualização.
+
 ### Correções
+- "Apagar todas as conversas da Forja" apaga todas. Antes ficavam as que não cabiam na lista de 50.
 - "Gerar de novo" pesquisa outra vez quando a pesquisa pedida no botão tinha falhado.
 - Pedir pesquisa junto com uma imagem agora traz o aviso de que o Gyde não pesquisou, em vez de ignorar o pedido.
 - Só com chaves coladas em Conectar IA, sem o FreeLLMAPI, agora também funcionam a memória, o "Mostrar o erro" e o agente
