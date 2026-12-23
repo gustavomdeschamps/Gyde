@@ -6,6 +6,7 @@
   import type { TPergunta, TResultadoQuestionario } from '$contratos';
   import { pedir, enviar, corpo, mensagemDe } from '../api.ts';
   import { confetti } from '../runner.ts';
+  import { tempo } from '../movimento.ts';
   import Cartao from './Cartao.svelte';
 
   let { nome, podePular = true, onfim }: { nome: string; podePular?: boolean; onfim: () => void } = $props();
@@ -71,7 +72,7 @@
     const { score, total } = resultado.profile;
     const t0 = performance.now();
     const contar = (t: number) => { const p = Math.min(1, (t - t0) / 700); nota = Math.round(score * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(contar); };
-    requestAnimationFrame(contar);
+    if (tempo('t1')) requestAnimationFrame(contar); else nota = score;
     await tick();
     caixa?.querySelector<HTMLElement>('.btn.primary')?.focus({ preventScroll: true });
     if (score >= Math.ceil(total / 2)) {
@@ -102,7 +103,7 @@
   {:else if q}
     {#key i}
       <Cartao {direcao}>
-        <div class="quiz-progress" aria-hidden="true"><span style="width:{barra}%"></span></div>
+        <div class="quiz-progress" aria-hidden="true"><span style="transform:scaleX({barra / 100})"></span></div>
         <p class="quiz-step">{q.kind === 'knowledge' ? 'Mini desafio' : 'Sobre você'} · {i + 1} de {perguntas.length}</p>
         {#if i === 0}<p class="gate-sub">Oi, {nome}! Estas perguntas ajudam o Gyde a explicar programação do seu jeito.{podePular ? ' Se você não vai programar, pode pular.' : ''}</p>{/if}
         {#if i === primeiraDeCodigo}<p class="gate-note">Agora umas perguntas de código em <b>{NOME_LINGUAGEM[linguagem]}</b>. Sem pressão: "Não sei ainda" também é resposta — isso ajuda o Gyde a saber por onde começar.</p>{/if}

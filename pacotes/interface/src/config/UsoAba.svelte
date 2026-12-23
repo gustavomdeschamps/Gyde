@@ -27,7 +27,8 @@
 
 <div class="uso-painel">
   {#if !d}
-    <p class="msg-error">{uso.erro ? 'Não consegui falar com o servidor do Gyde.' : 'Carregando…'}</p>
+    {#if uso.erro}<p class="msg-error">Não consegui falar com o servidor do Gyde.</p>
+    {:else}<p class="sr-only" role="status">Carregando</p><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>{/if}
   {:else}
     {#if lim && lim.total && lim.restante / lim.total <= 0.1}
       <p class="uso-alerta" role="alert">Restam {lim.restante} pedidos neste minuto no FreeLLMAPI.{lim.renovaEm ? ` Renova às ${horaCurta(lim.renovaEm)}.` : ''}{d.offline.disponivel ? ' Se acabar, dá para usar o modelo local (aba IA e modelos).' : ''}</p>

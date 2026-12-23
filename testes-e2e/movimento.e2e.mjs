@@ -166,7 +166,18 @@ try {
   await conferirLeveza('barra no celular');
   await nav.enviar('Emulation.clearDeviceMetricsOverride');
 
+  // ---------- tema ----------
+  const tema = `document.documentElement.dataset.theme`;
+  await avaliar('__vigia.limpar()');
+  await clicar('#toggleTheme');
+  ok('trocar o tema: a tela nova aparece suave e o botão passa a oferecer o outro', await esperar(`${tema} === 'dark' && document.querySelector('#themeLabel').textContent === 'Tema claro'`, 2000) && await animou('/^fade em HTML/'));
+  await conferirRepouso('tema escuro');
+  await conferirLeveza('troca de tema');
+  await nav.ir(`${servidor.base}/?r=4#/`, 2000);
+  ok('o tema escolhido continua depois de recarregar', await avaliar(`${tema} === 'dark' && localStorage.getItem('theme') === 'dark'`));
+
   // ---------- menos movimento: tudo direto no estado final ----------
+  // aqui só se confere o estado final (prazo folgado para máquina carregada); quem prova que nada animou é o __vigia, no fim
   await menosMovimento(true);
   await nav.ir(`${servidor.base}/?r=2#/`, 2500);
   await avaliar('__vigia.limpar()');
@@ -175,14 +186,16 @@ try {
   await esperar(`(${texto}?.querySelectorAll('li').length ?? 0) > 10`, 8000);
   await avaliar(`document.querySelector('#sendBtn').click()`); await esperar(`!${transmitindo}`, 8000);
   await clicar('[data-nav="skills"]'); await esperar(`document.querySelector('.tab') !== null`, 3000);
-  ok('menos movimento: a página troca na hora', await esperar(`getComputedStyle(document.querySelector('.sk-topo')).opacity === '1'`, 300));
+  ok('menos movimento: a página troca inteira', await esperar(`getComputedStyle(document.querySelector('.sk-topo')).opacity === '1'`, 2000));
   await clicar('.tab', 2);
   await clicar('[data-nav="chat"]'); await espera(300);
+  await clicar('#toggleTheme');
+  ok('menos movimento: o tema troca na hora', await avaliar(`${tema} === 'light'`));
   await clicar('#convList .conv-menu-btn', 0); await esperar(`document.querySelector('.menu')`, 1000); await avaliar('document.body.click()');
-  ok('menos movimento: o menu some na hora', await esperar(`document.querySelector('.menu') === null`, 100));
+  ok('menos movimento: o menu fechado some', await esperar(`document.querySelector('.menu') === null`, 2000));
   await anexar('um.txt'); await esperar(`document.querySelector('.chip:not(.loading)')`, 2000); await clicar('.chip-x', 0);
   await clicar('#openSettings'); await esperar(`document.querySelector('#settingsDialog').open`, 2000);
-  ok('menos movimento: a janela aparece inteira de uma vez', await esperar(`getComputedStyle(document.querySelector('#settingsDialog')).opacity === '1' && getComputedStyle(document.querySelector('#settingsDialog'), '::backdrop').opacity === '1'`, 100));
+  ok('menos movimento: a janela aparece inteira de uma vez', await esperar(`getComputedStyle(document.querySelector('#settingsDialog')).opacity === '1' && getComputedStyle(document.querySelector('#settingsDialog'), '::backdrop').opacity === '1'`, 2000));
   await avaliar(`document.querySelector('#settingsDialog').close()`);
   await conferirRepouso('menos movimento');
   const rodou = await avaliar('__vigia.rodando');

@@ -52,7 +52,7 @@ export async function execute(lang: Linguagem, payload: PedidoExecucao, onLoadin
 
 export function confetti(x = innerWidth / 2, y = innerHeight / 3) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const colors = ['#2f6bff', '#7aa2ff', '#22c55e', '#f59e0b', '#ec4899', '#a78bfa'];
+  const colors = ['#1e3a8a', '#2563eb', '#3b82f6', '#60a5fa', '#93c5fd', '#22c55e'];
   for (let i = 0; i < 46; i++) {
     const p = document.createElement('span');
     p.className = 'confetti';
