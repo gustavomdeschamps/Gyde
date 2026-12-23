@@ -8,6 +8,7 @@ import path from 'node:path';
 import { unzipSync, zipSync } from 'fflate';
 import { migrar } from '../banco.ts';
 import { MIGRACOES } from '../migracoes.ts';
+import { copiarBancoDoDia } from '../copia-diaria.ts';
 import { gerarCopia, prepararRestauracao, prepararDePasta, aplicarRestauracaoPendente, temRestauracaoPendente } from '../copia.ts';
 
 const pastas = [];
@@ -49,6 +50,18 @@ test('gerar e restaurar: a cópia substitui o banco na próxima abertura e o ban
   assert.ok(!temRestauracaoPendente(destino.dados));
   assert.equal(aplicarRestauracaoPendente(path.join(destino.dados, 'chat.db'), destino.dados, copias, { log() {} }), false, 'sem pendência, não faz nada');
   origem.db.close();
+});
+
+test('restaurar uma cópia automática (.db) direto da pasta copias-banco; as imagens que já existem ficam', async () => {
+  const { dados, db } = gydeComDados('Ana');
+  const copias = path.join(dados, 'copias-banco');
+  const diaria = await copiarBancoDoDia(path.join(dados, 'chat.db'), copias);
+  db.prepare("UPDATE users SET name = 'Depois'").run();
+  db.close();
+  assert.deepEqual(prepararRestauracao(readFileSync(diaria), dados), { versao: MIGRACOES.length, contas: 1, conversas: 1 });
+  aplicarRestauracaoPendente(path.join(dados, 'chat.db'), dados, copias, { log() {} });
+  assert.equal(quem(path.join(dados, 'chat.db')), 'Ana');
+  assert.ok(existsSync(path.join(dados, 'images', 'abc123.jpg')));
 });
 
 test('importar da pasta data de outro Gyde (com o banco aberto por ele)', () => {

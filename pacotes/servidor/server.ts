@@ -26,6 +26,7 @@ import { setupConfiguracao } from './configuracao.ts';
 import { setupPerfil, criarPreferencias } from './perfil.ts';
 import { criarImagens } from './imagens.ts';
 import { criarBusca } from './busca.ts';
+import { agendarCopiaDiaria } from './copia-diaria.ts';
 import { setupDiagnostico, registrarErro } from './diagnostico.ts';
 import { setupVerificacoes } from './verificacoes.ts';
 import { classificar } from './ia/classificar.ts';
@@ -197,4 +198,5 @@ const servidorHttp = app.listen(PORT, '127.0.0.1', () => {
   console.log(`  FreeLLMAPI: ${ROUTER_URL}  |  chave: ${provedores.temChave() ? 'configurada' : 'FALTANDO (cole em Configurações > IA e modelos)'}`);
   console.log(`  IA: modo ${process.env.GYDE_MODO_IA || 'auto'}  |  offline: Ollama ${OLLAMA_MODELO}\n`);
   void busca.completarIndice(); // só agora, em segundo plano: não atrasa a abertura
+  agendarCopiaDiaria(path.join(DATA_DIR, 'chat.db'), PASTA_COPIAS);
 });

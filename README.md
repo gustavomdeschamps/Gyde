@@ -363,7 +363,9 @@ Pelo código (para quem desenvolve): `npm install`, `npm run build` e `npm start
 
 O app procura versões novas no GitHub ao abrir e **pergunta** antes de baixar; também dá para instalar o instalador
 novo por cima. Contas, conversas e chaves não são tocadas. Quando uma versão nova muda o banco, o Gyde guarda uma
-cópia dele antes em `copias-banco` (as 5 mais recentes). Pelo código: `git pull`, `npm install`, `npm run build` e
+cópia dele antes em `copias-banco` (as 5 mais recentes). Com o Gyde aberto, uma cópia automática por dia vai para a
+mesma pasta (também só as 5 mais recentes; sem as imagens). Conversas apagadas continuam nessas cópias até elas darem
+lugar a outras. Pelo código: `git pull`, `npm install`, `npm run build` e
 reinicie o servidor (se ele continuar aberto, a tela avisa que está rodando a versão anterior).
 
 ## Testes

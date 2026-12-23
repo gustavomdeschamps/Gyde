@@ -54,11 +54,12 @@ export function gerarCopia(db: DatabaseSync, pastaDados: string): Uint8Array {
   } finally { apagarPastaDoGyde(temp, tmpdir(), /^gyde-copia-/); }
 }
 
-// recebe o .zip, valida e deixa pronto para a próxima abertura
-export function prepararRestauracao(zip: Uint8Array, pastaDados: string) {
+// recebe o .zip, ou o .db de uma cópia automática (copias-banco); valida e deixa pronto para a próxima abertura
+export function prepararRestauracao(arquivo: Uint8Array, pastaDados: string) {
+  const soBanco = Buffer.from(arquivo.subarray(0, 16)).toString('latin1') === 'SQLite format 3\0';
   let conteudo: Record<string, Uint8Array>;
   try {
-    conteudo = unzipSync(zip, { filter: (f) => (f.name === 'chat.db' || IMAGEM.test(f.name)) && f.originalSize <= 2 * 1024 * 1024 * 1024 });
+    conteudo = soBanco ? { 'chat.db': arquivo } : unzipSync(arquivo, { filter: (f) => (f.name === 'chat.db' || IMAGEM.test(f.name)) && f.originalSize <= 2 * 1024 * 1024 * 1024 });
   } catch { throw erroGyde('Cópia inválida: o arquivo não é um .zip de cópia do Gyde.', { status: 400 }); }
   if (!conteudo['chat.db']) throw erroGyde('Cópia inválida: falta o chat.db dentro do .zip.', { status: 400 });
   return montarPendente(pastaDados, (novo) => {
