@@ -19,6 +19,7 @@ import type { PreferenciasIA } from './ia/rotas.ts';
 import { profileSummary, type Preferencias } from './perfil.ts';
 import type { Uso } from './uso.ts';
 import type { Imagens } from './imagens.ts';
+import type { Busca } from './busca.ts';
 import type { SkillAtiva, SkillListada } from './skills-sistema.ts';
 import { textoDaSkillNoPedido } from './skills-sistema.ts';
 import { escolherAgente, textoDoAgente } from './ia/agentes.ts';
@@ -45,21 +46,17 @@ export const limparAnexos = (lista: unknown): Anexo[] => (Array.isArray(lista) ?
   .map((a) => ({ kind: a.kind as Anexo['kind'], name: String(a.name ?? 'anexo').slice(0, 200), ...(typeof a.dataUrl === 'string' ? { dataUrl: a.dataUrl } : {}), ...(typeof a.text === 'string' ? { text: a.text } : {}) }));
 
 interface Opcoes {
-  router: Router; catalogo: Catalogo; uso: Uso; imagens: Imagens; asyncRoute: AsyncRoute; preferencias: Preferencias;
+  router: Router; catalogo: Catalogo; uso: Uso; imagens: Imagens; busca: Busca; asyncRoute: AsyncRoute; preferencias: Preferencias;
   orquestrador: Orquestrador; pesquisa: Pesquisa; preferenciasIA: (userId: string) => PreferenciasIA;
   skills: { activeFor: (userId: string, texto: string) => { ativas: SkillAtiva[]; sugestao: SkillListada | null } };
   memoria: { promptFor: (userId: string) => string; learnFrom: (user: Usuario, historico: Mensagem[], resposta: string, cadeia: string[]) => unknown };
 }
 
-export function setupChat(app: Express, db: Db, { router, catalogo, uso, imagens, asyncRoute, preferencias, skills, memoria, orquestrador, preferenciasIA, pesquisa }: Opcoes) {
+export function setupChat(app: Express, db: Db, { router, catalogo, uso, imagens, busca, asyncRoute, preferencias, skills, memoria, orquestrador, preferenciasIA, pesquisa }: Opcoes) {
   const { getSetting } = preferencias;
   const q = {
     listConvs: consulta<Omit<Conversa, 'user_id' | 'created_at'>>(db, `SELECT id, title, model, pinned, updated_at FROM conversations WHERE user_id = ?
                            ORDER BY pinned DESC, updated_at DESC LIMIT 500`),
-    searchConvs: consulta<Omit<Conversa, 'user_id' | 'created_at'>>(db, `SELECT DISTINCT c.id, c.title, c.model, c.pinned, c.updated_at FROM conversations c
-                             LEFT JOIN messages m ON m.conversation_id = c.id
-                             WHERE c.user_id = ? AND (c.title LIKE ? ESCAPE '\\' OR m.content LIKE ? ESCAPE '\\')
-                             ORDER BY c.pinned DESC, c.updated_at DESC LIMIT 200`),
     getConv: consulta<Conversa>(db, 'SELECT * FROM conversations WHERE id = ? AND user_id = ?'),
     insertConv: db.prepare('INSERT INTO conversations (id, user_id, title, model, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)'),
     touchConv: db.prepare('UPDATE conversations SET updated_at = ? WHERE id = ?'),
@@ -149,8 +146,7 @@ export function setupChat(app: Express, db: Db, { router, catalogo, uso, imagens
 
   app.get('/api/conversations', (req, res) => {
     const term = String(req.query.q || '').trim();
-    const padrao = `%${term.replace(/[\\%_]/g, '\\$&')}%`; // % e _ procurados como texto
-    const rows = term ? q.searchConvs.all(req.user.id, padrao, padrao) : q.listConvs.all(req.user.id);
+    const rows = term ? busca.procurar(req.user.id, term) : q.listConvs.all(req.user.id);
     responder(res, C.ListaConversas, { conversations: rows });
   });
 
