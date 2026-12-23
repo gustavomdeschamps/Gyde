@@ -8,6 +8,7 @@ import { registrarUltima, atualizarUso, uso, nomeModelo, numero, type Consumo } 
 import { projectFromFolder, projectFromZip } from '../projeto.ts';
 import { lerEventos } from './sse.ts';
 import { carregarFormulas } from '../formulas.ts';
+import { ehOffice, lerDocumento } from '../documentos.ts';
 
 export const MODELO_PADRAO = 'gyde-1';
 const LADO_MAX_IMAGEM = 1600;
@@ -185,7 +186,8 @@ export async function adicionarArquivos(arquivos: File[]) {
         const r = await enviarApi<{ text: string; pages: number }>('/api/extract', { method: 'POST', body: arquivo });
         if (!r.text) throw new Error(`O PDF ${arquivo.name} não tem texto selecionável.`);
         item.text = r.text; item.sub = `PDF · ${r.pages} pág.`;
-      } else {
+      } else if (ehOffice(arquivo.name)) Object.assign(item, await lerDocumento(arquivo));
+      else {
         const conteudo = await arquivo.text();
         if (conteudo.includes('\0')) throw new Error(`${arquivo.name} não é um arquivo de texto, então o Gyde não consegue ler.`);
         item.text = conteudo; item.sub = 'Texto';
