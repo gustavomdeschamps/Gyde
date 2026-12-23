@@ -114,6 +114,8 @@ export async function abrirNavegador({ largura = 1280, altura = 860, movel = fal
   await enviar('Runtime.enable'); await enviar('Page.enable');
   await enviar('Emulation.setDeviceMetricsOverride', { width: largura, height: altura, deviceScaleFactor: 1, mobile: movel });
   if (movel) await enviar('Emulation.setTouchEmulationEnabled', { enabled: true });
+  // as máquinas do GitHub com Windows e macOS pedem menos movimento; aqui vale o mesmo em todo computador
+  await enviar('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
   const avaliar = async (expressao) => {
     const r = await enviar('Runtime.evaluate', { expression: expressao, awaitPromise: true, returnByValue: true, userGesture: true });
     if (r.result?.exceptionDetails) throw new Error(`Erro no navegador: ${r.result.exceptionDetails.exception?.description ?? r.result.exceptionDetails.text}`);

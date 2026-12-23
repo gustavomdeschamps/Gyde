@@ -55,7 +55,7 @@ await primeiraVez();
 const parada = await ev(`(async () => { const foto = () => document.querySelector('#introCena').toDataURL().length + '|' + document.querySelector('#introCena').toDataURL().slice(-400); const a = foto(); await new Promise((r) => setTimeout(r, 500)); return a === foto() && !document.querySelector('.intro-logo'); })()`);
 ok('movimento reduzido: a cena fica parada', parada === true);
 ok('movimento reduzido: sai rápido', (await tempoAte(ACABOU, 4000)) < 2500);
-await nav.enviar('Emulation.setEmulatedMedia', { features: [] });
+await nav.enviar('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
 
 // rever pelas Configurações, já dentro da conta
 await nav.entrar(BASE, conta);
