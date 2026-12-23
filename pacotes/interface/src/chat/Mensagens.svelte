@@ -45,7 +45,7 @@
   // descer até o fim: forçado quando pedido (chat.rolar), e acompanhando a resposta enquanto a pessoa está lá embaixo.
   // Subiu um pouco que seja, a tela para de acompanhar; voltou ao fim, acompanha de novo
   let seguindo = true, topoAntes = 0;
-  const aoFim = () => { if (thread) thread.scrollTop = thread.scrollHeight; };
+  const aoFim = () => { if (thread) thread.scrollTop = temMensagens ? thread.scrollHeight : 0; }; // a tela inicial começa do topo
   $effect(() => { void chat.rolar; seguindo = true; tick().then(aoFim); });
   $effect(() => {
     if (respostaMd) mostrarTexto(respostaMd, htmlResposta);

@@ -308,7 +308,7 @@ a.cita:hover { background: var(--accent); color: var(--accent-ink); }
 .composer.dragging { border-color: var(--accent); }
 .composer-row { display: flex; align-items: flex-end; gap: 6px; }
 .composer textarea { flex: 1; border: 0; background: none; resize: none; outline: none; padding: 8px 4px; max-height: 220px; line-height: 1.5; }
-.composer textarea::placeholder { color: var(--text-faint); }
+.composer textarea::placeholder { color: var(--text-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .send { position: relative; width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; flex: none; box-shadow: var(--shadow); transition: transform var(--t2) var(--ease), background-color var(--t2) var(--ease), opacity var(--t2) var(--ease), box-shadow var(--t2) var(--ease); }
 .send:not(:disabled):hover { transform: translateY(-1px); background: var(--accent-strong); }
 .send:not(:disabled):active { transform: scale(.92); }
