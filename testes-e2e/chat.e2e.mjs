@@ -1,6 +1,6 @@
 // Chat na tela, com o provedor de IA falso: enviar, resposta em streaming, título, gerar de novo, editar, parar,
 // anexos, menu "/", modelo, busca, renomear e excluir.
-import { subirServidor, abrirNavegador, clienteApi, placar } from './ajuda.mjs';
+import { subirServidor, abrirNavegador, clienteApi, placar, espera } from './ajuda.mjs';
 import { provedorFalso } from './provedor-falso.mjs';
 
 const { ok, fim } = placar();
@@ -92,7 +92,16 @@ try {
   await avaliar(`(()=>{ const s = document.querySelector('#search'); s.value = 'zzz-nada-assim'; s.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`);
   ok('busca sem resultado avisa', await esperar(`/Nenhuma conversa encontrada/.test(document.querySelector('#convList').textContent)`, 5000));
   await avaliar(`(()=>{ const s = document.querySelector('#search'); s.value = ''; s.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`);
-  await esperar(`document.querySelectorAll('#convList .conv').length === 1`, 5000);
+  // a conversa que saiu na busca ainda pode estar indo embora da tela: espera o aviso sumir também
+  await esperar(`document.querySelector('#convList .empty-list') === null && document.querySelectorAll('#convList .conv').length === 1`, 5000);
+
+  // a resposta de uma busca antiga, atrasada, não troca a lista da busca nova
+  await avaliar(`(()=>{ const f = window.__fetch = window.fetch; window.fetch = async (u, x) => { const r = await f(u, x); if (/q=zzz/.test(String(u))) { await new Promise((ok) => setTimeout(ok, 1200)); window.__atrasada = 1; } return r; }; return 1; })()`);
+  const buscar = (t) => avaliar(`(()=>{ const s = document.querySelector('#search'); s.value = '${t}'; s.dispatchEvent(new Event('input', { bubbles: true })); return new Promise((r) => setTimeout(() => r(1), 400)); })()`);
+  await buscar('zzz'); await buscar('');
+  await esperar('window.__atrasada === 1'); await espera(400);
+  ok('busca antiga que chega atrasada não apaga a lista', await avaliar(`document.querySelector('#convList .empty-list') === null && document.querySelectorAll('#convList .conv').length === 1`));
+  await avaliar('(window.fetch = window.__fetch, 1)');
 
   await avaliar(`document.querySelector('#convList .conv-menu-btn').click()`);
   await avaliar(`[...document.querySelectorAll('.menu button')].find((b) => /Renomear/.test(b.textContent)).click()`);

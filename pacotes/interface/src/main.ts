@@ -43,6 +43,8 @@ const forja = createAgentePage({ root: $('#agenteView'), toast, renderMarkdown }
 document.addEventListener('click', tratarCliqueNaResposta);
 
 // ---------- rotas ----------
+// pergunta enviada e a conversa dela ainda sendo criada: "nova conversa" agora jogaria a pergunta fora
+const criandoConversa = () => chat.transmitindo && !chat.convId;
 async function rota() {
   app.classList.remove('sidebar-open');
   const h = location.hash;
@@ -56,7 +58,7 @@ async function rota() {
   if (s) { document.title = 'Skills · Gyde'; return skills.show(s[1]); }
   const c = h.match(/^#\/c\/([\w-]+)/);
   if (c) { if (c[1] !== chat.convId) await abrirConversa(c[1]!); }
-  else { novaConversa(); $('#input')?.focus(); }
+  else if (!criandoConversa()) { novaConversa(); $('#input')?.focus(); }
 }
 addEventListener('hashchange', rota);
 
@@ -182,6 +184,7 @@ async function iniciar() {
   if (!me.user) return mostrarLogin({ modo: me.mode, modoEmail: me.emailMode, onentrar: () => iniciar() });
   if (!me.user.onboarded) return mostrarQuestionario({ nome: me.user.name, onfim: () => iniciar() });
   esconderEntrada();
+  chat.convId = null; // força a rota, no fim, a recarregar a conversa atual (a menos que a pessoa já pergunte algo antes disso)
   usuario = me.user;
   mostrarUsuario(me.user);
   // status e modelos rodam em paralelo: conferir o FreeLLMAPI e o Ollama pode levar uns 2 s quando um deles está
@@ -193,10 +196,9 @@ async function iniciar() {
     inicioAplicado = true;
     if (!location.hash || location.hash === '#/') {
       const pref = await pedir('/api/settings', C.Preferencias).then((p) => p.pagina_inicial).catch(() => 'chat');
-      if (pref !== 'chat') history.replaceState(null, '', `#/${pref}`);
+      if (pref !== 'chat' && !criandoConversa() && !chat.convId) history.replaceState(null, '', `#/${pref}`);
     }
   }
-  chat.convId = null; // força a rota a recarregar a conversa atual
   skills.refresh();
   await rota();
   conferirRascunho();

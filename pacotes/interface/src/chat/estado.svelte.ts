@@ -70,10 +70,14 @@ const salvo = () => { try { return (localStorage.getItem('model') || MODELO_PADR
 export const rotuloModelo = (id: string | null | undefined) => chat.marcas.find((m) => m.id === id)?.label ?? (id === 'auto' ? 'Automático' : nomeModelo(id));
 
 // ---------- conversas ----------
+let ultimaLista = 0; // a resposta de uma busca antiga que chega atrasada não troca a lista da nova
 export async function carregarConversas() {
+  const esta = ++ultimaLista;
   try {
     const termo = chat.busca.trim();
-    chat.conversas = (await pedir(`/api/conversations${termo ? `?q=${encodeURIComponent(termo)}` : ''}`, C.ListaConversas)).conversations;
+    const { conversations } = await pedir(`/api/conversations${termo ? `?q=${encodeURIComponent(termo)}` : ''}`, C.ListaConversas);
+    if (esta !== ultimaLista) return;
+    chat.conversas = conversations;
   } catch (e) { toast(mensagemDe(e)); }
   chat.listaCarregada = true;
 }
@@ -90,7 +94,8 @@ export async function abrirConversa(id: string, { manterRolagem = false } = {}) 
     if (esta !== ultimaAbertura) return;
     chat.convId = c.id; chat.titulo = c.title === 'Nova conversa' ? '' : c.title; chat.modeloConversa = c.model;
     const vivo = fluxos.get(c.id);
-    chat.mensagens = c.messages ?? []; chat.resposta = vivo?.resposta ?? null; chat.temporaria = null; chat.transmitindo = Boolean(vivo);
+    chat.mensagens = c.messages ?? []; chat.resposta = vivo?.resposta ?? null; chat.transmitindo = Boolean(vivo);
+    chat.temporaria = c.messages?.at(-1)?.role === 'user' ? null : vivo?.temporaria ?? null; // pergunta a caminho, que o servidor ainda não guardou
     chat.modelo = c.model.replace(/^bugo-/, 'gyde-');
     document.title = c.title === 'Nova conversa' ? 'Gyde' : `${c.title} · Gyde`;
     if (!manterRolagem) chat.rolar++;
@@ -274,7 +279,7 @@ export async function enviar({ mode = 'new', messageId, content, attachments }: 
       buffer = lidos.resto;
       for (const ev of lidos.eventos) {
         if (ev.type === 'user') {
-          aceita = true;
+          aceita = true; fluxo.temporaria = null;
           const m = C.Mensagem.parse(ev.message);
           if (atual() && !chat.mensagens.some((x) => x.id === m.id)) { if (chat.temporaria) chat.chaves[m.id] = chat.temporaria.id; chat.mensagens.push(m); }
           if (atual()) chat.temporaria = null;

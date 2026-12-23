@@ -108,7 +108,7 @@ try {
     await aoVivo.ir(`${servidor.base}/?r=${Math.random()}#/agente/${s.id}`, 2500);
     await aoVivo.esperar(`document.querySelector('#agenteView textarea') !== null`);
     await aoVivo.avaliar(`(()=>{ const t = document.querySelector('#agenteView textarea'); t.value = 'CIDADE-AO-VIVO: corrija a soma e crie um arquivo'; t.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('#agenteView form').requestSubmit(); return 1; })()`);
-    await aoVivo.esperar(`document.querySelector('.forja-turno') !== null`, 5000);
+    await aoVivo.esperar(`document.querySelector('.forja-turno') !== null && document.querySelector('#abaCidade') !== null`);
     await aoVivo.avaliar(`document.querySelector('#abaCidade').click()`);
     // o HUD fica 4,5 s na tela; as últimas atividades ficam registradas na seção (data-atividades), sem depender do tempo
     const feitas = `(document.querySelector('.cidade')?.dataset.atividades ?? '').split(' | ')`;
