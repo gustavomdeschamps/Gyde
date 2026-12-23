@@ -1,6 +1,7 @@
-// Conteúdo que não é só texto: fórmulas nas respostas. Tudo com o provedor de IA falso (ECO devolve o texto pedido).
+// Conteúdo que não é só texto: fórmulas nas respostas e arquivos do Word, Excel e PowerPoint anexados. Tudo com o provedor de IA falso (ECO devolve o texto pedido).
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { zipSync, strToU8 } from 'fflate';
 import { subirServidor, abrirNavegador, clienteApi, placar } from './ajuda.mjs';
 import { provedorFalso } from './provedor-falso.mjs';
 
@@ -24,6 +25,21 @@ const fotografar = async (nome) => {
   }
   await avaliar(`document.documentElement.removeAttribute('data-theme'); 1`);
 };
+
+// arquivos mínimos do Office, montados aqui
+const ligacoes = (...l) => `<Relationships>${l.map(([id, tipo, alvo]) => `<Relationship Id="${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/${tipo}" Target="${alvo}"/>`).join('')}</Relationships>`;
+const zip = (partes) => Buffer.from(zipSync(Object.fromEntries(Object.entries(partes).map(([n, t]) => [n, strToU8(t)])))).toString('base64');
+const DOCX = zip({ '_rels/.rels': ligacoes(['a', 'officeDocument', 'word/document.xml']), 'word/document.xml': '<w:document><w:body><w:p><w:r><w:t>Trabalho sobre o SOL-AMARELO</w:t></w:r></w:p></w:body></w:document>' });
+const XLSX = zip({ '_rels/.rels': ligacoes(['a', 'officeDocument', 'xl/workbook.xml']), 'xl/workbook.xml': '<workbook><sheets><sheet name="Notas" sheetId="1" r:id="r1"/></sheets></workbook>', 'xl/_rels/workbook.xml.rels': ligacoes(['r1', 'worksheet', 'worksheets/a.xml']), 'xl/worksheets/a.xml': '<worksheet><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>Bia</t></is></c><c r="C1"><v>9.5</v></c></row></sheetData></worksheet>' });
+const PPTX = zip({ '_rels/.rels': ligacoes(['a', 'officeDocument', 'ppt/presentation.xml']), 'ppt/presentation.xml': '<p:presentation><p:sldIdLst><p:sldId id="256" r:id="r1"/></p:sldIdLst></p:presentation>', 'ppt/_rels/presentation.xml.rels': ligacoes(['r1', 'slide', 'slides/slide1.xml']), 'ppt/slides/slide1.xml': '<p:sld><a:p><a:r><a:t>Aula de LUA-CHEIA</a:t></a:r></a:p></p:sld>' });
+const ANTIGO = Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1, 0, 0]).toString('base64');
+// entrega um arquivo como a pessoa faria: escolhendo, arrastando ou colando
+const anexar = (nome, base64, jeito) => avaliar(`(()=>{ const dt = new DataTransfer(); dt.items.add(new File([Uint8Array.from(atob('${base64}'), (c) => c.charCodeAt(0))], '${nome}'));
+  if ('${jeito}' === 'escolher') { const i = document.querySelector('#fileInput'); i.files = dt.files; i.dispatchEvent(new Event('change', { bubbles: true })); }
+  else if ('${jeito}' === 'arrastar') document.querySelector('#composer').dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
+  else document.querySelector('#input').dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: dt })); return 1; })()`);
+const etiqueta = (nome, sub) => esperar(`[...document.querySelectorAll('#attachments .chip-name')].some((n) => n.textContent === '${nome}' && n.nextElementSibling.textContent === '${sub}')`);
+
 const baixouTemml = `performance.getEntriesByType('resource').some((r) => /\\/temml-/.test(r.name))`;
 try {
   await nav.entrar(servidor.base, conta);
@@ -61,6 +77,30 @@ try {
   await nav.ir(`${servidor.base}/?r=2#/`, 1500);
   await avaliar(`(()=>{ window.__cru = null; new MutationObserver(() => { const md = document.querySelector('.msg.assistant .md'); if (md && window.__cru === null) window.__cru = md.querySelectorAll('math').length; }).observe(document.querySelector('#messages'), { childList: true, subtree: true }); location.hash = ${JSON.stringify(hash)}; return 1; })()`);
   ok('conversa salva já abre com as fórmulas desenhadas', await esperar(`window.__cru !== null`) && await avaliar(`window.__cru === 4`), String(await avaliar(`window.__cru`)));
+
+  // ---------- Word, Excel e PowerPoint ----------
+  await avaliar(`document.querySelector('#newChat').click()`);
+  await esperar(`document.querySelectorAll('.msg').length === 0`);
+  ok('o botão de escolher arquivo aceita Word, Excel e PowerPoint', await avaliar(`['.docx', '.xlsx', '.pptx', '.pdf'].every((e) => document.querySelector('#fileInput').accept.split(',').includes(e))`));
+  await anexar('trabalho.docx', DOCX, 'escolher');
+  ok('escolher um .docx: aparece como Word', await etiqueta('trabalho.docx', 'Word'));
+  await anexar('notas.xlsx', XLSX, 'arrastar');
+  ok('arrastar um .xlsx: aparece com a conta de planilhas', await etiqueta('notas.xlsx', 'Excel · 1 planilha'));
+  await anexar('aula.pptx', PPTX, 'colar');
+  ok('colar um .pptx: aparece com a conta de slides', await etiqueta('aula.pptx', 'PowerPoint · 1 slide'));
+  await fotografar('office');
+  const aviso = (texto) => esperar(`document.querySelector('#toast').textContent.includes(${JSON.stringify(texto)})`);
+  await anexar('velho.doc', ANTIGO, 'escolher');
+  ok('.doc antigo: explica como salvar no formato novo', await aviso('velho.doc está num formato antigo') && await avaliar(`/\\.docx/.test(document.querySelector('#toast').textContent)`));
+  await anexar('trancado.xlsx', ANTIGO, 'escolher');
+  ok('arquivo com senha: explica', await aviso('trancado.xlsx tem senha'));
+  await anexar('falso.pptx', Buffer.from('só um texto').toString('base64'), 'escolher');
+  ok('arquivo que só tem a extensão: explica', await aviso('falso.pptx não é um arquivo do'));
+  ok('os recusados não ficam na mensagem', await avaliar(`document.querySelectorAll('#attachments .chip-name').length === 3`));
+  await escrever('O que dizem os arquivos?');
+  await mandar(); await respondeu();
+  const recebido = JSON.stringify(ia.pedidos);
+  ok('a IA recebe o texto dos três arquivos', ['Trabalho sobre o SOL-AMARELO', '## Planilha: Notas', 'Bia |  | 9.5', '## Slide 1', 'Aula de LUA-CHEIA'].every((t) => recebido.includes(t)));
 
   ok('sem erro de JavaScript', nav.erros.length === 0, nav.erros.join(' | ').slice(0, 300));
   ok('sem resposta fora do contrato', !servidor.foraDoContrato(), servidor.foraDoContrato() ?? '');
