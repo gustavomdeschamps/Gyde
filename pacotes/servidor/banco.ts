@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import type { Db } from './tipos.ts';
-import { erroGyde, comoErro } from './tipos.ts';
+import { consulta, erroGyde, comoErro } from './tipos.ts';
 import { MIGRACOES, type Migracao } from './migracoes.ts';
 
 const COPIAS_GUARDADAS = 5;
@@ -16,6 +16,13 @@ function conferirLista(migracoes: Migracao[]) {
   migracoes.forEach((m, i) => {
     if (m.versao !== i + 1) throw new Error(`Migração fora de ordem: a posição ${i + 1} tem a versão ${m.versao}.`);
   });
+}
+
+// Tabela por tabela, sem a tabela virtual da busca: um defeito no índice não estraga nenhuma mensagem (busca.ts o refaz), e
+// conferi-lo relê todas as palavras (100 mil mensagens: 3 a 5 s com o servidor parado, contra 0,6 s).
+export function bancoIntegro(db: Db, conferencia: 'quick_check' | 'integrity_check' = 'quick_check'): boolean {
+  const tabelas = consulta<{ name: string }>(db, "SELECT name FROM sqlite_schema WHERE type = 'table' AND sql NOT LIKE 'CREATE VIRTUAL%'").all();
+  return tabelas.every((t) => Object.values(db.prepare(`PRAGMA ${conferencia}("${t.name.replaceAll('"', '""')}")`).get() ?? {})[0] === 'ok');
 }
 
 export interface ResultadoMigracao { de: number; para: number; aplicadas: string[]; copia: string | null }

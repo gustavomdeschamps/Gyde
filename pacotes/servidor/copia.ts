@@ -8,7 +8,7 @@ import path from 'node:path';
 import { unzipSync, zipSync } from 'fflate';
 import { erroGyde } from './tipos.ts';
 import { MIGRACOES } from './migracoes.ts';
-import { copiarBanco } from './banco.ts';
+import { bancoIntegro, copiarBanco } from './banco.ts';
 import { apagarPastaDoGyde } from './apagar-pasta.ts';
 
 const PENDENTE = 'restaurar-pendente';
@@ -22,7 +22,7 @@ export function validarBanco(arquivo: string) {
   let db: DatabaseSync | null = null;
   try {
     db = new DatabaseSync(arquivo, { readOnly: true });
-    if ((db.prepare('PRAGMA integrity_check').get() as { integrity_check: string }).integrity_check !== 'ok') throw new Error('o banco está corrompido');
+    if (!bancoIntegro(db, 'integrity_check')) throw new Error('o banco está corrompido');
     const versao = Number((db.prepare('PRAGMA user_version').get() as { user_version: number }).user_version);
     if (versao > MIGRACOES.length) throw new Error('a cópia é de uma versão mais nova do Gyde; atualize o Gyde antes');
     const tabelas = new Set((db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all() as { name: string }[]).map((t) => t.name));
