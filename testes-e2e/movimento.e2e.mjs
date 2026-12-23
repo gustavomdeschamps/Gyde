@@ -26,6 +26,8 @@ const VIGIA = `(() => {
     requestAnimationFrame(olhar);
   };
   requestAnimationFrame(olhar);
+  const buscar = window.fetch; // servidor lento de propósito, para ver a espera das Configurações
+  window.fetch = async (u, x) => { if (sessionStorage.__lento && String(u).includes('/api/settings')) await new Promise((r) => setTimeout(r, 2500)); return buscar(u, x); };
 })()`;
 await nav.enviar('Page.addScriptToEvaluateOnNewDocument', { source: VIGIA });
 
@@ -175,6 +177,14 @@ try {
   await conferirLeveza('troca de tema');
   await nav.ir(`${servidor.base}/?r=4#/`, 2000);
   ok('o tema escolhido continua depois de recarregar', await avaliar(`${tema} === 'dark' && localStorage.getItem('theme') === 'dark'`));
+
+  // ---------- Configurações com o servidor lento: abrem na hora, mas não deixam editar por cima do que já estava salvo ----------
+  await avaliar(`fetch('/api/settings', { method: 'PUT', headers: { 'x-gyde': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ about_user: 'Texto já salvo' }) }).then(() => { sessionStorage.__lento = '1'; })`);
+  await clicar('#openSettings'); await clicar('[data-aba="ia"]');
+  const sobre = `document.querySelector('[data-painel="ia"] textarea')`;
+  ok('Configurações abrem sem esperar o servidor, e o campo ainda não aceita edição', await avaliar(`(()=>{ ${sobre}.focus(); return document.querySelector('#settingsDialog').open && document.activeElement !== ${sobre}; })()`));
+  ok('quando os dados chegam, o texto salvo aparece e dá para editar', await esperar(`${sobre}.value === 'Texto já salvo' && (${sobre}.focus(), document.activeElement === ${sobre})`, 8000));
+  await avaliar(`sessionStorage.removeItem('__lento'), document.querySelector('#settingsDialog').close(), 1`);
 
   // ---------- menos movimento: tudo direto no estado final ----------
   // aqui só se confere o estado final (prazo folgado para máquina carregada); quem prova que nada animou é o __vigia, no fim
