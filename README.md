@@ -270,8 +270,8 @@ não espera sem avisar. O app de desktop é Electron: sobe o servidor num proces
 ## Avaliação da IA
 
 A escolha dos modelos vem de chamadas reais, corrigidas automaticamente (código rodando contra testes, SQL num banco de
-verdade, arquivos conferidos no disco), em 17 categorias. Nas medições de 09/11/2026, com as chaves grátis ligadas
-direto, o melhor modelo no chat acertou 44 de 48 tarefas, e a Forja (NVIDIA + Groq) completou 7 de 8 cenários. Em 18/11/2026, o guia de estilo novo com a verificação do código
+verdade, arquivos conferidos no disco), em 18 categorias. Em 22/12/2026, com 36 tarefas de texto feitas até duas vezes, o melhor
+modelo no chat acertou 70 das 71 que respondeu. Em 09/11/2026, a Forja (NVIDIA + Groq) completou 7 de 8 cenários. Em 18/11/2026, o guia de estilo novo com a verificação do código
 subiu a nota das respostas de 97% para 99% (+3 pontos, intervalo de 90% de +1 a +4, 80 respostas de cada lado); o
 código das respostas rodou em 98% contra 87%. Resumo
 e dados brutos em [docs/avaliacao](docs/avaliacao/README.md). Amostras pequenas: servem para comparar, não como

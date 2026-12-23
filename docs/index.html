@@ -169,10 +169,10 @@
         <div class="numero"><b>…</b><span>carregando os resultados</span></div>
       </div>
       <table class="tabela" id="numeros-tabela" hidden>
-        <thead><tr><th>Modelo (provedor)</th><th>Acertos nas tarefas do Gyde</th><th>Tempo mediano</th></tr></thead>
+        <thead><tr><th>Modelo (provedor)</th><th>Acertos nas tarefas do Gyde</th><th>Até o primeiro texto (mediana)</th></tr></thead>
         <tbody></tbody>
       </table>
-      <p class="aviso">Amostras pequenas (2 a 3 tentativas por caso): servem para comparar, não como garantia. Os modelos grátis mudam de um dia para o outro. Detalhes em <a href="https://github.com/gustavomdeschamps/Gyde/blob/main/docs/avaliacao/README.md">docs/avaliacao</a>.</p>
+      <p class="aviso">Chat medido em 22/12/2026 e Forja em 09/11/2026. Amostras pequenas (até 2 tentativas por tarefa no chat): servem para comparar, não como garantia. Os modelos grátis mudam de um dia para o outro. Detalhes em <a href="https://github.com/gustavomdeschamps/Gyde/blob/main/docs/avaliacao/README.md">docs/avaliacao</a>.</p>
     </div></section>
 
     <section id="duvidas"><div class="largura">
@@ -209,28 +209,28 @@
     (async () => {
       const cartoes = document.getElementById('numeros-cartoes');
       try {
-        // medições de 09/11/2026 com os provedores ligados direto (NVIDIA, Google e Groq), a configuração atual do Gyde
-        const arquivos = ['avaliacao/provedor-nvidia-2026-11-09.json', 'avaliacao/provedor-google-2026-11-09.json', 'avaliacao/provedor-groq-2026-11-09.json', 'avaliacao/forja-nvidia-groq-2026-11-09.json'];
+        // chat: 22/12/2026; Forja: 09/11/2026. Provedores ligados direto (NVIDIA, Google e Groq), como no Gyde
+        const arquivos = ['avaliacao/modelos-2026-12-22-nvidia.json', 'avaliacao/modelos-2026-12-22-google.json', 'avaliacao/modelos-2026-12-22-groq.json', 'avaliacao/forja-nvidia-groq-2026-11-09.json'];
         const lidos = await Promise.all(arquivos.map((u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u); return r.json(); })));
         const modelos = { resultados: lidos.slice(0, 3).flatMap((j) => j.resultados) };
         const forja = lidos[3];
         const porModelo = {};
         for (const r of modelos.resultados) {
-          if (r.erro) continue; // limite do provedor naquele minuto: não conta como erro do modelo
+          if (r.erro || r.categoria === 'visao') continue; // sem resposta não é erro do modelo; imagem fica na tabela do repositório
           const m = (porModelo[r.modelo] ??= { ok: 0, n: 0, ms: [] });
           m.n++; if (r.ok) m.ok++; m.ms.push(r.ms);
         }
         // "nvidia:poolside/laguna-xs-2.1" vira "laguna-xs-2.1 (NVIDIA)"
-        const nome = (id) => { const [prov, mod] = id.includes(':') ? id.split(/:(.*)/) : ['', id]; return `${mod.split('/').pop()}${prov ? ` (${{ nvidia: 'NVIDIA', google: 'Google', groq: 'Groq' }[prov] ?? prov})` : ''}`; };
+        const nome = (id) => { const direto = id.endsWith('#direto'), [prov, mod] = id.includes(':') ? id.split(/:(.*)/) : ['', id]; return `${mod.split('/').pop().replace('#direto', '')}${direto ? ', sem raciocínio' : ''}${prov ? ` (${{ nvidia: 'NVIDIA', google: 'Google', groq: 'Groq' }[prov] ?? prov})` : ''}`; };
         const mediana = (xs) => { const s = [...xs].sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; };
-        const linhas = Object.entries(porModelo).filter(([, m]) => m.n >= 15).sort((a, b) => b[1].ok / b[1].n - a[1].ok / a[1].n || mediana(a[1].ms) - mediana(b[1].ms));
+        const linhas = Object.entries(porModelo).filter(([, m]) => m.n >= 15).sort((a, b) => (b[1].ok + 2) / (b[1].n + 4) - (a[1].ok + 2) / (a[1].n + 4) || mediana(a[1].ms) - mediana(b[1].ms));
         const forjaOk = forja.resultados.filter((r) => r.ok).length;
         const melhor = linhas[0];
         cartoes.innerHTML = '';
         const cartao = (grande, texto) => { const d = document.createElement('div'); d.className = 'numero'; d.innerHTML = '<b></b><span></span>'; d.firstChild.textContent = grande; d.lastChild.textContent = texto; cartoes.append(d); };
         cartao(`${forjaOk} de ${forja.resultados.length}`, 'cenários completos da Forja com IA real (NVIDIA + Groq): corrigir bug sem mexer no teste, preservar o que você não salvou, mudar API e tela juntas');
         cartao(`${melhor[1].ok} de ${melhor[1].n}`, `tarefas certas do melhor modelo no chat (${nome(melhor[0])}), com código rodando contra testes`);
-        cartao(`${(mediana(melhor[1].ms) / 1000).toFixed(1).replace('.', ',')} s`, 'tempo mediano de resposta desse modelo');
+        cartao(`${(mediana(melhor[1].ms) / 1000).toFixed(1).replace('.', ',')} s`, 'até o primeiro texto desse modelo (metade das vezes foi mais rápido)');
         const corpo = document.querySelector('#numeros-tabela tbody');
         for (const [chave, m] of linhas) {
           const tr = document.createElement('tr');
