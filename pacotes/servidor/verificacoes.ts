@@ -5,7 +5,7 @@ import { execFile } from 'node:child_process';
 import { accessSync, constants, statfsSync } from 'node:fs';
 import type { Express } from 'express';
 import type { AsyncRoute, Db } from './tipos.ts';
-import { consulta } from './tipos.ts';
+import { bancoIntegro } from './banco.ts';
 import * as C from '../compartilhado/contratos.ts';
 import { responder } from './contratos-servidor.ts';
 
@@ -42,12 +42,7 @@ export function setupVerificacoes(app: Express, { db, dataDir, testarIA, temCone
     const itens: Item[] = [];
     itens.push({ id: 'servidor', nome: 'Servidor do Gyde', estado: 'ok', detalhe: `Rodando com Node ${process.versions.node}.`, acao: null });
     let integro = false;
-    // tabela por tabela, sem a tabela virtual da busca: a conferência dela relê todas as palavras (100 mil mensagens: 3 a 5 s
-    // com o servidor parado, contra 0,6 s), e ela é refeita das mensagens se estragar
-    try {
-      const tabelas = consulta<{ name: string }>(db, "SELECT name FROM pragma_table_list WHERE schema = 'main' AND type <> 'virtual'").all();
-      integro = tabelas.every((t) => consulta<{ quick_check: string }>(db, `PRAGMA quick_check("${t.name}")`).get()?.quick_check === 'ok');
-    } catch { /* abaixo */ }
+    try { integro = bancoIntegro(db); } catch { /* abaixo */ }
     itens.push(integro
       ? { id: 'banco', nome: 'Banco de dados', estado: 'ok', detalhe: 'Conferido sem erros.', acao: null }
       : { id: 'banco', nome: 'Banco de dados', estado: 'erro', detalhe: 'A conferência do banco achou problema.', acao: 'Em Configurações > Privacidade e dados, restaure a cópia de segurança mais recente (o Gyde guarda uma por dia na pasta copias-banco, dentro da pasta de dados).' });
