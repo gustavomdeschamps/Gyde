@@ -1,7 +1,7 @@
 {
   "name": "gyde-monorepo",
   "productName": "Gyde",
-  "version": "2.12.0",
+  "version": "2.13.0",
   "private": true,
   "license": "MIT",
   "description": "Gyde, IA em português para pesquisar, aprender, escrever e construir, com modelos grátis.",
@@ -31,8 +31,8 @@
     "teste:instalacao": "npm run dist:win && node testes-e2e/instalacao.mjs"
   },
   "dependencies": {
-    "@gyde/desktop": "2.12.0",
-    "@gyde/servidor": "2.12.0"
+    "@gyde/desktop": "2.13.0",
+    "@gyde/servidor": "2.13.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -3,7 +3,7 @@
 As extensões seguem a versão do app desde a 2.1.0. Histórico da extensão do VS Code:
 [pacotes/extensao-vscode/CHANGELOG.md](pacotes/extensao-vscode/CHANGELOG.md).
 
-## 2.13.0 (em preparo)
+## 2.13.0
 
 ### Abertura nova
 - Curta e só do Gyde: uma luz percorre a trilha do logo e termina na tela de entrada, em poucos segundos. Um clique ou uma

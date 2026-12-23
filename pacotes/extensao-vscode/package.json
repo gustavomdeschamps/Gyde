@@ -2,7 +2,7 @@
   "name": "gyde",
   "displayName": "Gyde: IA que ensina e revisa o seu código",
   "description": "IA em português e grátis: explica o código, mostra onde está o erro e por quê, revisa arquivos e conversa no chat da barra lateral.",
-  "version": "2.12.0",
+  "version": "2.13.0",
   "publisher": "gustavomdeschamps",
   "author": {
     "name": "Gustavo Moreira Deschamps"

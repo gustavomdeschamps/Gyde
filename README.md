@@ -417,6 +417,9 @@ escuro, e celular). O CI do GitHub roda tudo isso em Windows, Linux e macOS.
   atualização automática foi testada no Windows 11, não no Windows 10.
 - A **Cidade** mostra até 1500 arquivos por projeto. Em placa de vídeo muito antiga ela pode ficar lenta: a **Lista**
   mostra o mesmo em texto.
+- Do **Word** e do **PowerPoint** o Gyde lê o texto e as tabelas, mas não cabeçalhos, anotações do apresentador, gráficos nem
+  imagens. A Forja não recebe esses arquivos.
+- As **imagens criadas** continuam na pasta de dados depois que a conversa é apagada.
 - Os modelos grátis variam de um dia para o outro. A ordem dos modelos foi escolhida por uma avaliação pequena
   (veja "Avaliação da IA"), que serve para comparar, não como garantia.
 - A Forja só funciona no modo pessoal (rodando no seu PC), e só roda comandos no Windows: a proteção contra comandos

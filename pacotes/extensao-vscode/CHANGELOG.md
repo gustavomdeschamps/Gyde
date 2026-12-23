@@ -1,5 +1,8 @@
 # Novidades
 
+## 2.13.0 (junto com o Gyde 2.13.0)
+- Uma resposta não consegue mais trazer estilo que cubra o painel. O resto acompanha o app.
+
 ## 2.12.0 (junto com o Gyde 2.12.0)
 - Sem mudanças na extensão: a versão acompanha o app.
 
