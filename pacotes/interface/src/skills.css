@@ -8,16 +8,16 @@
 a.btn { text-decoration: none; color: inherit; }
 
 .tabs { display: inline-flex; gap: 4px; padding: 4px; background: var(--bg-soft); border: 1px solid var(--border); border-radius: 13px; margin-bottom: 18px; }
-.tab { border: 0; background: none; padding: 7px 14px; border-radius: 10px; font-weight: 600; font-size: 14px; color: var(--text-soft); display: flex; align-items: center; gap: 8px; transition: background-color var(--t2) var(--ease), color var(--t2) var(--ease), box-shadow var(--t2) var(--ease); }
+.tab { border: 0; background: none; padding: 7px 14px; border-radius: 10px; font-weight: 600; font-size: 14px; color: var(--text-soft); display: flex; align-items: center; gap: 8px; transition: background-color var(--t2) var(--ease), color var(--t2) var(--ease), box-shadow var(--t2) var(--ease), transform var(--t1) var(--ease); }
 .tab span { font-size: 12px; min-width: 20px; padding: 0 6px; border-radius: 99px; background: var(--hover); color: var(--text-faint); }
 .tab:hover { color: var(--text); }
-.tab.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--border-strong); }
+.tab.active { color: var(--text); }
 .tab.active span { background: var(--accent-soft); color: var(--accent-text); }
 
 code.cmd { font: 600 13px var(--mono); color: var(--accent-text); background: var(--accent-soft); padding: 3px 9px; border-radius: 8px; }
 .empty-state { text-align: center; padding: 48px 16px; border: 1px dashed var(--border-strong); border-radius: 18px; color: var(--text-soft); animation: fade var(--t3) var(--ease); }
 
-.skill-detail { margin-top: 10px; display: grid; gap: 18px; animation: rise var(--t3) var(--ease) both; }
+.skill-detail { margin-top: 10px; display: grid; gap: 18px; }
 .skill-detail header { display: flex; gap: 16px; align-items: center; }
 .skill-detail h1 { margin: 0 0 4px; font: 800 28px/1.15 var(--font-display); letter-spacing: -.03em; }
 .skill-detail header p { margin: 0; color: var(--text-soft); }
@@ -52,7 +52,7 @@ code.cmd { font: 600 13px var(--mono); color: var(--accent-text); background: va
 .skill-chip { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; color: var(--accent-text); background: var(--accent-soft); border-radius: 99px; padding: 3px 11px 3px 4px; }
 
 /* Menu de comandos "/" */
-.slash-menu { position: absolute; left: 8px; right: 8px; bottom: calc(100% + 8px); background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow-lg); padding: 6px; max-height: 300px; overflow-y: auto; z-index: 5; animation: pop-in var(--t2) var(--ease); transform-origin: bottom left; }
+.slash-menu { position: absolute; left: 8px; right: 8px; bottom: calc(100% + 8px); background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow-lg); padding: 6px; max-height: 300px; overflow-y: auto; z-index: 5; transform-origin: bottom left; }
 .slash-title { font: 700 11px var(--font); text-transform: uppercase; letter-spacing: .06em; color: var(--text-faint); padding: 6px 10px 4px; }
 .slash-item { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: none; text-align: left; padding: 8px 10px; border-radius: 10px; transition: background-color var(--t1) var(--ease); }
 .slash-item.active, .slash-item:hover { background: var(--hover); }
@@ -112,7 +112,7 @@ code.cmd { font: 600 13px var(--mono); color: var(--accent-text); background: va
 .sk-limpar svg { width: 18px; height: 18px; }
 .sk-exemplos { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 13.5px; color: var(--text-faint); }
 .sk-exemplos span { margin-right: 2px; }
-.sk-exemplos button { border: 1px solid var(--border); background: var(--bg-soft); color: var(--text-soft); border-radius: 99px; padding: 3px 11px; font-size: 13px; transition: border-color var(--t2) var(--ease), color var(--t2) var(--ease); }
+.sk-exemplos button { border: 1px solid var(--border); background: var(--bg-soft); color: var(--text-soft); border-radius: 99px; padding: 3px 11px; font-size: 13px; transition: border-color var(--t2) var(--ease), color var(--t2) var(--ease), transform var(--t1) var(--ease); }
 .sk-exemplos button:hover { border-color: var(--accent); color: var(--accent-text); }
 
 .sk-secao { margin-top: 30px; }
@@ -175,7 +175,7 @@ code.cmd { font: 600 13px var(--mono); color: var(--accent-text); background: va
 
 /* Filtro por categoria */
 .sk-filtros { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-.sk-filtros button { --cat: var(--accent); display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: var(--surface); border-radius: 99px; padding: 5px 12px 5px 10px; font-size: 13px; font-weight: 600; color: var(--text-soft); transition: border-color var(--t2) var(--ease), background-color var(--t2) var(--ease), color var(--t2) var(--ease); }
+.sk-filtros button { --cat: var(--accent); display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: var(--surface); border-radius: 99px; padding: 5px 12px 5px 10px; font-size: 13px; font-weight: 600; color: var(--text-soft); transition: border-color var(--t2) var(--ease), background-color var(--t2) var(--ease), color var(--t2) var(--ease), transform var(--t1) var(--ease); }
 .sk-filtros button svg { width: 15px; height: 15px; color: color-mix(in srgb, var(--cat) 78%, var(--text)); }
 .sk-filtros button span { font-size: 12px; font-weight: 500; color: var(--text-faint); }
 .sk-filtros button:hover { border-color: var(--border-strong); color: var(--text); }

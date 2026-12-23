@@ -3,11 +3,11 @@
 .ag-vazio { text-align: center; color: var(--text-soft); padding: 12vh 0 20px; animation: rise var(--t3) var(--ease) both; }
 .ag-vazio h2 { font: 700 26px/1.2 var(--font-display); letter-spacing: -.02em; color: var(--text); margin: 14px 0 6px; }
 .ag-sugestoes { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
-.ag-sugestoes button { border: 1px solid var(--border); background: var(--surface); padding: 8px 14px; border-radius: 99px; font-size: 13.5px; color: var(--text-soft); transition: border-color var(--t2) var(--ease), color var(--t2) var(--ease); }
+.ag-sugestoes button { border: 1px solid var(--border); background: var(--surface); padding: 8px 14px; border-radius: 99px; font-size: 13.5px; color: var(--text-soft); transition: border-color var(--t2) var(--ease), color var(--t2) var(--ease), transform var(--t1) var(--ease); }
 .ag-sugestoes button:hover { border-color: var(--accent); color: var(--text); }
 .ag-dica { margin-top: 18px; font-size: 13px; color: var(--text-faint); }
 .ag-dica kbd { font: 600 12px var(--mono); padding: 1px 6px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 6px; background: var(--surface); color: var(--text-soft); }
-.ag-passo { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 8px 12px; animation: rise var(--t2) var(--ease); transition: border-color var(--t2) var(--ease); }
+.ag-passo { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 8px 12px; transition: border-color var(--t2) var(--ease); }
 .ag-passo.rodando { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); }
 .ag-passo.falhou { border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); }
 .ag-cab { display: flex; align-items: center; gap: 10px; }
@@ -29,13 +29,7 @@
 .ag-diff .mais { background: color-mix(in srgb, var(--success) 14%, transparent); color: color-mix(in srgb, var(--success) 75%, var(--text)); }
 .ag-diff .igual { color: var(--text-soft); }
 .ag-diff .nota { margin-top: 6px; font-family: var(--font); color: var(--text-faint); }
-.ag-pensando { color: var(--text-faint); font-size: 13px; display: flex; align-items: center; gap: 4px; padding-left: 4px; }
-.ag-pensando i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: ag-onda 1s ease-in-out infinite; }
-.ag-pensando i:nth-child(2) { animation-delay: .15s; }
-.ag-pensando i:nth-child(3) { animation-delay: .3s; }
-/* onda (como o "digitando..."), ligada ao trabalho real da Forja: some quando ela termina */
-@keyframes ag-onda { 50% { transform: translateY(-3px); } }
-@media (prefers-reduced-motion: reduce) { .ag-pensando i { animation: none; } }
+.ag-pensando { color: var(--text-faint); font-size: 13px; display: flex; align-items: center; gap: 10px; padding-left: 4px; }
 
 /* ===== Forja como chat ===== */
 .forja-chat { display: flex; flex-direction: column; height: 100%; }
@@ -46,7 +40,6 @@
 .forja-marca svg { width: 17px; height: 17px; }
 .forja-marca.grande { width: 56px; height: 56px; border-radius: 16px; margin: 0 auto; box-shadow: var(--shadow); }
 .forja-marca.grande svg { width: 30px; height: 30px; }
-.forja-turno { animation: rise var(--t3) var(--ease) both; }
 .forja-cab { width: 100%; display: flex; align-items: center; gap: 10px; border: 0; background: none; padding: 4px 0; color: var(--text-soft); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
 .forja-cab:hover .forja-status { color: var(--text); }
 .forja-status { transition: color var(--t2) var(--ease); white-space: nowrap; }
@@ -77,7 +70,7 @@
 .forja-anexos { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 4px; }
 .forja-anexos:empty { display: none; }
 .forja-anexos:not(:empty) { margin-bottom: 6px; }
-.forja-anexo { display: inline-flex; align-items: center; gap: 8px; max-width: 240px; padding: 4px 6px 4px 4px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); font-size: 12.5px; animation: pop-in var(--t2) var(--ease); }
+.forja-anexo { display: inline-flex; align-items: center; gap: 8px; max-width: 240px; padding: 4px 6px 4px 4px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); font-size: 12.5px; }
 .forja-anexo img { width: 34px; height: 34px; object-fit: cover; border-radius: 8px; }
 .forja-anexo > svg { width: 18px; height: 18px; margin: 0 4px; color: var(--accent-text); }
 .forja-anexo span { display: grid; min-width: 0; }
@@ -152,7 +145,7 @@
 .on + .forja-proj-txt small { font-family: var(--mono); } /* só o caminho da pasta; aviso é texto normal */
 .forja-proj-txt small { font-size: 12px; color: var(--text-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .forja-proj-seta { color: var(--text-faint); flex: none; }
-.forja-menu { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; width: min(420px, calc(100vw - 32px)); padding: 6px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-lg); animation: rise var(--t2) var(--ease); }
+.forja-menu { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; width: min(420px, calc(100vw - 32px)); padding: 6px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-lg); transform-origin: top left; }
 .forja-menu > button, .forja-menu > a { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 10px; background: none; color: var(--text); text-align: left; }
 .forja-menu > button:hover, .forja-menu > a:hover, .forja-menu > a:focus-visible, .forja-menu > button:focus-visible { background: var(--hover); outline: none; }
 .forja-menu svg { width: 18px; height: 18px; color: var(--accent-text); flex: none; }
@@ -201,9 +194,10 @@
 
 /* ---------- Abas da Forja e Cidade do código ---------- */
 .forja-abas { display: flex; gap: 4px; padding: 6px 16px 0; border-bottom: 1px solid var(--border); }
-.forja-abas button { appearance: none; border: 0; background: none; color: var(--text-soft); font: inherit; font-size: 13.5px; font-weight: 600; padding: 8px 12px 9px; border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: pointer; border-radius: 8px 8px 0 0; }
+.forja-abas button { appearance: none; border: 0; background: none; color: var(--text-soft); font: inherit; font-size: 13.5px; font-weight: 600; padding: 8px 12px 11px; margin-bottom: -1px; cursor: pointer; border-radius: 8px 8px 0 0; }
 .forja-abas button:hover:not(:disabled) { color: var(--text); background: var(--hover); }
-.forja-abas button[aria-selected="true"] { color: var(--accent-text); border-bottom-color: var(--accent); }
+.forja-abas button[aria-selected="true"] { color: var(--accent-text); }
+.forja-abas button[aria-selected="true"]::before { top: auto; height: 2px; border-radius: 0; background: var(--accent); }
 .forja-abas button:disabled { opacity: .5; cursor: not-allowed; }
 .forja-abas button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 

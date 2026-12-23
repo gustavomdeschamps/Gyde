@@ -6,6 +6,9 @@
   import type { TSessaoForja } from '$contratos';
   import { desktop } from '../desktop.ts';
   import { pedir, enviar, corpo, mensagemDe } from '../api.ts';
+  import { flip } from 'svelte/animate';
+  import { fade } from 'svelte/transition';
+  import { abre, fecha, marcador, tempo } from '../movimento.ts';
   import { ic } from './icones.ts';
   import { aplicar, fecharPendentes, type Item, type Evento } from './estado.ts';
   import Turno from './Turno.svelte';
@@ -279,7 +282,7 @@
         <span class="forja-proj-seta">{@html ic.baixo}</span>
       </button>
       {#if menuAberto}
-        <div class="forja-menu" id="forjaMenu">
+        <div class="forja-menu" id="forjaMenu" in:abre out:fecha>
           <button type="button" onclick={conectarPasta}>{@html ic.pasta}<span><b>{sessao ? 'Abrir outra pasta…' : 'Conectar uma pasta…'}</b><small>Abre o Explorador de Arquivos</small></span></button>
           {#if outros.length}
             <p class="forja-menu-rot">Recentes</p>
@@ -302,7 +305,7 @@
   </header>
 
   {#if sessao}
-    <div class="forja-abas" role="tablist" aria-label="Forja">
+    <div class="forja-abas" role="tablist" aria-label="Forja" use:marcador={vista}>
       <button type="button" role="tab" id="abaConversa" aria-selected={vista === 'conversa'} aria-controls="painelForja" onclick={() => (vista = 'conversa')}>Conversa</button>
       <button type="button" role="tab" id="abaCidade" aria-selected={vista === 'cidade'} aria-controls="painelForja" disabled={!sessao.pastaEstado.ok} title={sessao.pastaEstado.ok ? 'A pasta do projeto vista como uma cidade' : 'Reconecte a pasta para ver a cidade'} onclick={() => (vista = 'cidade')}>Cidade</button>
     </div>
@@ -363,7 +366,7 @@
         <div class="forja-desfeito" role="status">{@html ic.pasta}<span><b>Pasta reconectada</b> {it.para}</span></div>
       {/if}
     {/each}
-  </div>{#if itens.length && longeDoFim}<button type="button" class="ir-fim" onclick={descer} aria-label="Ir para o fim da conversa">{@html ic.baixo}</button>{/if}</div>
+  </div>{#if itens.length && longeDoFim}<button type="button" class="ir-fim" onclick={descer} aria-label="Ir para o fim da conversa" in:abre out:fecha>{@html ic.baixo}</button>{/if}</div>
 
   <form class="composer forja-composer" class:dragging={arrastando} onsubmit={(e) => { e.preventDefault(); if (controle) controle.abort(); else enviarTarefa(); }}
     ondragover={(e) => { if (!id) return; e.preventDefault(); arrastando = true; }}
@@ -372,13 +375,13 @@
     {#if id}<div class="drop-hint">Solte as imagens ou arquivos para anexar</div>{/if}
     {#if anexos.length}
       <div class="forja-anexos">
-        {#each anexos as a, i}
-          <span class="forja-anexo">{#if a.tipo === 'imagem'}<img src={a.dataUrl} alt="">{:else}{@html ic.ler}{/if}<span>{a.nome}<small>{tamanho(a.tamanho)}</small></span><button type="button" aria-label="Tirar {a.nome}" onclick={() => anexos.splice(i, 1)}>{@html ic.fechar}</button></span>
+        {#each anexos as a, i (a)}
+          <span class="forja-anexo" in:abre|global out:fecha animate:flip={{ duration: tempo('t2') }}>{#if a.tipo === 'imagem'}<img src={a.dataUrl} alt="">{:else}{@html ic.ler}{/if}<span>{a.nome}<small>{tamanho(a.tamanho)}</small></span><button type="button" aria-label="Tirar {a.nome}" onclick={() => anexos.splice(i, 1)}>{@html ic.fechar}</button></span>
         {/each}
       </div>
     {/if}
     {#if menuCampo}
-      <ul class="forja-menu-campo" id="forjaMenuCampo" role="listbox" aria-label={menuCampo.tipo === 'comando' ? 'Comandos da Forja' : 'Arquivos do projeto'}>
+      <ul class="forja-menu-campo" in:fade={{ duration: tempo('t1') }} id="forjaMenuCampo" role="listbox" aria-label={menuCampo.tipo === 'comando' ? 'Comandos da Forja' : 'Arquivos do projeto'}>
         {#each menuCampo.itens as item, i (item.rotulo + (item.descricao ?? ''))}
           <li id="forjaMenuItem{i}" role="option" aria-selected={i === ativo} class:ativo={i === ativo} onmousedown={(e) => { e.preventDefault(); escolherItem(item); }} onmouseenter={() => (ativo = i)}>
             <b>{item.rotulo}</b>{#if item.descricao}<span>{item.descricao}</span>{/if}

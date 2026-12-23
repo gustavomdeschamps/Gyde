@@ -6,6 +6,7 @@
   import type { TSkill, TItemLoja, TObjetivosSkills, TPacoteSkills } from '$contratos';
   import { pedir, corpo, mensagemDe } from '../api.ts';
   import { toast } from '../util.ts';
+  import { marcador, saindo } from '../movimento.ts';
   import EditorSkill from './EditorSkill.svelte';
   import { skillsState, definirSkills } from './estado.svelte.ts';
   import { corDe, notaPacote, notaSkill, textoDoTeste } from './catalogo.ts';
@@ -226,7 +227,7 @@
       </div>
     </header>
 
-    <div class="tabs" role="tablist" aria-label="Partes da tela de Skills">
+    <div class="tabs" role="tablist" aria-label="Partes da tela de Skills" use:marcador={aba}>
       {#each ABAS as [a, rotulo]}
         <button role="tab" class="tab" class:active={aba === a} aria-selected={aba === a} onclick={() => trocarAba(a)}>{#if a === 'loja'}{@html svgIcone('store')}{/if}{rotulo}<span>{contagem(a)}</span></button>
       {/each}
@@ -325,7 +326,7 @@
 
 {#if itemLoja}
   {@const s = itemLoja}
-  <dialog class="dialog wide-dialog" bind:this={dialogoLoja} onclose={() => (itemLoja = null)}>
+  <dialog class="dialog wide-dialog" bind:this={dialogoLoja} onclose={() => (itemLoja = null)} out:saindo>
     <form method="dialog" class="skill-detail loja-detail" onsubmit={(e) => instalarDaLoja(e, s)}>
       <header>{@render marca(s.icone, s.categoria, true)}
         <div><h1>{s.nome}</h1><p>{s.descricao}</p>

@@ -10,6 +10,10 @@ const escapar = (t: string) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').
 
 export const existeIcone = (nome: string): boolean => Object.hasOwn(ICONES, nome);
 
+// "Pensando": a trilha da marca, com a luz andando do ponto até a estrela (o movimento está em .pensando, no style.css)
+const TRILHA = '<svg viewBox="9 5 46 50" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M15 50C15 38 31 42 31 31S47 24 46 17"/><circle cx="15" cy="50" r="2"/></svg>';
+export const PENSANDO = `<span class="pensando" aria-hidden="true">${TRILHA}<span class="luz">${TRILHA}</span><i class="estrela"></i></span>`;
+
 /** SVG do ícone em texto (para {@html}). Nome desconhecido vira o ícone de interrogação, nunca um caractere solto. */
 export function icone(nome: string, rotulo?: string, classe = ''): string {
   const corpo = ICONES[nome] ?? ICONES['circle-question-mark'];

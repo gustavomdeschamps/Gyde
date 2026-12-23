@@ -5,5 +5,5 @@ import PassoAPasso from './passo/PassoAPasso.svelte';
 export function openTrace(codigo: string) {
   const alvo = document.createElement('div');
   document.body.append(alvo);
-  const componente = mount(PassoAPasso, { target: alvo, props: { codigo, onfechar: () => { unmount(componente); alvo.remove(); } } });
+  const componente = mount(PassoAPasso, { target: alvo, props: { codigo, onfechar: () => { unmount(componente, { outro: true }).then(() => alvo.remove()); } } });
 }

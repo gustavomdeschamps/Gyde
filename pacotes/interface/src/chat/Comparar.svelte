@@ -6,6 +6,7 @@
   import { pedir, corpo, mensagemDe } from '../api.ts';
   import { renderMarkdown } from '../markdown.ts';
   import { icone as svgIcone } from '../icones.ts';
+  import { saindo } from '../movimento.ts';
 
   let { onfechar }: { onfechar: () => void } = $props();
   const EXEMPLOS = ['como desfaço o último commit sem perder as mudanças?', 'escreve uma função em javascript que devolve só os números pares de uma lista', 'sou iniciante, me explica recursão de um jeito simples'];
@@ -39,7 +40,7 @@
   }
 </script>
 
-<dialog class="dialog comparar" bind:this={dialogo} onclose={onfechar} aria-labelledby="compararTitulo">
+<dialog class="dialog comparar" bind:this={dialogo} onclose={onfechar} aria-labelledby="compararTitulo" out:saindo>
   <div class="comparar-topo">
     <div>
       <h2 id="compararTitulo">Comparar respostas</h2>

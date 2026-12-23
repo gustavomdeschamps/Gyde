@@ -5,6 +5,7 @@
   import type { TSkill } from '$contratos';
   import { pedir, corpo, mensagemDe } from '../api.ts';
   import { icone as svgIcone } from '../icones.ts';
+  import { saindo } from '../movimento.ts';
 
   let { existente, onsalvo, onfechar }: { existente: TSkill | null; onsalvo: (r: { id: string; skills: TSkill[] }) => void; onfechar: () => void } = $props();
 
@@ -36,7 +37,7 @@
   }
 </script>
 
-<dialog class="dialog wide-dialog" bind:this={dialogo} onclose={onfechar}>
+<dialog class="dialog wide-dialog" bind:this={dialogo} onclose={onfechar} out:saindo>
   <form method="dialog" class="skill-form" onsubmit={salvar}>
     <h2>{existente ? 'Editar skill' : 'Criar skill'}</h2>
     <div class="form-row">
