@@ -32,6 +32,8 @@ As extensões seguem a versão do app desde a 2.1.0. Histórico da extensão do 
 - Quando a empresa recusa a chave, o aviso na conversa diz o que fazer, em vez de "O provedor nvidia respondeu 403".
 
 ### Correções
+- "Gerar de novo" pesquisa outra vez quando a pesquisa pedida no botão tinha falhado.
+- Pedir pesquisa junto com uma imagem agora traz o aviso de que o Gyde não pesquisou, em vez de ignorar o pedido.
 - Só com chaves coladas em Conectar IA, sem o FreeLLMAPI, agora também funcionam a memória, o "Mostrar o erro" e o agente
   do navegador. Antes eles só procuravam os modelos do FreeLLMAPI.
 - Modelos que raciocinam antes de responder não ficam mais mudos: o limite curto acabava no raciocínio, e o título e a

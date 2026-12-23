@@ -1,6 +1,6 @@
 # Instruções para o Claude Code neste repositório
 
-Gyde: tutor de programação com IA, em português. Leia o [CONTRIBUTING.md](CONTRIBUTING.md) antes de mudar algo.
+Gyde: IA em português para pesquisar, aprender, escrever e construir. Leia o [CONTRIBUTING.md](CONTRIBUTING.md) antes de mudar algo.
 
 ## Jeito de trabalhar
 

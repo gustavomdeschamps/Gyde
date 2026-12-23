@@ -66,13 +66,24 @@ try {
   ok('sem busca e sem Wikipédia: responde, sem fontes inventadas', await esperar(`document.querySelectorAll('.msg.assistant .md').length === 4 && ${parada}`, 15000) && await avaliar(`document.querySelectorAll('.fontes').length === 2`));
   ok('e o modelo é avisado de que a pesquisa não funcionou', /a pesquisa não funcionou agora/.test(ia.pedidos.findLast((p) => p.stream).mensagens[0].content));
 
+  await avaliar(`document.querySelector('#pesquisaBtn').click()`);
+  await perguntar('RIO-AZUL, me conte a história dele');
+  await esperar(`document.querySelectorAll('.msg.assistant .md').length === 5 && ${parada}`, 15000);
+  foraDoAr = false;
+  await avaliar(`[...document.querySelectorAll('.msg.assistant')].at(-1).querySelector('[title="Gerar de novo"]').click()`);
+  ok('a pesquisa tinha falhado: "gerar de novo" pesquisa outra vez', await esperar(`document.querySelectorAll('.fontes').length === 3 && ${parada}`, 15000) && buscas.length === 4, String(buscas.length));
+
+  const conversa = await (await api.pedir('POST', '/api/conversations', {})).json();
+  await (await api.pedir('POST', `/api/conversations/${conversa.id}/messages`, { mode: 'new', content: 'pesquise na internet o que é isto', attachments: [{ kind: 'image', name: 'a.png', dataUrl: 'data:image/png;base64,iVBORw0KGgo=' }], model: 'gyde-1', kind: 'chat' })).text();
+  ok('com imagem: não pesquisa, e o modelo é avisado', buscas.length === 4 && /ainda não pesquisa quando há imagem/.test(ia.pedidos.findLast((p) => p.stream).mensagens[0].content));
+
   await nav.enviar('Emulation.setDeviceMetricsOverride', { width: 375, height: 740, deviceScaleFactor: 1, mobile: true });
   ok('no celular nada passa da largura', await esperar('document.documentElement.scrollWidth <= 375', 2000));
   foraDoAr = false;
   const antes = buscas.length;
   await api.pedir('POST', '/api/uso/modo', { modo: 'offline' });
   await perguntar('pesquise na internet sobre o RIO-AZUL de novo');
-  ok('no modo "Só offline" a pergunta não sai do computador', await esperar(`document.querySelectorAll('.msg.user').length === 5 && ${parada}`, 15000) && buscas.length === antes);
+  ok('no modo "Só offline" a pergunta não sai do computador', await esperar(`document.querySelectorAll('.msg.user').length === 6 && ${parada}`, 15000) && buscas.length === antes);
   ok('sem erro de JavaScript', nav.erros.length === 0, nav.erros.slice(0, 3).join(' | '));
   ok('sem resposta fora do contrato', !servidor.foraDoContrato(), servidor.foraDoContrato() ?? '');
 } finally { await nav.fechar(); await servidor.parar(); await ia.fechar(); busca.closeAllConnections(); busca.close(); }

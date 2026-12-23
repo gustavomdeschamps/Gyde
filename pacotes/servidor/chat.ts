@@ -9,7 +9,7 @@ import { redigir } from './seguranca.ts';
 import { classificar, SOFTWARE } from './ia/classificar.ts';
 import { selecionarHistorico, tamanhoDe, type Anexo } from './ia/contexto.ts';
 import { PROMPT_RESUMO, sistemaDoChat } from './ia/prompts.ts';
-import { pedePesquisa, PESQUISA_DESLIGADA, SEM_PESQUISA, textoDasFontes, type Achado, type Pesquisa } from './ia/pesquisa.ts';
+import { pedePesquisa, PESQUISA_COM_IMAGEM, PESQUISA_DESLIGADA, SEM_PESQUISA, textoDasFontes, type Achado, type Pesquisa } from './ia/pesquisa.ts';
 import { conferirFontes, type PesquisaDaResposta } from './ia/conferir-fontes.ts';
 import { limparResposta } from './ia/filtro.ts';
 import { conferirResposta } from './ia/conferir-resposta.ts';
@@ -209,6 +209,7 @@ export function setupChat(app: Express, db: Db, { router, catalogo, uso, imagens
   // Parar: quem corta é o servidor. Ele grava o que já foi escrito e manda o "done" pela conexão que já está aberta, então
   // a tela recebe a resposta parcial junto com o fim (sem precisar recarregar e sem corrida com a gravação).
   const respondendo = new Map<string, AbortController>(); // conversa -> resposta em andamento
+  const pesquisaFalhou = new Set<string>(); // respostas que saíram sem a pesquisa pedida: "Gerar de novo" tenta pesquisar outra vez
   app.post('/api/conversations/:id/parar', (req, res) => {
     const conv = q.getConv.get(String(req.params.id), req.user.id);
     if (!conv) return res.status(404).json({ error: 'Conversa não encontrada.' });
@@ -231,7 +232,7 @@ export function setupChat(app: Express, db: Db, { router, catalogo, uso, imagens
     // "Gerar de novo" numa imagem gera outra imagem.
     if (mode === 'regenerate' && messageId) isImage ||= /^!\[/.test(q.getMessage.get(messageId, conv.id)?.content || '');
     // e numa resposta com pesquisa, pesquisa de novo
-    const querPesquisa = req.body?.pesquisar === true || (mode === 'regenerate' && Boolean(messageId && q.getMessage.get(messageId, conv.id)?.pesquisa));
+    const querPesquisa = req.body?.pesquisar === true || (mode === 'regenerate' && Boolean(messageId && (pesquisaFalhou.has(messageId) || q.getMessage.get(messageId, conv.id)?.pesquisa)));
     // conversas antigas (ou pedidos de fora) com um modelo avulso passam a usar o Gyde 1: a escolha do modelo é do roteador
     const pedido = String(model || conv.model || DEFAULT_MODEL).replace(/^bugo-/, 'gyde-');
     const chosenModel = GYDE_MODELS[pedido] ? pedido : DEFAULT_MODEL;
@@ -308,8 +309,10 @@ export function setupChat(app: Express, db: Db, { router, catalogo, uso, imagens
         const programacao = history.filter((m) => m.role === 'user').slice(-3).some((m) => SOFTWARE.has(classificar(m.content).tarefa));
         const extras = [...extrasDoSistema(req.user, activeSkills, selecao.nota, programacao), ...(agente ? [textoDoAgente(agente)] : [])];
         let achado: Achado | null = null;
-        if (ultima.content.trim() && !comImagem && (querPesquisa || pedePesquisa(ultima.content))) {
-          if (!pesquisa.permitida()) extras.push(PESQUISA_DESLIGADA);
+        const pesquisar = Boolean(ultima.content.trim()) && (querPesquisa || pedePesquisa(ultima.content));
+        if (pesquisar) {
+          if (comImagem) extras.push(PESQUISA_COM_IMAGEM);
+          else if (!pesquisa.permitida()) extras.push(PESQUISA_DESLIGADA);
           else {
             send({ type: 'status', text: 'Pesquisando na internet…' });
             achado = await pesquisa.pesquisar(ultima.content, controller.signal, history.slice(0, -1).filter((m) => m.role === 'user').slice(-2).map((m) => m.content));
@@ -360,6 +363,7 @@ export function setupChat(app: Express, db: Db, { router, catalogo, uso, imagens
 
     if (answer) {
       const assistant = { id: randomUUID(), role: 'assistant', content: answer, attachments: [], model: servedModel, created_at: now(), pesquisa: conferencia };
+      if (querPesquisa && !conferencia) pesquisaFalhou.add(assistant.id);
       db.exec('BEGIN');
       try {
         const alvo = troca && q.rowidOf.get(messageId!, conv.id);

@@ -165,4 +165,5 @@ export function textoDasFontes(a: Achado, pergunta: string): string {
   ].join('\n');
 }
 export const PESQUISA_DESLIGADA = 'A pessoa quer informação da internet, mas o Gyde está no modo "Só offline", em que nada sai do computador. Diga isso na primeira frase, responda com o que você sabe e avise o que pode ter mudado. Não invente fontes.';
+export const PESQUISA_COM_IMAGEM = 'A pessoa quer informação da internet e mandou uma imagem. O Gyde ainda não pesquisa quando há imagem na mensagem. Responda sobre a imagem com o que você sabe, avise que não pesquisou e diga que ela pode perguntar de novo só com texto. Não invente fontes.';
 export const SEM_PESQUISA = 'A pessoa quer informação da internet, mas a pesquisa não funcionou agora. Diga isso na primeira frase, responda com o que você sabe e avise o que pode ter mudado. Não invente fontes.';
