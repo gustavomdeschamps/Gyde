@@ -10,6 +10,9 @@ As extensões seguem a versão do app desde a 2.1.0. Histórico da extensão do 
   tecla pula, e dá para rever em Configurações > Geral. O vídeo antigo, de 72 segundos e 13 MB, saiu.
 
 ### Respostas
+- O Gyde não esquece mais o documento na segunda pergunta. Antes, depois da primeira resposta, só o começo do arquivo ia junto;
+  agora vão as partes que falam da pergunta. Numa comparação com 29 perguntas sobre documentos do projeto, a parte certa ia
+  junto em 4 e passou a ir em 28. A pesquisa na internet escolhe os trechos das páginas do mesmo jeito.
 - Quando um modelo demora para começar, o Gyde chama outro ao mesmo tempo e fica com quem escrever primeiro. Antes você
   esperava o primeiro desistir, o que levava até 45 segundos.
 - O mesmo modelo pode responder direto ou pensar antes. O Gyde usa o jeito que foi melhor nas medições de cada tipo de

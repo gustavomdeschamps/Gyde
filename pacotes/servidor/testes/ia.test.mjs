@@ -538,6 +538,34 @@ test('contexto: segredo em anexo e arquivo de senhas nunca vão para o modelo', 
   assert.ok(!String(selecionarHistorico(hist).mensagens[0].content).includes('abc123'));
 });
 
+const TEMAS = ['fotossíntese', 'revolução industrial', 'equações', 'modernismo', 'placas tectônicas'];
+const APOSTILA = Array.from({ length: 80 }, (_, i) => `Página ${i + 1}. ${i === 39 ? 'O prazo de entrega do trabalho é 17 de março. ' : ''}Este trecho fala de ${TEMAS[i % 5]}. ${'O texto segue com explicações para a turma estudar. '.repeat(9)}`).join('\n');
+const depoisDe = (doc, ...perguntas) => [
+  { role: 'user', content: 'Resuma.', attachments: [{ kind: 'file', name: 'apostila.pdf', ...doc }] }, { role: 'assistant', content: 'Resumo...', attachments: [] },
+  ...perguntas.flatMap((content, i) => [...(i ? [{ role: 'assistant', content: 'Resposta.', attachments: [] }] : []), { role: 'user', content, attachments: [] }]),
+];
+const ultimaDe = (hist) => String(selecionarHistorico(hist).mensagens.at(-1).content);
+
+test('documento: a segunda pergunta leva a parte que responde, mesmo no meio do arquivo', () => {
+  const texto = ultimaDe(depoisDe({ text: APOSTILA }, 'quais sao os prazos de entrega?'));
+  assert.match(texto, /^quais sao os prazos/, 'a pergunta vem primeiro');
+  assert.match(texto, /--- apostila\.pdf ---[\s\S]*17 de março/);
+  assert.ok(texto.length < 8800, `tamanho ${texto.length}`);
+});
+
+test('documento: "explica melhor" usa também a pergunta anterior; outro assunto não leva nada', () => {
+  assert.match(ultimaDe(depoisDe({ text: APOSTILA }, 'qual é o prazo de entrega do trabalho?', 'explica melhor')), /17 de março/);
+  const piada = 'me conta uma piada engraçada de gatos';
+  assert.equal(ultimaDe(depoisDe({ text: APOSTILA }, piada)), piada);
+});
+
+test('documento: o pequeno vai inteiro; arquivo de senhas não vai e chave no texto some', () => {
+  const pequeno = `${'linha do contrato. '.repeat(200)}Multa de 2%.`;
+  assert.match(ultimaDe(depoisDe({ text: pequeno }, 'e o resto?')), /Multa de 2%/);
+  assert.equal(ultimaDe(depoisDe({ name: '.env', text: `SENHA=abc123\n${'x '.repeat(2000)}` }, 'qual é a senha?')), 'qual é a senha?');
+  assert.doesNotMatch(ultimaDe(depoisDe({ text: `${pequeno}\ntoken nvapi-${'a1b2'.repeat(12)}` }, 'e o resto?')), /nvapi-a1b2/);
+});
+
 // ---------- identidade e filtro ----------
 test('instruções: a mesma identidade em toda tarefa, com complemento próprio de cada uma', () => {
   const tarefas = Object.keys(POR_TAREFA);

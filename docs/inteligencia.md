@@ -42,7 +42,7 @@ flowchart LR
 | Decisão | `orquestrador.ts` (`decidirEstrategia`) | Função pura: mesma entrada, mesma estratégia |
 | Perfis e escolha | `catalogo.ts` + `medicoes.json` | Qualidade por categoria (medida), contexto e disponibilidade (do provedor), sucesso e tempo recentes (observados) |
 | Desempenho | `desempenho.ts` | Taxa de sucesso, tempo e limites por modelo. Só números, nenhum texto de conversa |
-| Contexto | `contexto.ts` | Mensagem atual inteira; anteriores até o limite; o resto vira resumo |
+| Contexto | `contexto.ts` | Mensagem atual inteira; anteriores até o limite; o resto vira resumo. Dos documentos já enviados, vão as partes que falam da pergunta (até 8 mil caracteres, só quando têm a ver) |
 | Instruções | `prompts.ts` | Identidade, complemento por tarefa, papéis internos e ajustes por família de modelo |
 | Resposta final | `filtro.ts` | Tira `<think>`, introdução vazia e emoji, também em streaming |
 | Provedores | `adaptadores.ts` | Endereço, autenticação, parâmetros e erros de cada provedor |

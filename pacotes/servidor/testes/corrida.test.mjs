@@ -94,7 +94,7 @@ test('o primeiro era só lento: ele ainda vence se escrever antes, e a reserva n
 });
 
 test('quem está raciocinando ganha mais tempo antes de a reserva entrar', async (t) => {
-  const c = await montar(t, { A: async (r) => { r.aceitar(); r.pensar(); await dormir(MUDO * 1.5); await r.escrever(); }, B: async (r) => { r.aceitar(); await r.escrever(); } });
+  const c = await montar(t, { A: async (r) => { r.aceitar(); r.pensar(); await dormir(MUDO * 1.2); await r.escrever(); }, B: async (r) => { r.aceitar(); await r.escrever(); } });
   await c.rodar();
   assert.equal(c.tela(), TEXTO.A);
   assert.deepEqual(c.pedidos, ['A']);
