@@ -254,10 +254,7 @@
 .cidade-busca input::placeholder { color: #8f8ac9; }
 .cidade-busca:focus-within { border-color: #8b6cff; box-shadow: 0 0 0 3px rgb(139 108 255 / .28); }
 .cidade-busca small { color: #7fe3ff; font-size: 11.5px; white-space: nowrap; }
-.cidade-qualidade { height: 36px; padding: 0 12px; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
-.cidade-qualidade small { color: #a29ddb; font-weight: 400; }
-.cidade-qualidade:hover { border-color: rgb(160 150 255 / .45); }
-.cidade-qualidade:focus-visible, .cidade-cartao-fechar:focus-visible { outline: 2px solid #7fe3ff; outline-offset: 2px; }
+.cidade-cartao-fechar:focus-visible { outline: 2px solid #7fe3ff; outline-offset: 2px; }
 .cidade-legenda-3d { position: absolute; left: 12px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 8px 12px; font-size: 12px; color: #c9c6f5; pointer-events: none; z-index: 2; max-width: calc(100% - 24px); }
 .cidade-leg-item { display: inline-flex; align-items: center; gap: 7px; }
 .cidade-leg-predio { width: 7px; height: 14px; border-radius: 2px; background: linear-gradient(180deg, #7fe3ff 0 18%, #231a52 18% 30%, #ffd27a 30% 42%, #0a0f24 42%); outline: 1px solid rgb(124 92 255 / .55); }
@@ -309,9 +306,6 @@
 .cidade-rodape .cidade-ajuda { margin: 4px 0 0; flex: 1 1 320px; }
 .cidade-rodape .btn { flex: none; }
 .cidade-ajuda { margin: 8px 0 0; font-size: 12.5px; color: var(--text-faint); }
-.cidade-escolhido { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 10px 0 0; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); font-size: 13px; color: var(--text-soft); }
-.cidade-escolhido .cidade-calor { margin-right: 0; }
-.cidade-escolhido b { color: var(--text); font-weight: 600; }
 .cidade-dica { position: fixed; z-index: 50; display: grid; gap: 1px; max-width: 280px; padding: 8px 11px; border-radius: 10px; pointer-events: none;
   background: rgb(16 14 48 / .86); border: 1px solid rgb(160 150 255 / .3); box-shadow: 0 12px 30px -10px rgb(0 0 0 / .6); backdrop-filter: blur(10px); color: #c9c6f5; font-size: 12.5px; }
 .cidade-dica b { font-family: var(--mono); font-size: 12.5px; color: #fff; overflow-wrap: anywhere; }
