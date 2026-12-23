@@ -8,7 +8,7 @@ import { openTrace } from './passo-a-passo.ts';
 import { copiarTexto, escaparHtml } from './util.ts';
 import 'temml/dist/Temml-Local.css';
 import { formulas, acompanharFormulas } from './formulas.ts';
-import { comCitacoes, type PaginaCitada } from './citacoes.ts';
+import { comCitacoes, semAtributos, type PaginaCitada } from './citacoes.ts';
 
 const icone = {
   play: svgIcone('play'),
@@ -44,9 +44,8 @@ renderer.image = ({ href, title, text }) => {
   if (imagemDaqui(src)) return `<img src="${escaparHtml(src)}" alt="${escaparHtml(text)}"${title ? ` title="${escaparHtml(title)}"` : ''}>`;
   return /^https?:\/\//i.test(src) ? `<a href="${escaparHtml(src)}" target="_blank" rel="noopener noreferrer">${escaparHtml(text || 'imagem')}</a>` : escaparHtml(text);
 };
-// HTML escrito na resposta fica sem atributos: com "style" ou com as classes do próprio Gyde, uma resposta (ou uma página
-// pesquisada, por meio dela) poderia cobrir a tela ou imitar os botões. <br>, <sub>, <kbd> e outros continuam valendo.
-renderer.html = ({ text }) => text.replace(/<([a-z][a-z0-9-]*)[^>]*>?/gi, '<$1>');
+let paginas: PaginaCitada[] = []; // as do texto que está sendo desenhado agora
+renderer.html = ({ text }) => semAtributos(text, paginas);
 marked.use({ renderer }, formulas);
 // o "form" do <mo> é do MathML (dá o espaço certo em volta do sinal); em qualquer outro elemento ele continua saindo
 DOMPurify.addHook('uponSanitizeAttribute', (no, dado) => { if (dado.attrName === 'form' && no.localName === 'mo') dado.forceKeepAttr = true; });
@@ -54,6 +53,7 @@ DOMPurify.addHook('uponSanitizeAttribute', (no, dado) => { if (dado.attrName ===
 /** fontes: as páginas da pesquisa, para os [1] do texto virarem links. */
 export function renderMarkdown(texto: string, fontes: PaginaCitada[] = []): string {
   acompanharFormulas(texto);
+  paginas = fontes;
   return DOMPurify.sanitize(marked.parse(comCitacoes(texto, fontes), { async: false }), { ADD_ATTR: ['target'], FORBID_TAGS: ['style', 'form'] });
 }
 

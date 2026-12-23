@@ -14,7 +14,7 @@ const MAX_TEXTO = 40_000; // por página, para a conferência
 const MAX_NO_PEDIDO = 5000; // por página, no pedido ao modelo
 const TAM_PARTE = 700;
 const NOTA_MINIMA = 0.3; // da melhor parte. Medido com 29 perguntas sobre documentos, escritas de 4 jeitos, e 20 de outro assunto
-const MAX_TERMOS = 40; // texto colado como pergunta: cada termo é procurado em todas as partes
+const MAX_TERMOS = 20; // do começo e do fim: num texto colado como pergunta, cada termo seria procurado em todas as partes
 const PRAZO_BUSCA = 45_000, PRAZO_WIKIPEDIA = 10_000;
 const VAZIAS = new Set('a o as os um uma de do da dos das em no na nos nas e ou que qual quais quem como para por com sobre me se sua seu foi é são sao eu ele ela isso isto esse essa pra favor explique explica explicar diz diga dizer conte fale mostre detalhes quanto quanta quantos quantas quando onde porque voce aqui agora ja ter ser esta pode posso quero queria gostaria preciso saber entender mais muito tambem meu minha dele dela pesquise pesquisa pesquisar procure busque busca internet web fontes the of and in to is'.split(' '));
 
@@ -49,7 +49,8 @@ export function emPartes(texto: string): string[] {
  * `soDoAssunto`: deixa de fora as partes fracas, em vez de completar até o limite.
  */
 export function escolherPartes(partes: string[], pergunta: string, limite: number, soDoAssunto = false): number[] {
-  const procurados = termos(pergunta).slice(0, MAX_TERMOS).map((t) => new RegExp(`(?<![\\p{L}\\p{N}])${raiz(t).replaceAll('.', '\\.')}`, 'gu'));
+  const todos = termos(pergunta);
+  const procurados = [...new Set([...todos.slice(0, MAX_TERMOS), ...todos.slice(-MAX_TERMOS)])].map((t) => new RegExp(`(?<![\\p{L}\\p{N}])${raiz(t).replaceAll('.', '\\.')}`, 'gu'));
   const vezes = partes.map((p) => { const n = normalizar(p); return procurados.map((r) => n.match(r)?.length ?? 0); });
   const pesos = procurados.map((_, k) => Math.log(1 + partes.length / Math.max(1, vezes.filter((v) => v[k]).length)));
   const notas = vezes.map((v) => v.reduce((s, n, k) => s + (n ? pesos[k]! * (1 + Math.log(n) / 2) : 0), 0));

@@ -558,7 +558,7 @@ test('documento: a segunda pergunta leva a parte que responde, mesmo no meio do 
 test('documento: texto enorme colado como pergunta não trava o servidor', () => {
   const colado = Array.from({ length: 3000 }, (_, i) => `palavra${i}`).join(' ');
   const antes = performance.now();
-  ultimaDe(depoisDe({ text: APOSTILA }, `prazo ${colado}`));
+  assert.match(ultimaDe(depoisDe({ text: APOSTILA }, `${colado}. qual é o prazo de entrega?`)), /17 de março/, 'a pergunta costuma vir no fim');
   assert.ok(performance.now() - antes < 1500, `${Math.round(performance.now() - antes)} ms`);
 });
 

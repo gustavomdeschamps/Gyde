@@ -5,7 +5,7 @@ import { Marked } from 'marked';
 
 globalThis.window ??= globalThis;
 const { formulas, carregarFormulas } = await import('../src/formulas.ts');
-const { comCitacoes } = await import('../src/citacoes.ts');
+const { comCitacoes, semAtributos } = await import('../src/citacoes.ts');
 const { textoParaFala } = await import('../src/voz.ts');
 
 const md = new Marked({ gfm: true }, formulas);
@@ -132,6 +132,14 @@ test('citação [1] vira link no texto, nunca dentro de fórmula nem de código'
   assert.match(r, /segundo <a class="cita" href="https:\/\/exemplo\.com\/\?a=1&amp;b=2" title="Página &quot;três&quot;"/);
   assert.ok(r.includes('$\\sqrt[3]{8}$') && r.includes('$$x[3]$$') && r.includes('`v[3]`') && r.includes('```\nv[3]\n```') && r.includes('[4]') && r.includes('[3](outro)'));
   assert.equal(comCitacoes('sem fontes [1]', []), 'sem fontes [1]');
+  // o HTML da resposta perde os atributos, menos o link que o Gyde montou
+  const nosso = comCitacoes('[3]', fontes);
+  assert.match(nosso, /^<a class="cita" href=/);
+  assert.equal(semAtributos(nosso, fontes), nosso);
+  assert.equal(semAtributos(nosso, []), '<a>3</a>');
+  assert.equal(semAtributos('veja <img src="https://rastreio.example/x.png"> aqui', fontes), 'veja  aqui');
+  assert.equal(semAtributos('<a class="cita" href="https://outro.example">3</a> H<sub id="x">2</sub><br/>', fontes), '<a>3</a> H<sub>2</sub><br>');
+  assert.equal(semAtributos(`<div style="position:fixed" x="${nosso}`, fontes), '<div>3</a>');
 });
 
 test('voz: fórmula simples é lida, a complicada vira aviso, e nunca saem cifrões ou barras', () => {
