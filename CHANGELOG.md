@@ -15,6 +15,7 @@ As extensões seguem a versão do app desde a 2.1.0. Histórico da extensão do 
 - Enquanto o Gyde pensa, uma luz percorre a trilha do logo, com o que ele está fazendo ao lado.
 - Perguntas, conversas da lista, abas, menus, anexos, janelas e avisos entram e saem com movimento curto. Quem pede menos
   movimento no Windows vê tudo parado, já no lugar.
+- A troca de tema é suave, e o questionário do começo anda para o lado de quem avança ou volta.
 
 ### Respostas
 - Dá para anexar Word, Excel e PowerPoint, escolhendo, arrastando ou colando. Tabelas mantêm as colunas, e o arquivo é lido no
@@ -43,6 +44,7 @@ As extensões seguem a versão do app desde a 2.1.0. Histórico da extensão do 
 - Quando a empresa recusa a chave, o aviso na conversa diz o que fazer, em vez de "O provedor nvidia respondeu 403".
 
 ### Banco de dados
+- A busca nas conversas acha também sem acento ("funcao" acha "função") e não lê mais todas as mensagens a cada letra.
 - A lista de conversas, a Forja e os acessos têm índices: as consultas de todo dia não leem mais a tabela inteira.
 - Salvar uma mensagem não espera mais o disco a cada vez. Se o banco estiver ocupado, o Gyde espera em vez de dar erro.
 - Apagar uma conversa da Forja apaga também as cópias do Desfazer dela, e as que tinham sobrado saem na atualização.
