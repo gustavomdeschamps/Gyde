@@ -336,15 +336,14 @@ export function setupCodigoAgente(app: Express, db: Db, { router, asyncRoute, da
     trocarPasta: db.prepare('UPDATE agente_sessoes SET pasta = ?, updated_at = ? WHERE id = ? AND user_id = ?'),
     uma: consulta<Sessao>(db, 'SELECT * FROM agente_sessoes WHERE id = ? AND user_id = ?'),
     tocar: db.prepare('UPDATE agente_sessoes SET updated_at = ?, titulo = COALESCE(?, titulo) WHERE id = ?'),
-    apagar: db.prepare('DELETE FROM agente_sessoes WHERE id = ? AND user_id = ?'),
-    apagarEventos: db.prepare('DELETE FROM agente_eventos WHERE sessao_id = ?'),
+    todas: consulta<{ id: string }>(db, 'SELECT id FROM agente_sessoes WHERE user_id = ?'),
+    apagar: db.prepare('DELETE FROM agente_sessoes WHERE id = ? AND user_id = ?'), // os eventos e as cópias do Desfazer vão junto (migração 7)
     evento: db.prepare('INSERT INTO agente_eventos (sessao_id, tipo, dados, created_at) VALUES (?, ?, ?, ?)'),
     eventos: consulta<{ tipo: string; dados: string; created_at: number }>(db, 'SELECT tipo, dados, created_at FROM agente_eventos WHERE sessao_id = ? ORDER BY id'),
     guardarCopia: db.prepare('INSERT INTO agente_desfazer (id, sessao_id, dados, created_at) VALUES (?, ?, ?, ?)'),
     ultimaCopia: consulta<{ id: string; dados: string }>(db, 'SELECT id, dados FROM agente_desfazer WHERE sessao_id = ? AND desfeito = 0 ORDER BY created_at DESC LIMIT 1'),
     marcarDesfeito: db.prepare('UPDATE agente_desfazer SET desfeito = 1 WHERE id = ?'),
     restoDaCopia: db.prepare('UPDATE agente_desfazer SET dados = ? WHERE id = ?'),
-    apagarCopias: db.prepare('DELETE FROM agente_desfazer WHERE sessao_id = ?'),
     podarCopias: db.prepare('DELETE FROM agente_desfazer WHERE sessao_id = ? AND id NOT IN (SELECT id FROM agente_desfazer WHERE sessao_id = ? ORDER BY created_at DESC LIMIT 10)'),
     temCopia: consulta<{ n: number }>(db, 'SELECT COUNT(*) AS n FROM agente_desfazer WHERE sessao_id = ? AND desfeito = 0'),
   };
@@ -748,7 +747,7 @@ export function setupCodigoAgente(app: Express, db: Db, { router, asyncRoute, da
     const s = q.uma.get(String(req.params.id), req.user.id);
     if (s) {
       if (rodando.has(s.id)) return res.status(409).json({ error: 'Pare a Forja antes de apagar esta conversa.' });
-      q.apagarEventos.run(s.id); q.apagarCopias.run(s.id); q.apagar.run(s.id, req.user.id);
+      q.apagar.run(s.id, req.user.id);
       apagarAnexos(s.id); // anexos vão junto
     }
     res.json({ ok: true });
@@ -781,8 +780,8 @@ export function setupCodigoAgente(app: Express, db: Db, { router, asyncRoute, da
   });
   // apagar todas as conversas da Forja desta conta (os arquivos dos projetos ficam)
   app.delete('/api/codigo/sessoes', bloqueado, (req, res) => {
-    const minhas = q.lista.all(req.user.id).filter((s) => !rodando.has(s.id));
-    for (const s of minhas) { q.apagarEventos.run(s.id); q.apagarCopias.run(s.id); q.apagar.run(s.id, req.user.id); apagarAnexos(s.id); }
+    const minhas = q.todas.all(req.user.id).filter((s) => !rodando.has(s.id));
+    for (const s of minhas) { q.apagar.run(s.id, req.user.id); apagarAnexos(s.id); }
     res.json({ apagadas: minhas.length });
   });
 

@@ -52,15 +52,25 @@ export function copiarBanco(db: Db, pasta: string, versaoAtual: number) {
   let arquivo = path.join(pasta, `chat-esquema${versaoAtual}-${carimbo}.db`);
   for (let n = 2; existsSync(arquivo); n++) arquivo = path.join(pasta, `chat-esquema${versaoAtual}-${carimbo}-${n}.db`);
   db.prepare('VACUUM INTO ?').run(arquivo);
-  // guarda só as mais recentes
-  const copias = readdirSync(pasta).filter((f) => /^chat-esquema\d+-.*\.db$/.test(f)).sort();
-  for (const velha of copias.slice(0, Math.max(0, copias.length - COPIAS_GUARDADAS))) rmSync(path.join(pasta, velha), { force: true });
+  podarCopias(pasta, /^chat-esquema\d+-(.*)\.db$/);
   return arquivo;
+}
+
+// Deixa só as mais novas entre as cópias com este nome. A idade vem da data (o grupo do padrão): pelo nome inteiro,
+// "esquema10" ficaria antes de "esquema9" e a cópia recém-feita sairia no lugar da mais velha.
+function podarCopias(pasta: string, nome: RegExp): void {
+  const data = (arquivo: string) => nome.exec(arquivo)?.[1] ?? '';
+  const copias = readdirSync(pasta).filter((f) => nome.test(f)).sort((a, b) => (data(a) < data(b) ? -1 : 1));
+  for (const velha of copias.slice(0, -COPIAS_GUARDADAS)) rmSync(path.join(pasta, velha), { force: true });
 }
 
 export function abrirBanco(arquivo: string, { pastaCopias, log = console }: { pastaCopias: string; log?: Pick<Console, 'log'> }) {
   const db = new DatabaseSync(arquivo);
-  db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
+  // busy_timeout: com outro processo gravando no mesmo banco (o Gyde anterior ainda fechando), espera até 5 s em vez de
+  // falhar com "database is locked". Vem primeiro para valer também na troca para WAL.
+  // synchronous NORMAL: não espera o disco a cada mensagem (medido: de 1,6 a 7,6 ms cai para 0,1 ms). No modo WAL o banco
+  // não corrompe e o Gyde fechar de repente não perde nada; só uma queda de energia pode levar as últimas gravações.
+  db.exec('PRAGMA busy_timeout = 5000; PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON;');
   const r = migrar(db, { copiar: (v) => copiarBanco(db, pastaCopias, v) });
   if (r.aplicadas.length) {
     log.log(`  Banco atualizado do esquema ${r.de} para o ${r.para}${r.copia ? ` (cópia antes da mudança: ${r.copia})` : ''}`);
