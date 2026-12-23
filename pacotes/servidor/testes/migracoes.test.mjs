@@ -13,7 +13,8 @@ import { apagarSeguro } from '../../../ferramentas/limpeza-segura.mjs';
 
 const tabelas = (db) => db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all().map((r) => r.name);
 const colunas = (db, t) => db.prepare(`SELECT name FROM pragma_table_info('${t}')`).all().map((r) => r.name);
-const ESPERADAS = ['activity_days', 'agente_desfazer', 'agente_eventos', 'agente_sessoes', 'api_tokens', 'certificados', 'comparacoes', 'conversations', 'custom_skills', 'daily_challenge',
+const ESPERADAS = ['activity_days', 'agente_desfazer', 'agente_eventos', 'agente_sessoes', 'api_tokens', 'busca_mensagens', 'busca_mensagens_config',
+  'busca_mensagens_data', 'busca_mensagens_docsize', 'busca_mensagens_idx', 'busca_pendentes', 'certificados', 'comparacoes', 'conversations', 'custom_skills', 'daily_challenge',
   'email_codes', 'friends', 'ia_decisoes', 'ia_modelos', 'memories', 'messages', 'review_queue', 'sessions', 'settings', 'skill_loja', 'skill_progress', 'tentativas', 'turma_membros', 'turma_tarefas',
   'turmas', 'user_skills', 'users', 'uso_registros', 'votos_resposta', 'xp_events'];
 

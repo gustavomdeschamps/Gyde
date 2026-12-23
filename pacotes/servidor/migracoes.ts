@@ -234,4 +234,26 @@ export const MIGRACOES: Migracao[] = [
                BEGIN DELETE FROM agente_desfazer WHERE sessao_id = old.id; END;`);
     },
   },
+  {
+    versao: 8,
+    nome: 'índice da busca nas conversas',
+    aplicar(db) {
+      // Guarda os grupos de 3 letras de cada mensagem, sem o texto (content='') nem a posição (detail=none): o texto já está
+      // em messages, e o índice fica com um quinto do tamanho do banco em vez de dobrá-lo. Por grupos de letras, e não por
+      // palavras, para continuar achando pedaço de palavra e símbolos (C++).
+      // deletemerge 0: com o padrão, apagar muitas conversas de uma vez regrava o índice (70 mil mensagens: 32 s; assim, 4 s).
+      // Os gatilhos só anotam a mensagem em busca_pendentes; quem mexe no índice é busca.ts, depois. Assim um índice
+      // estragado nunca impede de gravar ou apagar uma mensagem, e as mensagens antigas não atrasam a abertura.
+      db.exec(`CREATE VIRTUAL TABLE busca_mensagens USING fts5(content, content='', contentless_delete=1, detail=none, tokenize='trigram remove_diacritics 1');
+               INSERT INTO busca_mensagens(busca_mensagens, rank) VALUES ('deletemerge', 0);
+               CREATE TABLE busca_pendentes (id INTEGER PRIMARY KEY);
+               INSERT INTO busca_pendentes SELECT rowid FROM messages;
+               CREATE TRIGGER busca_mensagem_nova AFTER INSERT ON messages
+               BEGIN INSERT OR IGNORE INTO busca_pendentes VALUES (new.rowid); END;
+               CREATE TRIGGER busca_mensagem_mudada AFTER UPDATE OF content ON messages
+               BEGIN INSERT OR IGNORE INTO busca_pendentes VALUES (new.rowid); END;
+               CREATE TRIGGER busca_mensagem_apagada AFTER DELETE ON messages
+               BEGIN INSERT OR IGNORE INTO busca_pendentes VALUES (old.rowid); END;`);
+    },
+  },
 ];

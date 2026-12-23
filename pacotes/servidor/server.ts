@@ -25,6 +25,7 @@ import { setupVotos } from './votos.ts';
 import { setupConfiguracao } from './configuracao.ts';
 import { setupPerfil, criarPreferencias } from './perfil.ts';
 import { criarImagens } from './imagens.ts';
+import { criarBusca } from './busca.ts';
 import { setupDiagnostico, registrarErro } from './diagnostico.ts';
 import { setupVerificacoes } from './verificacoes.ts';
 import { classificar } from './ia/classificar.ts';
@@ -88,6 +89,7 @@ const catalogo = criarCatalogo({
 });
 const orquestrador = criarOrquestrador({ router, provedores, catalogo, desempenho });
 const imagens = criarImagens({ pasta: IMAGES_DIR });
+const busca = criarBusca(db);
 
 // ---------- API ----------
 const app = express();
@@ -151,7 +153,7 @@ const memoria = setupMemoria(app, db, { router, ...preferencias }); // memória 
 const { gravarNoEnv } = setupConfiguracao(app, { arquivoEnv: ENV_FILE, routerUrl: ROUTER_URL, provedores, imagens, db, pastaDados: DATA_DIR, asyncRoute }); // chaves e cópia de segurança
 setupConexoes(app, { conexoes, gravarNoEnv, asyncRoute, aoMudar: () => provedores.definirChave(process.env.FREELLMAPI_KEY ?? '') }); // Conectar IA
 const { preferenciasIA } = setupIA(app, { preferencias, catalogo, desempenho, avisoExtras: extras.erro, asyncRoute }); // modo de resposta e modelos ligados
-setupChat(app, db, { router, catalogo, uso, imagens, asyncRoute, preferencias, skills, memoria, orquestrador, preferenciasIA, pesquisa: criarPesquisa({ permitida: () => provedores.modo() !== 'offline' }) }); // conversas e mensagens
+setupChat(app, db, { router, catalogo, uso, imagens, busca, asyncRoute, preferencias, skills, memoria, orquestrador, preferenciasIA, pesquisa: criarPesquisa({ permitida: () => provedores.modo() !== 'offline' }) }); // conversas e mensagens
 setupVotos(app, db, { router, orquestrador, asyncRoute }); // polegar e "Comparar respostas" (só neste computador)
 setupApontar(app, { router, catalogo, asyncRoute, uso }); // "Mostrar o erro" num print (modelo com visão)
 setupAgente(app, { router, catalogo, asyncRoute }); // agente do navegador da extensão do Chrome
@@ -194,4 +196,5 @@ const servidorHttp = app.listen(PORT, '127.0.0.1', () => {
   console.log(`\n  Gyde rodando em http://127.0.0.1:${typeof endereco === 'object' && endereco ? endereco.port : PORT}`);
   console.log(`  FreeLLMAPI: ${ROUTER_URL}  |  chave: ${provedores.temChave() ? 'configurada' : 'FALTANDO (cole em Configurações > IA e modelos)'}`);
   console.log(`  IA: modo ${process.env.GYDE_MODO_IA || 'auto'}  |  offline: Ollama ${OLLAMA_MODELO}\n`);
+  void busca.completarIndice(); // só agora, em segundo plano: não atrasa a abertura
 });
